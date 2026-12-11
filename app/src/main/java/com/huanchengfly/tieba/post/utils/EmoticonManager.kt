@@ -131,7 +131,7 @@ object EmoticonManager {
     private val resIdCache: MutableMap<String, Int> = ConcurrentHashMap()
     private val inlineContentCache: MutableMap<Int, Map<String, InlineTextContent>> = ConcurrentHashMap()
     private val drawableCache: MutableMap<String, Drawable> = mutableMapOf()
-    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
+    private val coroutineScope: CoroutineScope = AppCoroutines.createSupervisedScope(Dispatchers.IO)
 
     fun getEmoticonInlineContent(
         sizePx: Float

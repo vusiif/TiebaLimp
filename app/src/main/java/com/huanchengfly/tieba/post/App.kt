@@ -45,8 +45,7 @@ import com.huanchengfly.tieba.post.utils.SharedPreferencesUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.packageInfo
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import kotlinx.coroutines.launch
 import org.litepal.LitePal
 
@@ -132,7 +131,7 @@ class App : Application(), SketchFactory {
                 false
             }
         }
-        CoroutineScope(Dispatchers.IO).launch {
+        AppCoroutines.ioScope.launch {
             AppIconUtil.setIcon()
             AppNetworkManager.init(this@App)
             BlockManager.init()
@@ -204,7 +203,7 @@ class App : Application(), SketchFactory {
                 appLastUpdateTime = pkgInfo.lastUpdateTime
                 inited = true
 
-                CoroutineScope(Dispatchers.IO).launch {
+                AppCoroutines.ioScope.launch {
                     runCatching {
                         val supported = DeviceID.supportedOAID(context)
                         isOAIDSupported = supported

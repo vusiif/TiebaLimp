@@ -1,0 +1,4006 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.13.2" type="baseline" client="gradle" dependencies="false" name="AGP (8.13.2)" variant="all" version="8.13.2">
+
+    <issue
+        id="MissingPermission"
+        message="Missing permissions required by TelephonyManager.getDeviceId: android.permission.READ_PRIVILEGED_PHONE_STATE"
+        errorLine1="                imei = telephonyManager.getDeviceId();"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/MobileInfoUtil.java"
+            line="20"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="            notificationManager.notify("
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/services/OKSignService.kt"
+            line="193"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="            notificationManager.notify(NOTIFICATION_ID, notification)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/services/OKSignService.kt"
+            line="222"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Setting Exact alarms with `setExactAndAllowWhileIdle` requires the `SCHEDULE_EXACT_ALARM` permission or power exemption from user; it is intended for applications where the user knowingly schedules actions to happen at a precise time such as alarms, clocks, calendars, etc. Check out the javadoc on this permission to make sure your use case is valid."
+        errorLine1="                alarmManager.setExactAndAllowWhileIdle("
+        errorLine2="                ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/TiebaUtil.kt"
+            line="76"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Setting Exact alarms with `setExact` requires the `SCHEDULE_EXACT_ALARM` permission or power exemption from user; it is intended for applications where the user knowingly schedules actions to happen at a precise time such as alarms, clocks, calendars, etc. Check out the javadoc on this permission to make sure your use case is valid."
+        errorLine1="                alarmManager.setExact("
+        errorLine2="                ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/TiebaUtil.kt"
+            line="82"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GestureBackNavigation"
+        message="`onBackPressed` is no longer called for back gestures; migrate to AndroidX&apos;s backward compatible `OnBackPressedDispatcher`"
+        errorLine1="    override fun onBackPressed() {"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/activities/BaseActivity.kt"
+            line="205"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        errorLine1="                .commit()"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt"
+            line="103"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="            itemToString = { if (is24TimeFormat) String.format(&quot;%02d&quot;, it) else it.toString() },"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="74"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="            itemToString = { String.format(&quot;%02d&quot;, it) },"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="89"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="        return &quot;${String.format(&quot;%02d&quot;, hours)}:${"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="249"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="            String.format("
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="250"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="        return String.format(&quot;%02d&quot;, h) + &quot;:&quot; + String.format(&quot;%02d&quot;, m);"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/prefs/TimePickerPreference.java"
+            line="36"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="        return String.format(&quot;%02d&quot;, h) + &quot;:&quot; + String.format(&quot;%02d&quot;, m);"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/prefs/TimePickerPreference.java"
+            line="36"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="DiscouragedPrivateApi"
+        message="Reflective access to getListenerInfo, which is not part of the public SDK and therefore likely to change in future Android releases"
+        errorLine1="            val getListenerInfoMethod = viewClazz.getDeclaredMethod(&quot;getListenerInfo&quot;)"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/KeyEventManager.kt"
+            line="39"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="DiscouragedPrivateApi"
+        message="Reflective access to mOnKeyListener, which is not part of the public SDK and therefore likely to change in future Android releases"
+        errorLine1="            val mOnKeyListenerField = listenerInfoClazz.getDeclaredField(&quot;mOnKeyListener&quot;)"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/KeyEventManager.kt"
+            line="40"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="DiscouragedPrivateApi"
+        message="Reflective access to clear, which is not part of the public SDK and therefore likely to change in future Android releases"
+        errorLine1="                        sListViewClearMethod = Class.forName(&quot;android.widget.AbsListView$RecycleBin&quot;)"
+        errorLine2="                                               ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/common/theme/utils/ThemeUtils.java"
+            line="122"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="InlinedApi"
+        message="Field requires version 2 of the R Extensions SDK (current min is 0): `android.provider.MediaStore#ACTION_PICK_IMAGES`"
+        errorLine1="            return Intent(MediaStore.ACTION_PICK_IMAGES).apply {"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/ImagePicker.kt"
+            line="112"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="InlinedApi"
+        message="Field requires version 2 of the R Extensions SDK (current min is 0): `android.provider.MediaStore#EXTRA_PICK_IMAGES_MAX`"
+        errorLine1="                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, input.maxItems)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/ImagePicker.kt"
+            line="115"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
+        errorLine1="        return compiledRegexCache.computeIfAbsent(pattern) {"
+        errorLine2="                                  ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/BlockRuleMatcher.kt"
+            line="24"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
+        errorLine1="        return parsedKeywordsCache.computeIfAbsent(raw) {"
+        errorLine2="                                   ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/BlockRuleMatcher.kt"
+            line="33"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 26 (current min is 21): `java.lang.ThreadLocal#withInitial`"
+        errorLine1="    private val FORMATTER_TODAY = ThreadLocal.withInitial {"
+        errorLine2="                                              ~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/DateTimeUtils.kt"
+            line="14"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 26 (current min is 21): `java.lang.ThreadLocal#withInitial`"
+        errorLine1="    private val FORMATTER_MONTH_DAY = ThreadLocal.withInitial {"
+        errorLine2="                                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/DateTimeUtils.kt"
+            line="17"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 26 (current min is 21): `java.lang.ThreadLocal#withInitial`"
+        errorLine1="    private val FORMATTER_YEAR_MONTH_DAY = ThreadLocal.withInitial {"
+        errorLine2="                                                       ~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/DateTimeUtils.kt"
+            line="20"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 31 (current min is 21): `dynamicTonalPalette`"
+        errorLine1="    val tonalPalette = remember { dynamicTonalPalette(context) }"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/theme/DynamicThemeCard.kt"
+            line="37"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 35 (current min is 21): `java.util.List#removeFirst` (Prior to API level 35, this call would resolve to a Kotlin stdlib extension function. You can use `removeAt(0)` instead.)"
+        errorLine1="            val name = header.removeFirst().trim()"
+        errorLine2="                              ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/api/Extensions.kt"
+            line="83"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 35 (current min is 21): `java.util.List#removeLast` (Prior to API level 35, this call would resolve to a Kotlin stdlib extension function. You can use `removeAt(lastIndex)` instead.)"
+        errorLine1="                removeLast()"
+        errorLine2="                ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/common/PbContentRender.kt"
+            line="104"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 35 (current min is 21): `java.util.List#removeLast` (Prior to API level 35, this call would resolve to a Kotlin stdlib extension function. You can use `removeAt(lastIndex)` instead.)"
+        errorLine1="                removeLast()"
+        errorLine2="                ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/common/PbContentRender.kt"
+            line="115"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
+        errorLine1="            val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator.kt"
+            line="32"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
+        errorLine1="        val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }"
+        errorLine2="                                     ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator.kt"
+            line="61"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
+        errorLine1="        val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }"
+        errorLine2="                                     ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator.kt"
+            line="89"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 31 (current min is 21): `dynamicTonalPalette`"
+        errorLine1="                getDynamicColor(theme, dynamicTonalPalette(context), isToolbarPrimaryColor)"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/common/theme/compose/Theme.kt"
+            line="492"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#newKeySet`"
+        errorLine1="    private val revalidatingHosts = ConcurrentHashMap.newKeySet&lt;String>()"
+        errorLine2="                                                      ~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
+            line="27"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#add`"
+        errorLine1="        if (revalidatingHosts.add(hostname)) {"
+        errorLine2="                              ~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
+            line="62"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#remove`"
+        errorLine1="                    revalidatingHosts.remove(hostname)"
+        errorLine2="                                      ~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
+            line="72"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24 (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#clear`"
+        errorLine1="        revalidatingHosts.clear()"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
+            line="103"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#contains`"
+        errorLine1="    fun isRevalidating(hostname: String): Boolean = revalidatingHosts.contains(hostname)"
+        errorLine2="                                                                      ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
+            line="123"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="PrivateApi"
+        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
+        errorLine1="            val listenerInfoClazz = Class.forName(&quot;android.view.View.ListenerInfo&quot;)"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/KeyEventManager.kt"
+            line="38"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="PrivateApi"
+        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
+        errorLine1="            Class&lt;?> layoutParams = Class.forName(&quot;android.view.MiuiWindowManager$LayoutParams&quot;);"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/StatusBarUtil.java"
+            line="23"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        message="Reflective access to mRecycler will throw an exception when targeting API 35 and above"
+        errorLine1="                        sRecyclerBin = AbsListView.class.getDeclaredField(&quot;mRecycler&quot;);"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/common/theme/utils/ThemeUtils.java"
+            line="118"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `drawableTint` is only used in API level 23 and higher (current min is 21)"
+        errorLine1="                    android:drawableTint=&quot;@color/white&quot;"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/activity_translucent_theme.xml"
+            line="120"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `drawableTint` is only used in API level 23 and higher (current min is 21)"
+        errorLine1="                    android:drawableTint=&quot;@color/white&quot;"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/activity_translucent_theme.xml"
+            line="136"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        message="`http(s)` scheme is missing, but is required for Android App Links"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="128"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        message="Android App Links&apos; `host` attributes must be valid web domains"
+        errorLine1="                    android:host=&quot;unidispatch&quot;"
+        errorLine2="                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="130"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NonConstantResourceId"
+        message="Resource IDs will be non-final by default in Android Gradle Plugin version 8.0, avoid using them in switch case statements"
+        errorLine1="            case R.id.permission_actions_allow:"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/dialogs/PermissionDialog.java"
+            line="87"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NonConstantResourceId"
+        message="Resource IDs will be non-final by default in Android Gradle Plugin version 8.0, avoid using them in switch case statements"
+        errorLine1="            case R.id.permission_actions_denied:"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/dialogs/PermissionDialog.java"
+            line="99"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="SelectedPhotoAccess"
+        message="Your app is currently not handling Selected Photos Access introduced in Android 14+"
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.READ_MEDIA_IMAGES&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="19"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of `compileSdkVersion` than 35 is available: 36"
+        errorLine1="    compileSdk = 35"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="LockedOrientationActivity"
+        message="Expecting `android:screenOrientation=&quot;unspecified&quot;` or `&quot;fullSensor&quot;` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices"
+        errorLine1="            android:screenOrientation=&quot;portrait&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="265"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        errorLine1="    fun BaseViewModel&lt;*, *, *, *>.bindScrollToTopEvent(lazyListState: LazyListState) {"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/arch/BaseComposeActivity.kt"
+            line="154"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        errorLine1="inline fun &lt;reified Event : UiEvent> Flow&lt;UiEvent>.onEvent("
+        errorLine2="                                                   ~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
+            line="71"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        errorLine1="inline fun &lt;reified Event : UiEvent> BaseViewModel&lt;*, *, *, *>.onEvent("
+        errorLine2="                                                               ~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
+            line="96"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        errorLine1="inline fun &lt;reified Event : UiEvent> onGlobalEvent("
+        errorLine2="                                     ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/arch/GlobalEvent.kt"
+            line="93"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        errorLine1="    val AllAccounts = staticCompositionLocalOf&lt;List&lt;Account>> { emptyList() }"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/block/blocklist/AddBlockRuleDialog.kt"
+            line="67"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/BackHandler.kt"
+            line="63"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/history/draft/DraftsListPage.kt"
+            line="53"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/FloorBookmarkDialogs.kt"
+            line="58"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/hot/HotPage.kt"
+            line="468"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/history/outbox/OutboxListPage.kt"
+            line="56"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/photoview/PhotoViewActivity.kt"
+            line="91"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be named modifier"
+        errorLine1="    paddingModifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/PostSubPostsPreview.kt"
+            line="53"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadMenu.kt"
+            line="127"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadPostList.kt"
+            line="147"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadReadingLayout.kt"
+            line="98"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadTopBar.kt"
+            line="43"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        message="produceState calls should assign `value` inside the producer lambda"
+        errorLine1="                    val lastValidColor by produceState("
+        errorLine2="                                          ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/theme/CustomPrimaryColorDialog.kt"
+            line="132"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        message="produceState calls should assign `value` inside the producer lambda"
+        errorLine1="    return produceState("
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
+            line="54"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        message="produceState calls should assign `value` inside the producer lambda"
+        errorLine1="    val imeCurrentHeight by produceState(initialValue = 0, imeInset, density) {"
+        errorLine2="                            ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyPage.kt"
+            line="329"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        message="produceState calls should assign `value` inside the producer lambda"
+        errorLine1="    val imeAnimationTargetHeight by produceState("
+        errorLine2="                                    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyPage.kt"
+            line="334"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        message="produceState calls should assign `value` inside the producer lambda"
+        errorLine1="    val imeVisibleHeightPx by produceState("
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyPage.kt"
+            line="344"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="DiscouragedApi"
+        message="Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios."
+        errorLine1="            android:screenOrientation=&quot;portrait&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="265"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="DiscouragedApi"
+        message="Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(&quot;bar&quot;, &quot;foo&quot;, null)`)."
+        errorLine1="            resources.getIdentifier(name, defType, packageName)"
+        errorLine2="                      ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt"
+            line="37"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UseRequiresApi"
+        message="Use `@RequiresApi(24) instead of `@TargetApi` to propagate the requirement to users of `OKSignTileService`"
+        errorLine1="@TargetApi(24)"
+        errorLine2="~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/services/OKSignTileService.java"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseRequiresApi"
+        message="Use `@RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2) instead of `@TargetApi` to propagate the requirement to callers of `blur`"
+        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/RSBlur.java"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseRequiresApi"
+        message="Use `@RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2) instead of `@TargetApi` to propagate the requirement to callers of `blur`"
+        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/SupportRSBlur.java"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                            drawable = LocalContext.current.getDrawable("
+        errorLine2="                                       ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/about/AboutPage.kt"
+            line="80"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                                    drawable = LocalContext.current.getDrawable("
+        errorLine2="                                               ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/custom/CustomSettingsPage.kt"
+            line="153"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                                    drawable = LocalContext.current.getDrawable("
+        errorLine2="                                               ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/custom/CustomSettingsPage.kt"
+            line="164"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                                    drawable = LocalContext.current.getDrawable("
+        errorLine2="                                               ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/custom/CustomSettingsPage.kt"
+            line="175"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                        ThemeUtils.tintDrawable(context.getDrawable(R.drawable.bg_popup),"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/PopupUtil.java"
+            line="71"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                        ThemeUtils.tintDrawable(context.getDrawable(R.drawable.bg_popup),"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/PopupUtil.java"
+            line="76"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="                        ThemeUtils.tintDrawable(context.getDrawable(R.drawable.bg_popup),"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/PopupUtil.java"
+            line="81"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `AppCompatResources.getDrawable()`"
+        errorLine1="            drawable = context.getDrawable(maskId);"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
+            line="33"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `ResourcesCompat.getDrawable()`"
+        errorLine1="            drawable = context.getResources().getDrawable(maskId);"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
+            line="35"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
+            line="88"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
+            line="106"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
+            line="178"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
+            line="215"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged();"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/TranslucentThemeColorAdapter.java"
+            line="45"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged();"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/TranslucentThemeColorAdapter.java"
+            line="65"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="            notifyDataSetChanged();"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/adapters/TranslucentThemeColorAdapter.java"
+            line="78"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP` is always true here (`SDK_INT` ≥ 21 and &lt; 23)"
+        errorLine1="                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP -> getOrCreateLegacyWrappedAesKey()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountSecurityUtil.kt"
+            line="63"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `SDK_INT` is always >= 28"
+        errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/App.kt"
+            line="58"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `SDK_INT` is always >= 18"
+        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/RSBlur.java"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `SDK_INT` is always >= 18"
+        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/SupportRSBlur.java"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `SDK_INT` is always >= 21"
+        errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
+            line="32"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="StaticFieldLeak"
+        message="Do not place Android context classes in static fields (static reference to `VoicePlayerView` which has field `time` pointing to `TextView`); this is a memory leak"
+        errorLine1="            @JvmStatic"
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt"
+            line="448"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="StaticFieldLeak"
+        message="Do not place Android context classes in static fields (static reference to `VoicePlayerView` which has field `time` pointing to `TextView`); this is a memory leak"
+        errorLine1="        @JvmStatic"
+        errorLine2="        ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt"
+            line="463"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableLongStateOf` instead of `mutableStateOf`"
+        errorLine1="    var clickTime by remember { mutableStateOf(0L) }"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/personalized/DislikeBtn.kt"
+            line="53"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="        var memoryPressure by remember { mutableStateOf(AppMemoryManager.refreshMemoryPressureLevel()) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/more/MoreSettingsPage.kt"
+            line="85"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
+        errorLine1="    var value by remember { mutableStateOf(defaultValue) }"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/common/prefs/widgets/SliderPref.kt"
+            line="61"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var listHeightInPixels by remember { mutableStateOf(0) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="128"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var itemHeightInPixels by remember { mutableStateOf(0) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="129"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var listHeightInPixels by remember { mutableStateOf(0) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/WheelPicker.kt"
+            line="46"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var itemHeightInPixels by remember { mutableStateOf(0) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/WheelPicker.kt"
+            line="47"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="        if (listState.firstVisibleItemScrollOffset != 0) {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="137"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="            if (items[listState.firstVisibleItemIndex] != currItem) {"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="148"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="                currItem = items[listState.firstVisibleItemIndex]"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="149"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="                            style = if (i == listState.firstVisibleItemIndex) itemStyles.selectedTextStyle else itemStyles.defaultTextStyle"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/TimePicker.kt"
+            line="187"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="        val needScrollTop = -listState.firstVisibleItemScrollOffset + itemHeightInPixels / 2"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/WheelPicker.kt"
+            line="62"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="        if (abs(listState.firstVisibleItemScrollOffset - itemHeightInPixels / 2) > 1) {"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/WheelPicker.kt"
+            line="64"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangedStateReadInComposition"
+        message="Frequently changing state should not be directly read in composable function"
+        errorLine1="                            style = if (i == listState.firstVisibleItemIndex) itemStyles.selectedTextStyle else itemStyles.defaultTextStyle"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/picker/WheelPicker.kt"
+            line="106"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Overdraw"
+        message="Possible overdraw: Root element paints background `@color/black` with a theme that also paints a background (inferred theme is `@style/AppTheme`)"
+        errorLine1="    android:background=&quot;@color/black&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/activity_translucent_theme.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="Overdraw"
+        message="Possible overdraw: Root element paints background `@color/transparent` with a theme that also paints a background (inferred theme is `@style/AppTheme`)"
+        errorLine1="    android:background=&quot;@color/transparent&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/layout_reply_edit_text.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_round` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_round.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.color_switch_track_bg` appears to be unused"
+        errorLine1="    &lt;color name=&quot;color_switch_track_bg&quot;>#C4C4C4&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="20"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.color_text_disabled_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;color_text_disabled_translucent_light&quot;>#61FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="39"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.color_text_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;color_text_translucent&quot;>@color/color_text_translucent_light&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="41"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.color_text_secondary_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;color_text_secondary_translucent&quot;>@color/color_text_secondary_translucent_light"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="42"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.color_text_disabled_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;color_text_disabled_translucent&quot;>@color/color_text_disabled_translucent_light"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="44"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.color_text_disabled_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;color_text_disabled_translucent_dark&quot;>#80000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="49"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_white` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_white&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="78"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_blue` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_blue&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="80"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_pink` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_pink&quot;>#FFFF9A9E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="81"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_red` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_red&quot;>@color/red&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="82"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_black` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_black&quot;>@color/black&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="83"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_purple` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_purple&quot;>#FF512DA8&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="84"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_dark&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="85"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_primary_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_primary_amoled_dark&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="88"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_white` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_white&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="90"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_tieba` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_tieba&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="91"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_blue` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_blue&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="92"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_pink` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_pink&quot;>#FFFF9A9E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="93"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_red` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_red&quot;>@color/red_accent&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="94"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_black` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_black&quot;>@color/black&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="95"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_purple` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_purple&quot;>#FF512DA8&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="96"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_dark&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="97"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_accent_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_accent_amoled_dark&quot;>@color/tieba&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="100"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_dark&quot;>#242F3D&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="106"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_blue_dark&quot;>#242F3D&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="107"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_grey_dark&quot;>#323232&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="108"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_amoled_dark&quot;>#FF121212&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="109"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_translucent&quot;>#18F8F8F8&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="110"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_translucent_light&quot;>#18F8F8F8&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="111"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_chip_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_chip_translucent_dark&quot;>#2A323232&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="112"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_dark&quot;>#68737E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="115"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_blue_dark&quot;>#68737E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="116"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_grey_dark&quot;>#FF808080&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="117"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_amoled_dark&quot;>#FF808080&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="118"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_translucent&quot;>@color/theme_color_on_chip_light&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="119"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_translucent_light&quot;>@color/theme_color_on_chip_light&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="120"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_chip_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_chip_translucent_dark&quot;>@color/theme_color_on_chip_grey_dark&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="121"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_window_background_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_window_background_translucent&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="128"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_window_background_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_window_background_translucent_light&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="131"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_window_background_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_window_background_translucent_dark&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="134"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_white` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_white&quot;>@color/white&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="138"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_dark&quot;>#17212B&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="139"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_amoled_dark&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="142"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_translucent&quot;>#00FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="143"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_translucent_light&quot;>#00FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="144"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_translucent_dark&quot;>#00000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="145"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_translucent&quot;>#DFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="150"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_secondary_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_secondary_translucent&quot;>#8AFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="156"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_secondary_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_secondary_dark&quot;>#CCE6E7EE&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="159"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_secondary_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_secondary_amoled_dark&quot;>#CCEEEEEE&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="162"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_active_white` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_active_white&quot;>@color/theme_color_accent_white&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="164"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_active_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_active_translucent&quot;>#FFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="165"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_active_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_active_dark&quot;>@color/white&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="168"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_item_active_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_item_active_amoled_dark&quot;>@color/white&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="171"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_dark&quot;>#242F3D&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="174"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_blue_dark&quot;>#242F3D&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="175"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_grey_dark&quot;>#2C2C2C&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="176"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_amoled_dark&quot;>#FF101010&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="177"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_translucent&quot;>#10FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="178"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_translucent_light&quot;>#10FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="179"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_toolbar_surface_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_toolbar_surface_translucent_dark&quot;>#20000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="180"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_dark&quot;>#5C5C5C&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="183"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_blue_dark&quot;>#626C79&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="184"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_grey_dark&quot;>#5C5C5C&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="185"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_amoled_dark&quot;>#5C5C5C&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="186"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_translucent&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="187"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_translucent_light&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="190"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_toolbar_surface_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_toolbar_surface_translucent_dark&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="193"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_nav_bar_surface_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_nav_bar_surface_dark&quot;>#141F2A&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="198"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_nav_bar_surface_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_nav_bar_surface_blue_dark&quot;>#141F2A&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="199"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_nav_bar_surface_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_nav_bar_surface_grey_dark&quot;>#242424&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="200"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_nav_bar_surface_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_nav_bar_surface_amoled_dark&quot;>#FF121212&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="201"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_accent_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_accent_blue_dark&quot;>#FF17212B&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="214"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_accent_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_accent_grey_dark&quot;>#FF202020&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="215"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_accent_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_accent_amoled_dark&quot;>#FF000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="216"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_on_accent_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_on_accent_translucent&quot;>#FFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="217"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_nav_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_nav_dark&quot;>#FF15202B&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="222"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_nav_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_nav_amoled_dark&quot;>#FF000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="225"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_unselected_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_unselected_translucent&quot;>#43FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="228"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_unselected_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_unselected_dark&quot;>#FF415C68&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="231"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_unselected_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_unselected_blue_dark&quot;>#5A6670&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="232"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_unselected_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_unselected_grey_dark&quot;>#FF808080&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="233"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_unselected_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_unselected_amoled_dark&quot;>#FF808080&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="234"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_floor_card_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_floor_card_translucent&quot;>#15FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="237"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_floor_card_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_floor_card_dark&quot;>#FF1A2A39&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="240"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_floor_card_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_floor_card_blue_dark&quot;>#242F3D&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="241"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_floor_card_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_floor_card_grey_dark&quot;>#FF1E1E1E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="242"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_floor_card_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_floor_card_amoled_dark&quot;>#FF141414&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="243"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_card_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_card_translucent&quot;>#10FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="246"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_translucent&quot;>#FFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="255"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_translucent_light&quot;>#FFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="256"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_translucent_dark&quot;>#FF1C1C1C&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="257"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_dark&quot;>#FF1C2938&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="258"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_blue_dark&quot;>#202B37&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="259"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_grey_dark&quot;>#FF252525&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="260"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_indicator_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_indicator_amoled_dark&quot;>#FF141414&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="261"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_divider_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_divider_translucent&quot;>#10FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="264"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_divider_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_divider_translucent_light&quot;>#10FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="265"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_divider_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_divider_translucent_dark&quot;>#15000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="266"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_divider_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_divider_dark&quot;>#FF10171D&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="267"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_divider_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_divider_amoled_dark&quot;>#FF141414&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="270"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_dark&quot;>#99000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="276"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_blue_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_blue_dark&quot;>#99000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="277"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_grey_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_grey_dark&quot;>#99000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="278"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_amoled_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_amoled_dark&quot;>#99000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="279"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_translucent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_translucent&quot;>#15FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="280"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_translucent_light` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_translucent_light&quot;>#15FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="281"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.theme_color_placeholder_translucent_dark` appears to be unused"
+        errorLine1="    &lt;color name=&quot;theme_color_placeholder_translucent_dark&quot;>#30000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="282"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.icon_blue` appears to be unused"
+        errorLine1="    &lt;color name=&quot;icon_blue&quot;>#FF3373EE&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="289"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.icon_purple` appears to be unused"
+        errorLine1="    &lt;color name=&quot;icon_purple&quot;>#FF8E6DCA&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="290"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.user_center_action_btn_color` appears to be unused"
+        errorLine1="    &lt;color name=&quot;user_center_action_btn_color&quot;>#40FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="292"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.user_center_header_mask` appears to be unused"
+        errorLine1="    &lt;color name=&quot;user_center_header_mask&quot;>#90000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="293"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_quick_yellow` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_quick_yellow.xml"
+            line="1"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_round_forum` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_round_forum.xml"
+            line="1"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_round_mode_comment` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_round_mode_comment.xml"
+            line="1"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.title_jump_page` appears to be unused"
+        errorLine1="    &lt;string name=&quot;title_jump_page&quot;>跳页&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="45"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tip_jump_page` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tip_jump_page&quot;>当前 %1$d/%2$d 页&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.button_no` appears to be unused"
+        errorLine1="    &lt;string name=&quot;button_no&quot;>否&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="87"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.button_yes` appears to be unused"
+        errorLine1="    &lt;string name=&quot;button_yes&quot;>是&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="88"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.button_next_time` appears to be unused"
+        errorLine1="    &lt;string name=&quot;button_next_time&quot;>下次再说&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="96"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.title_dialog_update` appears to be unused"
+        errorLine1="    &lt;string name=&quot;title_dialog_update&quot;>发现新版本 %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="97"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.title_ask_permission` appears to be unused"
+        errorLine1="    &lt;string name=&quot;title_ask_permission&quot;>要允许 %1$s 访问您的%2$s吗？&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="119"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.settings_show_shortcut` appears to be unused"
+        errorLine1="    &lt;string name=&quot;settings_show_shortcut&quot;>在贴内显示快捷进吧入口&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="126"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tip_show_shortcut_in_thread` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tip_show_shortcut_in_thread&quot;>开启后，将在贴子内显示快速进吧的入口&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="157"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tip_show_shortcut_in_thread_on` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tip_show_shortcut_in_thread_on&quot;>将在贴子内显示快速进吧的入口&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="158"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.cpv_select` appears to be unused"
+        errorLine1="    &lt;string name=&quot;cpv_select&quot;>选择&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="165"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.cpv_custom` appears to be unused"
+        errorLine1="    &lt;string name=&quot;cpv_custom&quot;>自定义&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="166"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.cpv_presets` appears to be unused"
+        errorLine1="    &lt;string name=&quot;cpv_presets&quot;>预设&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="167"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.usage_webview_location_permission` appears to be unused"
+        errorLine1="    &lt;string name=&quot;usage_webview_location_permission&quot;>用于向当前访问的网页提供你的位置信息，以便该网页向你提供相关服务。&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="322"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.block_type_keywords` appears to be unused"
+        errorLine1="    &lt;string name=&quot;block_type_keywords&quot;>关键词&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="367"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.block_type_user` appears to be unused"
+        errorLine1="    &lt;string name=&quot;block_type_user&quot;>用户&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="368"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.video_preview_not_supported` appears to be unused"
+        errorLine1="    &lt;string name=&quot;video_preview_not_supported&quot;>暂不支持视频预览&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="515"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.button_sure` appears to be unused"
+        errorLine1="    &lt;string name=&quot;button_sure&quot;>确定(%1$d)&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="517"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.block_type_regex` appears to be unused"
+        errorLine1="    &lt;string name=&quot;block_type_regex&quot;>正则表达式&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="567"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.block_type_ip_region` appears to be unused"
+        errorLine1="    &lt;string name=&quot;block_type_ip_region&quot;>IP 属地&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="568"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.block_type_level` appears to be unused"
+        errorLine1="    &lt;string name=&quot;block_type_level&quot;>等级门限&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="569"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rule_scope_forum` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rule_scope_forum&quot;>%s吧&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="611"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.placeholder_rule_forum` appears to be unused"
+        errorLine1="    &lt;string name=&quot;placeholder_rule_forum&quot;>如：孙笑川 或 显卡&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="613"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tip_click_to_hide` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tip_click_to_hide&quot;>点击收起&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="628"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tip_empty_forum_rules` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tip_empty_forum_rules&quot;>当前贴吧分类下暂无规则&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="648"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Widget` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Widget&quot; />"
+        errorLine2="           ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/styles.xml"
+            line="3"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.BottomSheetDialogStyle` appears to be unused"
+        errorLine1="    &lt;style name=&quot;BottomSheetDialogStyle&quot; parent=&quot;Theme.Design.BottomSheetDialog&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/styles.xml"
+            line="31"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Base` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Base&quot; />"
+        errorLine2="           ~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/styles.xml"
+            line="164"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="MonochromeLauncherIcon"
+        message="The application adaptive roundIcon is missing a monochrome tag"
+        errorLine1="&lt;adaptive-icon xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/mipmap-anydpi-v26/ic_launcher_new_round.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="IconDipSize"
+        message="The image `ic_launcher_new_themed.png` varies significantly in its density-independent (dip) size across the various density versions: mipmap-hdpi/ic_launcher_new_themed.png: 48x48 dp (72x72 px), mipmap-mdpi/ic_launcher_new_themed.png: 48x48 dp (48x48 px), mipmap-xhdpi/ic_launcher_new_themed.png: 24x24 dp (48x48 px), mipmap-xxhdpi/ic_launcher_new_themed.png: 48x48 dp (144x144 px), mipmap-xxxhdpi/ic_launcher_new_themed.png: 48x48 dp (192x192 px)">
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed.png"/>
+    </issue>
+
+    <issue
+        id="IconDipSize"
+        message="The image `ic_launcher_new_themed_round.png` varies significantly in its density-independent (dip) size across the various density versions: mipmap-hdpi/ic_launcher_new_themed_round.png: 96x96 dp (144x144 px), mipmap-mdpi/ic_launcher_new_themed_round.png: 48x48 dp (48x48 px), mipmap-xhdpi/ic_launcher_new_themed_round.png: 24x24 dp (48x48 px), mipmap-xxhdpi/ic_launcher_new_themed_round.png: 48x48 dp (144x144 px), mipmap-xxxhdpi/ic_launcher_new_themed_round.png: 48x48 dp (192x192 px)">
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed_round.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicatesConfig"
+        message="The `ic_launcher_round.png` icon has identical contents in the following configuration folders: drawable, mipmap-xxxhdpi">
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"/>
+        <location
+            file="src/main/res/drawable/ic_launcher_round.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_launcher_new_invert_round.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_launcher_new_invert_round.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_launcher_new_round.png` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_launcher_new_round.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_launcher_round.png` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_launcher_round.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_splash.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_splash.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_splash_text.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/ic_splash_text.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon1.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon1.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon10.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon10.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon11.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon11.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon12.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon12.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon13.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon13.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon14.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon14.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon15.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon15.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon16.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon16.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon17.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon17.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon18.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon18.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon19.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon19.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon2.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon2.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon20.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon20.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon21.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon21.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon22.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon22.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon23.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon23.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon24.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon24.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon25.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon25.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon26.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon26.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon27.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon27.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon28.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon28.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon29.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon29.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon3.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon3.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon30.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon30.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon31.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon31.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon32.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon32.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon33.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon33.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon34.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon34.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon35.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon35.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon36.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon36.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon37.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon37.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon38.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon38.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon39.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon39.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon4.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon4.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon40.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon40.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon41.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon41.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon42.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon42.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon43.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon43.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon44.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon44.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon45.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon45.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon46.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon46.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon47.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon47.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon48.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon48.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon49.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon49.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon5.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon5.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon50.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon50.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon6.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon6.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon7.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon7.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon8.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon8.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon89.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon89.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/image_emoticon9.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/image_emoticon9.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/user_header.jpg` in densityless folder">
+        <location
+            file="src/main/res/drawable/user_header.jpg"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_invert_round.png"/>
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_invert.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_invert_round.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_invert.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_invert_round.png"/>
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_invert.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_invert_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_invert.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_invert_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_invert.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png">
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_round.png"/>
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png">
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_round.png"/>
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png">
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png">
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new_round.png"/>
+        <location
+            file="src/main/res/mipmap-mdpi/ic_launcher_new.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        message="The following unrelated icon files have identical contents: ic_launcher_new_themed_round.png, ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png">
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed.png"/>
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_round.png"/>
+        <location
+            file="src/main/res/mipmap-xxhdpi/ic_launcher_new.png"/>
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed_round.png"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt"
+            line="159"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit().clear().apply()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt"
+            line="239"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            sp.edit()"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            sp.edit()"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt"
+            line="99"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/AppDatabaseManager.kt"
+            line="200"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toColorInt` instead?"
+        errorLine1="                        Color.parseColor(customPrimaryColorStr)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt"
+            line="131"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toColorInt` instead?"
+        errorLine1="                        Color.parseColor(primaryColorStr)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt"
+            line="136"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `ViewGroup.isNotEmpty` instead?"
+        errorLine1="            if (decor.childCount > 0) {"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/activities/BaseActivity.kt"
+            line="129"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="        val uri = Uri.parse(url)"
+        errorLine2="                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/ClipBoardLinkDetector.kt"
+            line="76"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        sp.edit().putLong(DatabaseMaintenancePolicy.KEY_LAST_MAINTENANCE_TIME, nowMs).apply()"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/DatabaseMaintenanceCoordinator.kt"
+            line="149"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                        Uri.parse(&quot;content://downloads/public_downloads&quot;),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/FileUtil.kt"
+            line="91"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="        val request = DownloadManager.Request(Uri.parse(url))"
+        errorLine2="                                              ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/FileUtil.kt"
+            line="174"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="        Intent(Intent.ACTION_VIEW).setData(Uri.parse(&quot;tblite://forum/${forum.name}&quot;)),"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/forum/ForumHeader.kt"
+            line="214"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX function `createBitmap` instead?"
+        errorLine1="        val bitmap = Bitmap.createBitmap("
+        errorLine2="                     ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/ImageCompressUtil.kt"
+            line="81"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Bitmap.scale` instead?"
+        errorLine1="                        val newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/components/ImageUploader.kt"
+            line="95"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toColorInt` instead?"
+        errorLine1="            MaskTransformation(Color.parseColor(&quot;#99000000&quot;))"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/Images.kt"
+            line="268"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="                sharedPreferences.edit()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/JobServiceUtil.kt"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="        window.setBackgroundDrawable(ColorDrawable(0))"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
+            line="227"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                myNavController?.navigate(Uri.parse(&quot;tblite://thread/${link.threadId}&quot;))"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
+            line="246"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                myNavController?.navigate(Uri.parse(&quot;tblite://forum/${link.forumName}&quot;))"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
+            line="250"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            val uri = Uri.parse(url)"
+        errorLine2="                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/webview/MyWebChromeClient.kt"
+            line="88"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/webview/MyWebViewClient.kt"
+            line="189"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                                Intent(ACTION_VIEW, Uri.parse(&quot;tblite://notifications/0&quot;))"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/services/NotifyJobService.kt"
+            line="129"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                                Intent(ACTION_VIEW, Uri.parse(&quot;tblite://notifications/1&quot;))"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/services/NotifyJobService.kt"
+            line="151"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                            Uri.parse(it)"
+        errorLine2="                            ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyViewModel.kt"
+            line="160"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=comment_lzl_cut_guide&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2&amp;hightlight_anchor_pid=${postId}&amp;is_anchor_to_comment=1&amp;comment_sort_type=0&amp;fr=bpush&amp;tid=${threadId}&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=pb_reply&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2-99999_9&amp;fr=bpush&amp;tid=${threadId}&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt"
+            line="35"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="            val array = getContext().obtainStyledAttributes("
+        errorLine2="                        ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/RulerSeekBar.kt"
+            line="54"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Canvas.withTranslation` instead?"
+        errorLine1="                val saveCount = canvas.save()"
+        errorLine2="                                ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/RulerSeekBar.kt"
+            line="143"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="        val array = getContext().obtainStyledAttributes("
+        errorLine2="                    ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintCollapsingToolbarLayout.kt"
+            line="17"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt"
+            line="31"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt"
+            line="31"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt"
+            line="58"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintRelativeLayout.kt"
+            line="31"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintRelativeLayout.kt"
+            line="31"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintRelativeLayout.kt"
+            line="58"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt"
+            line="34"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt"
+            line="34"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="            getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt"
+            line="60"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintView.kt"
+            line="29"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Int.toDrawable` instead?"
+        errorLine1="                background = ColorDrawable(Color.WHITE)"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintView.kt"
+            line="29"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintView.kt"
+            line="42"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            launchUCrop(Uri.parse(item))"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/activities/TranslucentThemeActivity.kt"
+            line="165"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="                SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA)"
+        errorLine2="                ^">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/UIDUtil.kt"
+            line="86"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                val uri = Uri.parse(url)"
+        errorLine2="                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt"
+            line="174"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="    val uri = Uri.parse(url)"
+        errorLine2="              ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt"
+            line="158"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            intent.data = Uri.parse(&quot;package:${packageName}&quot;)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt"
+            line="274"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            intent.data = Uri.parse(&quot;package:${packageName}&quot;)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt"
+            line="274"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ContentDescription"
+        message="Missing `contentDescription` attribute on image"
+        errorLine1="    &lt;ImageView"
+        errorLine2="     ~~~~~~~~~">
+        <location
+            file="src/main/res/layout/dialog_request_permission_tip.xml"
+            line="12"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ContentDescription"
+        message="Missing `contentDescription` attribute on image"
+        errorLine1="            &lt;ImageView"
+        errorLine2="             ~~~~~~~~~">
+        <location
+            file="src/main/res/layout/layout_alert_dialog.xml"
+            line="46"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingRight` you should probably also define `paddingLeft` for right-to-left symmetry"
+        errorLine1="    android:paddingRight=&quot;4dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/item_theme_color.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Consider replacing `android:paddingRight` with `android:paddingEnd=&quot;4dp&quot;` to better support right-to-left layouts"
+        errorLine1="    android:paddingRight=&quot;4dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/item_theme_color.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Use &quot;`start`&quot; instead of &quot;`left`&quot; to ensure correct behavior in right-to-left locales"
+        errorLine1="    android:gravity=&quot;start|left|top&quot;"
+        errorLine2="                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/layout_alert_dialog.xml"
+            line="23"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Use &quot;`start`&quot; instead of &quot;`left`&quot; to ensure correct behavior in right-to-left locales"
+        errorLine1="            android:gravity=&quot;center_vertical|start|left&quot;"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/layout_alert_dialog.xml"
+            line="40"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `layout_marginRight`; already defining `layout_marginEnd` with `targetSdkVersion` 35"
+        errorLine1="                android:layout_marginRight=&quot;8dip&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/layout_alert_dialog.xml"
+            line="51"
+            column="17"/>
+    </issue>
+
+</issues>

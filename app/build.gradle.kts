@@ -69,13 +69,11 @@ android {
         }
     }
     buildTypes {
-        all {
-            signingConfig =
-                if (signingConfigs.any { it.name == "config" })
-                    signingConfigs.getByName("config")
-                else signingConfigs.getByName("debug")
+        debug {
+            signingConfig = signingConfigs.findByName("config") ?: signingConfigs.getByName("debug")
         }
         release {
+            signingConfig = signingConfigs.findByName("config")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -111,6 +109,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "DebugProbesKt.bin"
         }
+    }
+    lint {
+        baseline = file("lint-baseline.xml")
+        // Work around upstream UAST NullPointerException in Compose 1.6 lint detector under AGP 8.13+
+        // (ComposableUtilsKt.isComposable: null cannot be cast to org.jetbrains.uast.UParameter).
+        disable += "CoroutineCreationDuringComposition"
     }
     namespace = "com.huanchengfly.tieba.post"
     applicationVariants.configureEach {
@@ -173,8 +177,8 @@ dependencies {
 
     implementation(zoomimage.compose.sketch)
 
-    implementation(compose.bom)
-    androidTestImplementation(compose.bom)
+    implementation(platform(compose.bom))
+    androidTestImplementation(platform(compose.bom))
 
     runtimeOnly(compose.runtime.tracing)
     implementation(compose.animation)

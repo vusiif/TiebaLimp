@@ -38,6 +38,22 @@ object AppMemoryManager {
         val isSystemLowMemory: Boolean
     )
 
+    internal enum class TrimAction {
+        COMPLETE,
+        SEVERE,
+        BACKGROUND,
+        RUNNING_LOW
+    }
+
+    @Suppress("DEPRECATION")
+    internal fun classifyTrimLevel(level: Int): TrimAction = when {
+        level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> TrimAction.COMPLETE
+        level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> TrimAction.SEVERE
+        level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> TrimAction.BACKGROUND
+        level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> TrimAction.SEVERE
+        else -> TrimAction.RUNNING_LOW
+    }
+
     /**
      * Executes tiered memory trimming according to ComponentCallbacks2 level.
      */
@@ -46,30 +62,35 @@ object AppMemoryManager {
     fun trimMemory(context: Context?, level: Int) {
         if (context == null) return
         try {
-            when {
-                level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> {
+            when (classifyTrimLevel(level)) {
+                TrimAction.COMPLETE -> {
                     // Critical memory pressure: purge all dispensable in-memory caches
                     memoryPressureLevel = PRESSURE_CRITICAL
                     purgeAllCaches(context)
                 }
-                level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE ||
-                level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> {
-                    // Severe pressure: trim image caches and clear transient text/date pools
+                TrimAction.SEVERE -> {
+                    // Severe pressure (TRIM_MEMORY_MODERATE or TRIM_MEMORY_RUNNING_CRITICAL):
+                    // trim image caches and clear transient text/date pools
                     memoryPressureLevel = PRESSURE_CRITICAL
                     trimImageCaches(context, level)
                     purgeTransientCaches()
                     runCatching { MediaPlaybackCoordinator.pauseAll() }
                 }
-                level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN ||
-                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
-                    // UI moved to background: evict drawables, transient caches, pause media and truncate WAL to avoid LMK kill
+                TrimAction.BACKGROUND -> {
+                    // UI moved to background (TRIM_MEMORY_UI_HIDDEN or TRIM_MEMORY_BACKGROUND):
+                    // evict drawables, transient caches, pause media and asynchronously truncate WAL
                     memoryPressureLevel = PRESSURE_MODERATE
                     trimImageCaches(context, level)
                     purgeTransientCaches()
                     runCatching { MediaPlaybackCoordinator.pauseAll() }
-                    runCatching { AppDatabaseManager.checkpoint(mode = AppDatabaseManager.CheckpointMode.TRUNCATE) }
+                    runCatching {
+                        AppDatabaseManager.scheduleCheckpoint(
+                            delayMillis = 0L,
+                            mode = AppDatabaseManager.CheckpointMode.TRUNCATE
+                        )
+                    }
                 }
-                else -> {
+                TrimAction.RUNNING_LOW -> {
                     // Running moderate or running low
                     memoryPressureLevel = PRESSURE_MODERATE
                     trimImageCaches(context, level)
@@ -138,7 +159,12 @@ object AppMemoryManager {
         runCatching { AppThemeDelegate.clearCache() }
         runCatching { clearThemeColorsCache() }
         runCatching { TiebaDns.clear() }
-        runCatching { AppDatabaseManager.checkpoint(mode = AppDatabaseManager.CheckpointMode.TRUNCATE) }
+        runCatching {
+            AppDatabaseManager.scheduleCheckpoint(
+                delayMillis = 0L,
+                mode = AppDatabaseManager.CheckpointMode.TRUNCATE
+            )
+        }
         runCatching { AppNetworkManager.evictIdleConnections() }
         runCatching { WebResourceInterceptor.clearCache() }
         runCatching { ThreadScrollAnchorRegistry.clear() }

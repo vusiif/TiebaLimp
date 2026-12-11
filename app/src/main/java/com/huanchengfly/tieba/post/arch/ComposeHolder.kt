@@ -8,6 +8,16 @@ import kotlinx.collections.immutable.toImmutableList
 @Stable
 class StableHolder<T>(val item: T) {
     operator fun component1(): T = item
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is StableHolder<*>) return false
+        return item == other.item
+    }
+
+    override fun hashCode(): Int = item?.hashCode() ?: 0
+
+    override fun toString(): String = "StableHolder(item=$item)"
 }
 
 @Immutable
@@ -39,6 +49,16 @@ class ImmutableHolder<T>(val item: T) {
 
     @Stable
     fun <R> isNotNull(getter: T.() -> R): Boolean = getter(item) != null
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ImmutableHolder<*>) return false
+        return item == other.item
+    }
+
+    override fun hashCode(): Int = item?.hashCode() ?: 0
+
+    override fun toString(): String = "ImmutableHolder(item=$item)"
 }
 
 fun <T> ImmutableHolder<T>?.getOrDefault(defaultVal: T): T = this?.get() ?: defaultVal

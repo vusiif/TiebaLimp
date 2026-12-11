@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -72,7 +73,7 @@ internal class DefaultVideoPlayerController(
     @Composable
     fun <T> collect(filter: VideoPlayerState.() -> T): State<T> {
         return remember(filter) {
-            _state.map { it.filter() }
+            _state.map { it.filter() }.distinctUntilChanged()
         }.collectAsState(
             initial = _state.value.filter()
         )
@@ -187,6 +188,8 @@ internal class DefaultVideoPlayerController(
 
     fun initialize() {
         Log.i("VideoPlayerController", "$this initialize")
+        released.set(false)
+        MediaPlaybackCoordinator.register(this)
         val currentState = _state.value
         if (currentState.startedPlay || currentState.isPlaying) {
             exoPlayer.playWhenReady = currentState.isPlaying
@@ -196,9 +199,7 @@ internal class DefaultVideoPlayerController(
             if (this::source.isInitialized) {
                 setSource(source)
             }
-            if (playerView != null) {
-                playerViewAvailable(playerView!!)
-            }
+            playerView?.let { playerViewAvailable(it) }
         }
     }
 
@@ -209,6 +210,7 @@ internal class DefaultVideoPlayerController(
     private val waitPlayerViewToPrepare = AtomicBoolean(false)
 
     override fun play() {
+        released.set(false)
         MediaPlaybackCoordinator.requestPlayback(this)
         _state.set { copy(startedPlay = true) }
         if (waitPlayerViewToPrepare.compareAndSet(true, false) || !isPrepared) {
@@ -399,11 +401,19 @@ internal class DefaultVideoPlayerController(
     override fun release() {
         MediaPlaybackCoordinator.unregister(this)
         Log.i("VideoPlayerController", "$this release")
+        updateDurationAndPositionJob?.cancel()
+        updateDurationAndPositionJob = null
+        autoHideControllerJob?.cancel()
+        autoHideControllerJob = null
         if (released.compareAndSet(false, true)) {
+            playerView?.player = null
+            _exoPlayer?.removeListener(playerListener)
             _exoPlayer?.release()
             _previewExoPlayer?.release()
             _exoPlayer = null
             _previewExoPlayer = null
+            isPrepared = false
+            isPreviewPrepared = false
         }
     }
 

@@ -26,8 +26,11 @@ import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.ProgressListener
 import com.huanchengfly.tieba.post.utils.SingleAccountSigner
 import com.huanchengfly.tieba.post.utils.extension.addFlag
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -35,9 +38,13 @@ import kotlin.coroutines.CoroutineContext
 
 class OKSignService : Service(), CoroutineScope, ProgressListener {
     private val job = SupervisorJob()
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Uncaught coroutine exception in OKSignService", throwable)
+    }
     override val coroutineContext: CoroutineContext
-        get() = Dispatchers.Main + job
+        get() = Dispatchers.Main + job + exceptionHandler
 
+    private var signJob: Job? = null
     private var lastSignData: SignDataBean? = null
 
     private val notificationManager: NotificationManagerCompat by lazy {
@@ -49,6 +56,10 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.i(TAG, "onStartCommand")
         if (intent?.action == ACTION_START_SIGN) {
+            if (signJob?.isActive == true) {
+                Log.i(TAG, "Signing already in progress, ignoring duplicate start request")
+                return START_NOT_STICKY
+            }
             val notification = buildNotification(
                 getString(R.string.title_loading_data),
                 getString(R.string.text_please_wait)
@@ -76,7 +87,8 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
 
             val loginInfo = AccountUtil.getLoginInfo()
             if (loginInfo != null) {
-                launch {
+                lastSignData = null
+                signJob = launch(exceptionHandler) {
                     try {
                         SingleAccountSigner(
                             this@OKSignService,
@@ -86,7 +98,23 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                                 setProgressListener(this@OKSignService)
                             }
                             .start()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "Unexpected failure during OKSign", t)
+                        runCatching {
+                            ServiceCompat.stopForeground(
+                                this@OKSignService,
+                                ServiceCompat.STOP_FOREGROUND_DETACH
+                            )
+                        }
+                        updateNotification(
+                            getString(R.string.title_oksign_fail),
+                            t.message ?: getString(R.string.title_oksign_fail),
+                            isOngoing = false
+                        )
                     } finally {
+                        signJob = null
                         stopSelf(startId)
                     }
                 }
@@ -266,18 +294,18 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
         )
-        sendBroadcast(Intent(ACTION_SIGN_SUCCESS_ALL))
+        sendBroadcast(Intent(ACTION_SIGN_SUCCESS_ALL).setPackage(packageName))
         runCatching {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
         }
     }
 
     override fun onFailure(current: Int, total: Int, errorCode: Int, errorMsg: String) {
+        runCatching {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+        }
         lastSignData.let {
             if (it == null) {
-                runCatching {
-                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-                }
                 updateNotification(getString(R.string.title_oksign_fail), errorMsg, isOngoing = false)
             } else {
                 updateNotification(
@@ -287,7 +315,8 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                         current + 1,
                         total
                     ),
-                    getString(R.string.text_singing_progress_fail, it.forumName, errorMsg)
+                    getString(R.string.text_singing_progress_fail, it.forumName, errorMsg),
+                    isOngoing = false
                 )
             }
         }

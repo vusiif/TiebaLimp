@@ -44,65 +44,62 @@ object PbPageRepository {
                 mark = if (from == ThreadPageFrom.FROM_STORE) 1 else 0,
                 lastPostId = lastPostId
             )
-            .map { response ->
-                if (response.data_ == null) {
-                    throw TiebaUnknownException
-                }
-                if (response.data_.post_list.isEmpty()) {
-                    throw EmptyDataException
-                }
-                if (
-                    response.data_.page == null
-                    || response.data_.thread?.author == null
-                    || response.data_.forum == null
-                    || response.data_.anti == null
-                ) {
-                    throw TiebaUnknownException
-                }
-                val userList = response.data_.user_list
-                val postList = response.data_.post_list.map {
-                    val author = it.author
-                        ?: userList.first { user -> user.id == it.author_id }
-                    it.copy(
-                        author_id = author.id,
-                        author = it.author
-                            ?: userList.first { user -> user.id == it.author_id },
-                        from_forum = response.data_.forum,
-                        tid = response.data_.thread.id,
-                        sub_post_list = it.sub_post_list?.copy(
-                            sub_post_list = it.sub_post_list.sub_post_list.map { subPost ->
-                                subPost.copy(
-                                    author = subPost.author
-                                        ?: userList.first { user -> user.id == subPost.author_id }
-                                )
-                            }
-                        ),
-                        origin_thread_info = OriginThreadInfo(
-                            author = response.data_.thread.author
-                        )
-                    )
-                }
-                val firstPost = postList.firstOrNull { it.floor == 1 }
-                    ?: response.data_.first_floor_post?.copy(
-                        author_id = response.data_.thread.author.id,
-                        author = response.data_.thread.author,
-                        from_forum = response.data_.forum,
-                        tid = response.data_.thread.id,
-                        sub_post_list = response.data_.first_floor_post.sub_post_list?.copy(
-                            sub_post_list = response.data_.first_floor_post.sub_post_list.sub_post_list.map { subPost ->
-                                subPost.copy(
-                                    author = subPost.author
-                                        ?: userList.first { user -> user.id == subPost.author_id }
-                                )
-                            }
-                        )
-                    )
+            .map(::normalizeResponse)
 
-                response.copy(
-                    data_ = response.data_.copy(
-                        post_list = postList,
-                        first_floor_post = firstPost,
-                    )
+    internal fun normalizeResponse(response: PbPageResponse): PbPageResponse {
+        val data = response.data_ ?: throw TiebaUnknownException
+        if (data.post_list.isEmpty()) {
+            throw EmptyDataException
+        }
+        val threadAuthor = data.thread?.author
+        if (
+            data.page == null
+            || threadAuthor == null
+            || data.forum == null
+            || data.anti == null
+        ) {
+            throw TiebaUnknownException
+        }
+        val userMap = data.user_list.associateBy { it.id }
+        val postList = data.post_list.map { post ->
+            val author = post.author ?: userMap[post.author_id]
+            post.copy(
+                author_id = author?.id ?: post.author_id,
+                author = author,
+                from_forum = data.forum,
+                tid = data.thread.id,
+                sub_post_list = post.sub_post_list?.copy(
+                    sub_post_list = post.sub_post_list.sub_post_list.map { subPost ->
+                        subPost.copy(
+                            author = subPost.author ?: userMap[subPost.author_id]
+                        )
+                    }
+                ),
+                origin_thread_info = OriginThreadInfo(
+                    author = threadAuthor
                 )
-            }
+            )
+        }
+        val firstPost = postList.firstOrNull { it.floor == 1 }
+            ?: data.first_floor_post?.copy(
+                author_id = threadAuthor.id,
+                author = threadAuthor,
+                from_forum = data.forum,
+                tid = data.thread.id,
+                sub_post_list = data.first_floor_post.sub_post_list?.copy(
+                    sub_post_list = data.first_floor_post.sub_post_list.sub_post_list.map { subPost ->
+                        subPost.copy(
+                            author = subPost.author ?: userMap[subPost.author_id]
+                        )
+                    }
+                )
+            )
+
+        return response.copy(
+            data_ = data.copy(
+                post_list = postList,
+                first_floor_post = firstPost,
+            )
+        )
+    }
 }

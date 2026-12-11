@@ -63,4 +63,37 @@ class AppMemoryManagerTest {
         PollVoteStore.clearCache()
         assertNull(PollVoteStore.get(12345L, null))
     }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun testClassifyTrimLevelAvoidsShadowingUiHiddenAndBackground() {
+        assertEquals(
+            AppMemoryManager.TrimAction.COMPLETE,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.SEVERE,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_MODERATE)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.BACKGROUND,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.BACKGROUND,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.SEVERE,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.RUNNING_LOW,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.RUNNING_LOW,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE)
+        )
+    }
 }

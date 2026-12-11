@@ -54,15 +54,13 @@ inline fun <reified T : UiState, A> Flow<T>.collectPartialAsState(
     return produceState(
         initialValue = initial,
         key1 = this,
-        key2 = prop1,
-        key3 = initial
+        key2 = prop1
     ) {
         this@collectPartialAsState
             .map {
                 prop1.get(it)
             }
             .distinctUntilChanged()
-            .flowOn(Dispatchers.IO)
             .collect {
                 value = it
             }

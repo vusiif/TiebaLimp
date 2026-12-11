@@ -15,7 +15,11 @@ import org.junit.Test
 
 class MediaPlaybackCoordinatorTest {
 
-    private class FakeVideoPlayerController(val id: String) : VideoPlayerController {
+    private class FakeVideoPlayerController(
+        val id: String,
+        private val unregisterOnRelease: Boolean = false,
+        private val unregisterOnPause: Boolean = false,
+    ) : VideoPlayerController {
         var playCount = 0
         var pauseCount = 0
         var releaseCount = 0
@@ -29,6 +33,9 @@ class MediaPlaybackCoordinatorTest {
 
         override fun pause() {
             pauseCount++
+            if (unregisterOnPause) {
+                MediaPlaybackCoordinator.unregister(this)
+            }
         }
 
         override fun togglePlaying() {}
@@ -45,6 +52,9 @@ class MediaPlaybackCoordinatorTest {
 
         override fun release() {
             releaseCount++
+            if (unregisterOnRelease) {
+                MediaPlaybackCoordinator.unregister(this)
+            }
         }
 
         override val state: StateFlow<VideoPlayerState> =
@@ -138,5 +148,43 @@ class MediaPlaybackCoordinatorTest {
         MediaPlaybackCoordinator.unregister(c1)
         assertNull(MediaPlaybackCoordinator.getCurrentPlaying())
         assertEquals(0, MediaPlaybackCoordinator.getActiveCount())
+    }
+
+    @Test
+    fun testReleaseAllDoesNotThrowCmeWhenReleaseUnregistersController() {
+        val c1 = FakeVideoPlayerController("c1", unregisterOnRelease = true)
+        val c2 = FakeVideoPlayerController("c2", unregisterOnRelease = true)
+        val c3 = FakeVideoPlayerController("c3", unregisterOnRelease = true)
+
+        MediaPlaybackCoordinator.requestPlayback(c1)
+        MediaPlaybackCoordinator.register(c2)
+        MediaPlaybackCoordinator.register(c3)
+
+        MediaPlaybackCoordinator.releaseAll()
+
+        assertEquals(1, c1.releaseCount)
+        assertEquals(1, c2.releaseCount)
+        assertEquals(1, c3.releaseCount)
+        assertEquals(0, MediaPlaybackCoordinator.getActiveCount())
+        assertNull(MediaPlaybackCoordinator.getCurrentPlaying())
+    }
+
+    @Test
+    fun testPauseAllDoesNotThrowCmeWhenPauseUnregistersController() {
+        val c1 = FakeVideoPlayerController("c1", unregisterOnPause = true)
+        val c2 = FakeVideoPlayerController("c2", unregisterOnPause = true)
+        val c3 = FakeVideoPlayerController("c3")
+
+        MediaPlaybackCoordinator.requestPlayback(c1)
+        MediaPlaybackCoordinator.register(c2)
+        MediaPlaybackCoordinator.register(c3)
+
+        MediaPlaybackCoordinator.pauseAll()
+
+        assertEquals(1, c1.pauseCount)
+        assertEquals(1, c2.pauseCount)
+        assertEquals(1, c3.pauseCount)
+        assertEquals(1, MediaPlaybackCoordinator.getActiveCount())
+        assertNull(MediaPlaybackCoordinator.getCurrentPlaying())
     }
 }

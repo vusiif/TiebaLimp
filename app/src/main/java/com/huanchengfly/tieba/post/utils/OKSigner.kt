@@ -3,6 +3,7 @@ package com.huanchengfly.tieba.post.utils
 import android.content.Context
 import android.util.Log
 import com.huanchengfly.tieba.post.api.TiebaApi
+import com.huanchengfly.tieba.post.api.models.ForumRecommend
 import com.huanchengfly.tieba.post.api.models.MSignBean
 import com.huanchengfly.tieba.post.api.models.SignResultBean
 import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorCode
@@ -92,6 +93,32 @@ class SingleAccountSigner(
 ) : IOKSigner(context) {
     companion object {
         const val TAG = "SingleAccountSigner"
+
+        internal fun buildSignDataList(
+            likeForums: List<ForumRecommend.LikeForum>,
+            userName: String,
+            tbs: String,
+            mSignLevel: Int,
+            mSignMax: Int,
+        ): List<SignDataBean> {
+            var mSignSelected = 0
+            return likeForums
+                .filter { it.isSign != "1" }
+                .map { forum ->
+                    val forumLevel = forum.levelId.toIntOrNull() ?: 0
+                    val canUseMSign = forumLevel >= mSignLevel && mSignSelected < mSignMax
+                    if (canUseMSign) {
+                        mSignSelected++
+                    }
+                    SignDataBean(
+                        forum.forumName,
+                        forum.forumId,
+                        userName,
+                        tbs,
+                        canUseMSign
+                    )
+                }
+        }
     }
 
     private val signData: MutableList<SignDataBean> = mutableListOf()
@@ -113,6 +140,11 @@ class SingleAccountSigner(
     override suspend fun start(): Boolean {
         var result = false
         signData.clear()
+        position = 0
+        successCount = 0
+        totalCount = 0
+        mSignCount = 0
+        lastFailure = null
         var userName: String by Delegates.notNull()
         var tbs: String by Delegates.notNull()
         Log.i(TAG, "start")
@@ -126,25 +158,21 @@ class SingleAccountSigner(
                 TiebaApi.getInstance().forumRecommendFlow()
             ) { getForumListBean, forumRecommendBean ->
                 val useMSign = context.appPreferences.oksignUseOfficialOksign
-                val mSignLevel = getForumListBean.level.toInt()
-                val mSignMax = getForumListBean.msignStepNum.toInt()
+                val mSignLevel = getForumListBean.level.toIntOrNull() ?: 0
+                val mSignMax = getForumListBean.msignStepNum.toIntOrNull() ?: 0
                 signData.addAll(
-                    forumRecommendBean.likeForum
-                        .filter { it.isSign != "1" }
-                        .map {
-                            SignDataBean(
-                                it.forumName,
-                                it.forumId,
-                                userName,
-                                tbs,
-                                it.levelId.toInt() >= mSignLevel && signData.size < mSignMax
-                            )
-                        }
+                    buildSignDataList(
+                        likeForums = forumRecommendBean.likeForum,
+                        userName = userName,
+                        tbs = tbs,
+                        mSignLevel = mSignLevel,
+                        mSignMax = mSignMax
+                    )
                 )
                 totalCount = signData.size
                 mSignCount = 0
-                (if (useMSign) {
-                    val mSignData = signData.filter { it.canUseMSign }
+                val mSignData = if (useMSign) signData.filter { it.canUseMSign } else emptyList()
+                (if (mSignData.isNotEmpty()) {
                     TiebaApi.getInstance().mSign(mSignData.joinToString(",") { it.forumId }, tbs)
                         .map { it.info }
                 } else {
@@ -185,13 +213,6 @@ class SingleAccountSigner(
                         }
                     }
                     .onEmpty {
-                        withContext(Dispatchers.Main) {
-                            mProgressListener?.onFinish(
-                                successCount == totalCount,
-                                successCount,
-                                totalCount
-                            )
-                        }
                         result = true
                     }
                     .flatMapConcat { signFlow(it) }
@@ -199,32 +220,41 @@ class SingleAccountSigner(
             .catch { e ->
                 result = false
                 lastFailure = e
-                mProgressListener?.onFailure(
-                    position,
-                    totalCount,
-                    e.getErrorCode(),
-                    e.getErrorMessage()
-                )
+                withContext(Dispatchers.Main) {
+                    mProgressListener?.onFailure(
+                        position,
+                        totalCount,
+                        e.getErrorCode(),
+                        e.getErrorMessage()
+                    )
+                }
                 delay(getSignDelay())
             }
-            .onCompletion {
-                withContext(Dispatchers.Main) {
-                    mProgressListener?.onFinish(
-                        successCount == totalCount,
-                        successCount,
-                        totalCount
-                    )
+            .onCompletion { cause ->
+                if (cause == null && lastFailure == null) {
+                    withContext(Dispatchers.Main) {
+                        mProgressListener?.onFinish(
+                            successCount == totalCount,
+                            successCount,
+                            totalCount
+                        )
+                    }
                 }
             }
             .collect {
                 result = true
                 successCount += 1
-                mProgressListener?.onProgressFinish(
-                    signData[position],
-                    it,
-                    position,
-                    totalCount
-                )
+                val currentSignData = signData.getOrNull(position)
+                if (currentSignData != null) {
+                    withContext(Dispatchers.Main) {
+                        mProgressListener?.onProgressFinish(
+                            currentSignData,
+                            it,
+                            position,
+                            totalCount
+                        )
+                    }
+                }
                 delay(getSignDelay())
             }
         return result

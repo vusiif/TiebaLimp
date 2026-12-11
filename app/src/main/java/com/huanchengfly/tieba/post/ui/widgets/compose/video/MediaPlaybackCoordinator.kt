@@ -61,27 +61,30 @@ object MediaPlaybackCoordinator {
      * Pause all active video players (e.g. on Activity ON_PAUSE/ON_STOP or memory pressure).
      */
     fun pauseAll() {
-        logDebug { "pauseAll() invoked, pausing ${activeControllers.size} tracked video players" }
-        synchronized(activeControllers) {
-            for (controller in activeControllers) {
-                runCatching { controller.pause() }
-            }
+        val snapshot = synchronized(activeControllers) {
+            activeControllers.toList()
         }
+        logDebug { "pauseAll() invoked, pausing ${snapshot.size} tracked video players" }
         currentPlayingController = null
+        for (controller in snapshot) {
+            runCatching { controller.pause() }
+        }
     }
 
     /**
      * Release all video players (e.g. on critical low memory).
      */
     fun releaseAll() {
-        logDebug { "releaseAll() invoked, releasing all tracked video players" }
-        synchronized(activeControllers) {
-            for (controller in activeControllers) {
-                runCatching { controller.release() }
-            }
+        val snapshot = synchronized(activeControllers) {
+            val copy = activeControllers.toList()
             activeControllers.clear()
+            copy
         }
+        logDebug { "releaseAll() invoked, releasing ${snapshot.size} tracked video players" }
         currentPlayingController = null
+        for (controller in snapshot) {
+            runCatching { controller.release() }
+        }
     }
 
     fun getActiveCount(): Int = activeControllers.size

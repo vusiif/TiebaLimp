@@ -1,5 +1,6 @@
 package com.huanchengfly.tieba.post.ui.page.settings.theme
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,9 @@ fun DynamicThemeCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = { ThemeUtil.setUseDynamicTheme(true) },
 ) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        return
+    }
     val context = LocalContext.current
     val tonalPalette = remember { dynamicTonalPalette(context) }
     Row(

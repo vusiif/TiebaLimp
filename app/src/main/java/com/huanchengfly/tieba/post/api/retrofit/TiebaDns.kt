@@ -1,11 +1,22 @@
 package com.huanchengfly.tieba.post.api.retrofit
 
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import okhttp3.Dns
 import java.net.InetAddress
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Supervised scope so a failed DNS refresh never cancels sibling jobs or crashes the app.
+ * Kept top-level to avoid touching the companion while it is being constructed.
+ */
+private fun defaultScope(): CoroutineScope = CoroutineScope(
+    SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, _ -> }
+)
 
 /**
  * Intelligent caching DNS resolver for Baidu Tieba APIs and CDN endpoints.
@@ -15,7 +26,7 @@ open class TiebaDns(
     private val delegate: Dns = Dns.SYSTEM,
     private val ttlMillis: Long = DEFAULT_TTL_MILLIS,
     private val maxStaleMillis: Long = DEFAULT_MAX_STALE_MILLIS,
-    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
+    private val coroutineScope: CoroutineScope = defaultScope()
 ) : Dns {
 
     private data class CachedDns(
@@ -24,7 +35,7 @@ open class TiebaDns(
     )
 
     private val cache = ConcurrentHashMap<String, CachedDns>()
-    private val revalidatingHosts = ConcurrentHashMap.newKeySet<String>()
+    private val revalidatingHosts = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
     override fun lookup(hostname: String): List<InetAddress> {
         val cached = cache[hostname]

@@ -180,4 +180,48 @@ class TiebaDnsTest {
         assertEquals(1, testDns.getCacheSize())
         assertEquals(listOf(mockAddress), testDns.getCachedAddresses("tiebac.baidu.com"))
     }
+
+    @Test
+    fun testRevalidationFailureDoesNotBreakSubsequentRevalidation() {
+        val address1 = InetAddress.getByName("1.1.1.1")
+        val address2 = InetAddress.getByName("2.2.2.2")
+        var phase = 0
+
+        val mockDns = object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> = when (phase) {
+                0 -> listOf(address1)
+                1 -> throw RuntimeException("Simulated transient DNS failure")
+                else -> listOf(address2)
+            }
+        }
+
+        val testDns = TiebaDns(
+            delegate = mockDns,
+            ttlMillis = 150L,
+            maxStaleMillis = 10000L
+        )
+
+        assertEquals(listOf(address1), testDns.lookup("tieba.baidu.com"))
+        Thread.sleep(200)
+
+        // First revalidation fails; scope must stay alive and revalidating flag must clear
+        phase = 1
+        assertEquals(listOf(address1), testDns.lookup("tieba.baidu.com"))
+        val waitClearDeadline = System.currentTimeMillis() + 2000
+        while (testDns.isRevalidating("tieba.baidu.com") && System.currentTimeMillis() < waitClearDeadline) {
+            Thread.sleep(10)
+        }
+        assertFalse(testDns.isRevalidating("tieba.baidu.com"))
+
+        // Second revalidation succeeds on the same supervised scope
+        phase = 2
+        assertEquals(listOf(address1), testDns.lookup("tieba.baidu.com"))
+        val waitRefreshDeadline = System.currentTimeMillis() + 2000
+        while (testDns.getCachedAddresses("tieba.baidu.com")?.firstOrNull() != address2 &&
+            System.currentTimeMillis() < waitRefreshDeadline
+        ) {
+            Thread.sleep(10)
+        }
+        assertEquals(listOf(address2), testDns.lookup("tieba.baidu.com"))
+    }
 }

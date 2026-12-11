@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.ui.common.theme.compose
 
 import android.annotation.SuppressLint
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.material.Colors
 import androidx.compose.material.ContentAlpha
 import androidx.compose.material.MaterialTheme
@@ -464,6 +465,18 @@ private fun buildThemeColorForTheme(context: android.content.Context, nowTheme: 
     )
 }
 
+@RequiresApi(Build.VERSION_CODES.S)
+private fun getCachedDynamicColors(
+    context: android.content.Context,
+    theme: String,
+    isToolbarPrimaryColor: Boolean,
+): ExtendedColors {
+    val cacheKey = "dynamic:$theme:toolbarPrimary=$isToolbarPrimaryColor"
+    return themeColorsCache.getOrPut(cacheKey) {
+        getDynamicColor(theme, dynamicTonalPalette(context), isToolbarPrimaryColor)
+    }
+}
+
 @Composable
 fun TiebaLiteTheme(
     content: @Composable () -> Unit
@@ -486,11 +499,10 @@ fun TiebaLiteTheme(
     val extendedColors = remember(theme, useDynamicTheme, isToolbarPrimaryColor) {
         if (!useDynamicTheme || ThemeUtil.isTranslucentTheme(theme)) {
             getThemeColorForTheme(context, theme)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getCachedDynamicColors(context, theme, isToolbarPrimaryColor)
         } else {
-            val cacheKey = "dynamic:$theme:toolbarPrimary=$isToolbarPrimaryColor"
-            themeColorsCache.getOrPut(cacheKey) {
-                getDynamicColor(theme, dynamicTonalPalette(context), isToolbarPrimaryColor)
-            }
+            getThemeColorForTheme(context, theme)
         }
     }
 

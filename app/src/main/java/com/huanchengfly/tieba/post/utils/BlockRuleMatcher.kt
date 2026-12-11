@@ -7,7 +7,7 @@ import com.huanchengfly.tieba.post.utils.BlockManager.SimulationResult
 import java.util.concurrent.ConcurrentHashMap
 
 object BlockRuleMatcher {
-    private val compiledRegexCache = ConcurrentHashMap<String, Regex?>()
+    private val compiledRegexCache = ConcurrentHashMap<String, Regex>()
     private val parsedKeywordsCache = ConcurrentHashMap<String, List<String>>()
 
     fun evictPattern(pattern: String) {
@@ -21,18 +21,18 @@ object BlockRuleMatcher {
 
     private fun getOrCompileRegex(pattern: String): Regex? {
         if (BlockFilterUtil.isDangerousRegexPattern(pattern)) return null
-        return compiledRegexCache.computeIfAbsent(pattern) {
-            runCatching {
-                Regex(pattern, setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
-            }.getOrNull()
-        }
+        compiledRegexCache[pattern]?.let { return it }
+        val compiled = runCatching {
+            Regex(pattern, setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+        }.getOrNull() ?: return null
+        return compiledRegexCache.putIfAbsent(pattern, compiled) ?: compiled
     }
 
     private fun getOrParseKeywords(raw: String?): List<String> {
         if (raw.isNullOrBlank()) return emptyList()
-        return parsedKeywordsCache.computeIfAbsent(raw) {
-            runCatching { raw.fromJson<List<String>>() }.getOrNull() ?: emptyList()
-        }
+        parsedKeywordsCache[raw]?.let { return it }
+        val parsed = runCatching { raw.fromJson<List<String>>() }.getOrNull() ?: emptyList()
+        return parsedKeywordsCache.putIfAbsent(raw, parsed) ?: parsed
     }
 
     fun isWhitelistedUser(

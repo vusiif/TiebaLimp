@@ -2,6 +2,8 @@ package com.huanchengfly.tieba.post
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import com.huanchengfly.tieba.post.ui.common.PbContentRender
+import com.huanchengfly.tieba.post.ui.common.TextContentRender.Companion.appendText
 import com.huanchengfly.tieba.post.ui.common.PicContentRender
 import com.huanchengfly.tieba.post.ui.common.TextContentRender
 import com.huanchengfly.tieba.post.ui.common.VideoContentRender
@@ -134,5 +136,16 @@ class PbContentRenderTest {
 
         val combinedAnnotated = plainText + AnnotatedString(" + extra")
         assertEquals("Hello world + extra", combinedAnnotated.toString())
+    }
+
+    @Test
+    fun testAppendTextMergesConsecutiveTextRenders() {
+        val renders = mutableListOf<PbContentRender>()
+        renders.appendText("Hello")
+        renders.appendText(" world")
+        renders.appendText(AnnotatedString("!"))
+
+        assertEquals(1, renders.size)
+        assertEquals("Hello world!", renders.first().toString())
     }
 }

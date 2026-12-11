@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.services
 
 import android.Manifest
+import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
@@ -137,17 +138,24 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
         return START_NOT_STICKY
     }
 
-    private fun hasNotificationPermission(): Boolean {
-        if (!notificationManager.areNotificationsEnabled()) {
-            return false
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return ActivityCompat.checkSelfPermission(
+    /**
+     * Posts the notification only when notifications are enabled and, on API 33+, the
+     * POST_NOTIFICATIONS permission is granted. The notification is built lazily so no work
+     * is done when the permission is missing.
+     */
+    private fun notifyIfPermitted(buildNotification: () -> Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
         }
-        return true
+        if (!notificationManager.areNotificationsEnabled()) {
+            return
+        }
+        notificationManager.notify(NOTIFICATION_ID, buildNotification())
     }
 
     private fun createNotificationChannel() {
@@ -186,12 +194,8 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
     }
 
     private fun updateNotification(title: String, text: String, intent: Intent?) {
-        if (!hasNotificationPermission()) {
-            return
-        }
         runCatching {
-            notificationManager.notify(
-                NOTIFICATION_ID,
+            notifyIfPermitted {
                 buildNotification(title, text)
                     .apply {
                         if (intent != null) {
@@ -206,20 +210,19 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                         }
                     }
                     .build()
-            )
+            }
         }
     }
 
     private fun updateNotification(title: String, text: String?, isOngoing: Boolean = true) {
-        if (!hasNotificationPermission()) {
-            return
-        }
         runCatching {
-            val notification = buildNotification(title, text).build()
-            if (isOngoing) {
-                notification.flags = notification.flags.addFlag(NotificationCompat.FLAG_ONGOING_EVENT)
+            notifyIfPermitted {
+                val notification = buildNotification(title, text).build()
+                if (isOngoing) {
+                    notification.flags = notification.flags.addFlag(NotificationCompat.FLAG_ONGOING_EVENT)
+                }
+                notification
             }
-            notificationManager.notify(NOTIFICATION_ID, notification)
         }
     }
 

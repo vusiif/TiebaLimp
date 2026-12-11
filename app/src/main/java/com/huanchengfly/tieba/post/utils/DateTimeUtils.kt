@@ -11,15 +11,17 @@ import java.util.LinkedHashMap
 import java.util.Locale
 
 object DateTimeUtils {
-    private val FORMATTER_TODAY = ThreadLocal.withInitial {
-        SimpleDateFormat("HH:mm", Locale.getDefault())
+    private fun threadLocalFormatter(pattern: String): ThreadLocal<SimpleDateFormat> {
+        return object : ThreadLocal<SimpleDateFormat>() {
+            override fun initialValue(): SimpleDateFormat {
+                return SimpleDateFormat(pattern, Locale.getDefault())
+            }
+        }
     }
-    private val FORMATTER_MONTH_DAY = ThreadLocal.withInitial {
-        SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
-    }
-    private val FORMATTER_YEAR_MONTH_DAY = ThreadLocal.withInitial {
-        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    }
+
+    private val FORMATTER_TODAY = threadLocalFormatter("HH:mm")
+    private val FORMATTER_MONTH_DAY = threadLocalFormatter("MM-dd HH:mm")
+    private val FORMATTER_YEAR_MONTH_DAY = threadLocalFormatter("yyyy-MM-dd HH:mm")
 
     private val RELATIVE_TIME_CACHE: MutableMap<Long, String> = Collections.synchronizedMap(
         object : LinkedHashMap<Long, String>(512, 0.75f, true) {

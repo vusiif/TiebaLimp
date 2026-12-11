@@ -33,8 +33,6 @@ public class ThemeUtils {
     private static ThemeSwitcher mThemeSwitcher;
     private static Field sRecycler;
     private static Method sRecycleViewClearMethod;
-    private static Field sRecyclerBin;
-    private static Method sListViewClearMethod;
 
     public static Drawable tintDrawable(Drawable drawable, ColorStateList colorStateList) {
         if (drawable == null) return null;
@@ -113,28 +111,8 @@ public class ThemeUtils {
                 extraRefreshable.refreshSpecificView(view);
             }
             if (view instanceof AbsListView) {
-                try {
-                    if (sRecyclerBin == null) {
-                        sRecyclerBin = AbsListView.class.getDeclaredField("mRecycler");
-                        sRecyclerBin.setAccessible(true);
-                    }
-                    if (sListViewClearMethod == null) {
-                        sListViewClearMethod = Class.forName("android.widget.AbsListView$RecycleBin")
-                                .getDeclaredMethod("clear");
-                        sListViewClearMethod.setAccessible(true);
-                    }
-                    sListViewClearMethod.invoke(sRecyclerBin.get(view));
-                } catch (NoSuchFieldException e) {
-                    e.printStackTrace();
-                } catch (ClassNotFoundException e) {
-                    e.printStackTrace();
-                } catch (NoSuchMethodException e) {
-                    e.printStackTrace();
-                } catch (InvocationTargetException e) {
-                    e.printStackTrace();
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                }
+                // Rebind through the public adapter API instead of reflecting into the hidden
+                // AbsListView.mRecycler / RecycleBin.clear().
                 ListAdapter adapter = ((AbsListView) view).getAdapter();
                 while (adapter instanceof WrapperListAdapter) {
                     adapter = ((WrapperListAdapter) adapter).getWrappedAdapter();

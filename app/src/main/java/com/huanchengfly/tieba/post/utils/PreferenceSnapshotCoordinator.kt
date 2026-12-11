@@ -24,12 +24,18 @@ object PreferenceSnapshotCoordinator {
         Collections.newSetFromMap(WeakHashMap<DataStore<Preferences>, Boolean>())
     )
 
+    private fun getOrCreateRef(dataStore: DataStore<Preferences>): AtomicReference<Preferences> {
+        dataStoreSnapshots[dataStore]?.let { return it }
+        val created = AtomicReference<Preferences>(null)
+        return dataStoreSnapshots.putIfAbsent(dataStore, created) ?: created
+    }
+
     /**
      * Attaches a single continuous collector to observe and mirror DataStore changes into memory.
      */
     fun attach(dataStore: DataStore<Preferences>, scope: CoroutineScope) {
         if (listeningDataStores.add(dataStore)) {
-            val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }
+            val ref = getOrCreateRef(dataStore)
             scope.launch {
                 runCatching {
                     dataStore.data.collect { newPrefs ->
@@ -58,7 +64,7 @@ object PreferenceSnapshotCoordinator {
         val existing = dataStoreSnapshots[dataStore]?.get()
         if (existing != null) return existing
 
-        val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }
+        val ref = getOrCreateRef(dataStore)
         val current = ref.get()
         if (current != null) return current
 
@@ -86,7 +92,7 @@ object PreferenceSnapshotCoordinator {
 
     @VisibleForTesting
     fun setSnapshotForTesting(dataStore: DataStore<Preferences>, preferences: Preferences?) {
-        val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }
+        val ref = getOrCreateRef(dataStore)
         ref.set(preferences)
     }
 

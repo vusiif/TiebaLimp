@@ -29,9 +29,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BorderColor
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -129,12 +129,10 @@ fun CustomPrimaryColorDialog(
             ) { input ->
                 if (input) {
                     var inputHexColor by remember { mutableStateOf(customPrimaryColor.toHexString()) }
-                    val lastValidColor by produceState(
-                        initialValue = customPrimaryColor,
-                        inputHexColor
-                    ) {
+                    var lastValidColor by remember { mutableStateOf(customPrimaryColor) }
+                    LaunchedEffect(inputHexColor) {
                         if ("^#([0-9a-fA-F]{6})$".toRegex().matches(inputHexColor)) {
-                            value = Color(inputHexColor.toColorInt())
+                            lastValidColor = Color(inputHexColor.toColorInt())
                         }
                     }
 

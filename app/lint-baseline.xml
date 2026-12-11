@@ -3,39 +3,6 @@
 
     <issue
         id="MissingPermission"
-        message="Missing permissions required by TelephonyManager.getDeviceId: android.permission.READ_PRIVILEGED_PHONE_STATE"
-        errorLine1="                imei = telephonyManager.getDeviceId();"
-        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/MobileInfoUtil.java"
-            line="20"
-            column="24"/>
-    </issue>
-
-    <issue
-        id="MissingPermission"
-        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
-        errorLine1="            notificationManager.notify("
-        errorLine2="            ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/services/OKSignService.kt"
-            line="193"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingPermission"
-        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
-        errorLine1="            notificationManager.notify(NOTIFICATION_ID, notification)"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/services/OKSignService.kt"
-            line="222"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingPermission"
         message="Setting Exact alarms with `setExactAndAllowWhileIdle` requires the `SCHEDULE_EXACT_ALARM` permission or power exemption from user; it is intended for applications where the user knowingly schedules actions to happen at a precise time such as alarms, clocks, calendars, etc. Check out the javadoc on this permission to make sure your use case is valid."
         errorLine1="                alarmManager.setExactAndAllowWhileIdle("
         errorLine2="                ^">
@@ -167,17 +134,6 @@
     </issue>
 
     <issue
-        id="DiscouragedPrivateApi"
-        message="Reflective access to clear, which is not part of the public SDK and therefore likely to change in future Android releases"
-        errorLine1="                        sListViewClearMethod = Class.forName(&quot;android.widget.AbsListView$RecycleBin&quot;)"
-        errorLine2="                                               ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/common/theme/utils/ThemeUtils.java"
-            line="122"
-            column="48"/>
-    </issue>
-
-    <issue
         id="InlinedApi"
         message="Field requires version 2 of the R Extensions SDK (current min is 0): `android.provider.MediaStore#ACTION_PICK_IMAGES`"
         errorLine1="            return Intent(MediaStore.ACTION_PICK_IMAGES).apply {"
@@ -197,204 +153,6 @@
             file="src/main/java/com/huanchengfly/tieba/post/utils/ImagePicker.kt"
             line="115"
             column="30"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
-        errorLine1="        return compiledRegexCache.computeIfAbsent(pattern) {"
-        errorLine2="                                  ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/BlockRuleMatcher.kt"
-            line="24"
-            column="35"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
-        errorLine1="        return parsedKeywordsCache.computeIfAbsent(raw) {"
-        errorLine2="                                   ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/BlockRuleMatcher.kt"
-            line="33"
-            column="36"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 26 (current min is 21): `java.lang.ThreadLocal#withInitial`"
-        errorLine1="    private val FORMATTER_TODAY = ThreadLocal.withInitial {"
-        errorLine2="                                              ~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/DateTimeUtils.kt"
-            line="14"
-            column="47"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 26 (current min is 21): `java.lang.ThreadLocal#withInitial`"
-        errorLine1="    private val FORMATTER_MONTH_DAY = ThreadLocal.withInitial {"
-        errorLine2="                                                  ~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/DateTimeUtils.kt"
-            line="17"
-            column="51"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 26 (current min is 21): `java.lang.ThreadLocal#withInitial`"
-        errorLine1="    private val FORMATTER_YEAR_MONTH_DAY = ThreadLocal.withInitial {"
-        errorLine2="                                                       ~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/DateTimeUtils.kt"
-            line="20"
-            column="56"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 31 (current min is 21): `dynamicTonalPalette`"
-        errorLine1="    val tonalPalette = remember { dynamicTonalPalette(context) }"
-        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/theme/DynamicThemeCard.kt"
-            line="37"
-            column="35"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 35 (current min is 21): `java.util.List#removeFirst` (Prior to API level 35, this call would resolve to a Kotlin stdlib extension function. You can use `removeAt(0)` instead.)"
-        errorLine1="            val name = header.removeFirst().trim()"
-        errorLine2="                              ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/api/Extensions.kt"
-            line="83"
-            column="31"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 35 (current min is 21): `java.util.List#removeLast` (Prior to API level 35, this call would resolve to a Kotlin stdlib extension function. You can use `removeAt(lastIndex)` instead.)"
-        errorLine1="                removeLast()"
-        errorLine2="                ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/common/PbContentRender.kt"
-            line="104"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 35 (current min is 21): `java.util.List#removeLast` (Prior to API level 35, this call would resolve to a Kotlin stdlib extension function. You can use `removeAt(lastIndex)` instead.)"
-        errorLine1="                removeLast()"
-        errorLine2="                ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/common/PbContentRender.kt"
-            line="115"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
-        errorLine1="            val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }"
-        errorLine2="                                         ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator.kt"
-            line="32"
-            column="42"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
-        errorLine1="        val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }"
-        errorLine2="                                     ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator.kt"
-            line="61"
-            column="38"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#computeIfAbsent`"
-        errorLine1="        val ref = dataStoreSnapshots.computeIfAbsent(dataStore) { AtomicReference(null) }"
-        errorLine2="                                     ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator.kt"
-            line="89"
-            column="38"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 31 (current min is 21): `dynamicTonalPalette`"
-        errorLine1="                getDynamicColor(theme, dynamicTonalPalette(context), isToolbarPrimaryColor)"
-        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/common/theme/compose/Theme.kt"
-            line="492"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap#newKeySet`"
-        errorLine1="    private val revalidatingHosts = ConcurrentHashMap.newKeySet&lt;String>()"
-        errorLine2="                                                      ~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
-            line="27"
-            column="55"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#add`"
-        errorLine1="        if (revalidatingHosts.add(hostname)) {"
-        errorLine2="                              ~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
-            line="62"
-            column="31"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#remove`"
-        errorLine1="                    revalidatingHosts.remove(hostname)"
-        errorLine2="                                      ~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
-            line="72"
-            column="39"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24 (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#clear`"
-        errorLine1="        revalidatingHosts.clear()"
-        errorLine2="                          ~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
-            line="103"
-            column="27"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 24, or core library desugaring (current min is 21): `java.util.concurrent.ConcurrentHashMap.KeySetView#contains`"
-        errorLine1="    fun isRevalidating(hostname: String): Boolean = revalidatingHosts.contains(hostname)"
-        errorLine2="                                                                      ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/api/retrofit/TiebaDns.kt"
-            line="123"
-            column="71"/>
     </issue>
 
     <issue
@@ -420,17 +178,6 @@
     </issue>
 
     <issue
-        id="SoonBlockedPrivateApi"
-        message="Reflective access to mRecycler will throw an exception when targeting API 35 and above"
-        errorLine1="                        sRecyclerBin = AbsListView.class.getDeclaredField(&quot;mRecycler&quot;);"
-        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/common/theme/utils/ThemeUtils.java"
-            line="118"
-            column="40"/>
-    </issue>
-
-    <issue
         id="UnusedAttribute"
         message="Attribute `drawableTint` is only used in API level 23 and higher (current min is 21)"
         errorLine1="                    android:drawableTint=&quot;@color/white&quot;"
@@ -450,28 +197,6 @@
             file="src/main/res/layout/activity_translucent_theme.xml"
             line="136"
             column="21"/>
-    </issue>
-
-    <issue
-        id="AppLinkUrlError"
-        message="`http(s)` scheme is missing, but is required for Android App Links"
-        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
-        errorLine2="             ~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="128"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="AppLinkUrlError"
-        message="Android App Links&apos; `host` attributes must be valid web domains"
-        errorLine1="                    android:host=&quot;unidispatch&quot;"
-        errorLine2="                                  ~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="130"
-            column="35"/>
     </issue>
 
     <issue
@@ -536,7 +261,7 @@
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/arch/BaseComposeActivity.kt"
-            line="154"
+            line="149"
             column="35"/>
     </issue>
 
@@ -547,7 +272,7 @@
         errorLine2="                                                   ~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
-            line="71"
+            line="63"
             column="52"/>
     </issue>
 
@@ -558,7 +283,7 @@
         errorLine2="                                                               ~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
-            line="96"
+            line="88"
             column="64"/>
     </issue>
 
@@ -635,7 +360,7 @@
         errorLine2="    ~~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/hot/HotPage.kt"
-            line="468"
+            line="471"
             column="5"/>
     </issue>
 
@@ -714,61 +439,6 @@
             file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadTopBar.kt"
             line="43"
             column="5"/>
-    </issue>
-
-    <issue
-        id="ProduceStateDoesNotAssignValue"
-        message="produceState calls should assign `value` inside the producer lambda"
-        errorLine1="                    val lastValidColor by produceState("
-        errorLine2="                                          ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/theme/CustomPrimaryColorDialog.kt"
-            line="132"
-            column="43"/>
-    </issue>
-
-    <issue
-        id="ProduceStateDoesNotAssignValue"
-        message="produceState calls should assign `value` inside the producer lambda"
-        errorLine1="    return produceState("
-        errorLine2="           ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
-            line="54"
-            column="12"/>
-    </issue>
-
-    <issue
-        id="ProduceStateDoesNotAssignValue"
-        message="produceState calls should assign `value` inside the producer lambda"
-        errorLine1="    val imeCurrentHeight by produceState(initialValue = 0, imeInset, density) {"
-        errorLine2="                            ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyPage.kt"
-            line="329"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="ProduceStateDoesNotAssignValue"
-        message="produceState calls should assign `value` inside the producer lambda"
-        errorLine1="    val imeAnimationTargetHeight by produceState("
-        errorLine2="                                    ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyPage.kt"
-            line="334"
-            column="37"/>
-    </issue>
-
-    <issue
-        id="ProduceStateDoesNotAssignValue"
-        message="produceState calls should assign `value` inside the producer lambda"
-        errorLine1="    val imeVisibleHeightPx by produceState("
-        errorLine2="                              ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyPage.kt"
-            line="344"
-            column="31"/>
     </issue>
 
     <issue
@@ -1020,7 +690,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/App.kt"
-            line="58"
+            line="57"
             column="13"/>
     </issue>
 
@@ -3504,7 +3174,7 @@
         errorLine2="        ~~~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/utils/DatabaseMaintenanceCoordinator.kt"
-            line="149"
+            line="161"
             column="9"/>
     </issue>
 
@@ -3867,7 +3537,7 @@
         errorLine2="                        ~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/activities/TranslucentThemeActivity.kt"
-            line="165"
+            line="163"
             column="25"/>
     </issue>
 

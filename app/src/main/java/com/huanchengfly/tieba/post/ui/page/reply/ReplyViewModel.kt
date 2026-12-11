@@ -1,7 +1,6 @@
 package com.huanchengfly.tieba.post.ui.page.reply
 
 import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.Stable
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
@@ -132,8 +131,6 @@ class ReplyViewModel @Inject constructor() :
                 }
                 .onStart { emit(ReplyPartialChange.Send.Start) }
                 .catch {
-                    Log.i("ReplyViewModel", "failure: ${it.message}")
-                    it.printStackTrace()
                     if (ReplyOutboxManager.isTransientNetworkError(it) && !tbs.isNullOrBlank()) {
                         ReplyOutboxCoordinator.enqueue(
                             PendingReplyItem(
@@ -143,7 +140,6 @@ class ReplyViewModel @Inject constructor() :
                                 forumId = forumId,
                                 forumName = forumName,
                                 threadId = threadId,
-                                tbs = tbs,
                                 postId = postId,
                                 subPostId = subPostId,
                                 replyUserId = replyUserId,
@@ -171,7 +167,6 @@ class ReplyViewModel @Inject constructor() :
                 }
                 .onStart { emit(ReplyPartialChange.UploadImages.Start) }
                 .catch {
-                    it.printStackTrace()
                     emit(
                         ReplyPartialChange.UploadImages.Failure(
                             it.getErrorCode(),

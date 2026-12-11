@@ -4,6 +4,7 @@ import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorMessage
 import com.huanchengfly.tieba.post.arch.*
 import com.huanchengfly.tieba.post.models.database.Block
 import com.huanchengfly.tieba.post.toJson
+import com.huanchengfly.tieba.post.utils.BlockFilterUtil
 import com.huanchengfly.tieba.post.utils.BlockManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -57,10 +58,15 @@ class BlockListViewModel :
 
         private fun BlockListUiIntent.Add.producePartialChange(): Flow<BlockListPartialChange.Add> =
             flow<BlockListPartialChange.Add> {
-                val block = Block(
+                val normalizedKeywords = if (type == Block.TYPE_KEYWORD) {
+                    keywords.map { it.trim() }.filter { it.isNotEmpty() }
+                } else {
+                    emptyList()
+                }
+                val rawBlock = Block(
                     category = category,
                     type = type,
-                    keywords = if (type == Block.TYPE_KEYWORD) keywords.toJson() else null,
+                    keywords = if (type == Block.TYPE_KEYWORD) normalizedKeywords.toJson() else null,
                     username = username,
                     uid = uid,
                     pattern = pattern,
@@ -68,8 +74,15 @@ class BlockListViewModel :
                     ipRegion = ipRegion,
                     forum = forum,
                 )
-                BlockManager.addBlock(block)
-                emit(BlockListPartialChange.Add.Success(block))
+                val (normalizedBlock, validation) = BlockManager.validateAndNormalize(rawBlock)
+                if (validation is BlockFilterUtil.RuleValidationResult.Invalid) {
+                    throw IllegalArgumentException(validation.reason)
+                }
+                if (BlockManager.isDuplicateRule(normalizedBlock)) {
+                    throw IllegalStateException("已存在相同的屏蔽规则")
+                }
+                val savedBlock = BlockManager.addBlockValidated(normalizedBlock).getOrThrow()
+                emit(BlockListPartialChange.Add.Success(savedBlock))
             }.catch { emit(BlockListPartialChange.Add.Failure(it)) }
 
         private fun BlockListUiIntent.Delete.producePartialChange(): Flow<BlockListPartialChange.Delete> =

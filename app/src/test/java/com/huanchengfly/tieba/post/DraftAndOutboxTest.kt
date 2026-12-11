@@ -1,10 +1,15 @@
 package com.huanchengfly.tieba.post
 
 import com.huanchengfly.tieba.post.models.DraftModel
+import com.huanchengfly.tieba.post.utils.GsonUtil
 import com.huanchengfly.tieba.post.utils.OutboxStore
 import com.huanchengfly.tieba.post.utils.PendingReplyItem
 import com.huanchengfly.tieba.post.utils.ReplyOutboxManager
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,6 +17,7 @@ import org.junit.Test
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.concurrent.atomic.AtomicInteger
 
 class DraftAndOutboxTest {
 
@@ -228,5 +234,171 @@ class DraftAndOutboxTest {
         // Clear all removes remaining
         manager.clearAll()
         assertEquals(0, manager.pendingCount())
+    }
+
+    @Test
+    fun testOutboxMutexNotHeldDuringSlowNetworkSend() = runBlocking {
+        val store = InMemoryOutboxStore()
+        val retryEntered = CompletableDeferred<Unit>()
+        val releaseRetry = CompletableDeferred<Unit>()
+        val flushEntered = CompletableDeferred<Unit>()
+        val releaseFlush = CompletableDeferred<Unit>()
+
+        val manager = ReplyOutboxManager(
+            store = store,
+            sender = { item ->
+                when (item.id) {
+                    "slow-retry" -> {
+                        retryEntered.complete(Unit)
+                        releaseRetry.await()
+                    }
+                    "slow-flush" -> {
+                        flushEntered.complete(Unit)
+                        releaseFlush.await()
+                    }
+                }
+            },
+            onDelivered = { },
+            timeProvider = { 5_000L }
+        )
+
+        val item1 = PendingReplyItem(
+            id = "slow-retry",
+            accountUid = "1001",
+            content = "slow retry content",
+            forumId = 1L,
+            forumName = "f1",
+            threadId = 100L,
+            createdAt = 1000L
+        )
+        assertTrue(manager.enqueue(item1))
+
+        val retryJob = async(Dispatchers.Default) {
+            manager.retryItem("slow-retry", isNetworkAvailable = true)
+        }
+        withTimeout(2_000) { retryEntered.await() }
+
+        // While retryItem is suspended in sender(), enqueue/getPendingItems/pendingCount must not block
+        val item2 = PendingReplyItem(
+            id = "slow-flush",
+            accountUid = "1001",
+            content = "concurrent enqueue during retry",
+            forumId = 1L,
+            forumName = "f1",
+            threadId = 200L,
+            createdAt = 2000L
+        )
+        withTimeout(1_000) {
+            assertTrue(manager.enqueue(item2))
+            assertEquals(2, manager.pendingCount())
+            assertEquals(listOf("slow-flush", "slow-retry"), manager.getPendingItems().map { it.id })
+        }
+
+        releaseRetry.complete(Unit)
+        assertTrue(retryJob.await())
+        assertEquals(listOf("slow-flush"), manager.getPendingItems().map { it.id })
+
+        // Same verification for flushPendingReplies()
+        val flushJob = async(Dispatchers.Default) {
+            manager.flushPendingReplies(isNetworkAvailable = true)
+        }
+        withTimeout(2_000) { flushEntered.await() }
+
+        val item3 = PendingReplyItem(
+            id = "queued-during-flush",
+            accountUid = "1001",
+            content = "concurrent enqueue during flush",
+            forumId = 1L,
+            forumName = "f1",
+            threadId = 300L,
+            createdAt = 3000L
+        )
+        withTimeout(1_000) {
+            assertTrue(manager.enqueue(item3))
+            assertEquals(2, manager.pendingCount())
+            assertTrue(manager.getPendingItems().any { it.id == "queued-during-flush" })
+        }
+
+        releaseFlush.complete(Unit)
+        assertEquals(1, flushJob.await())
+        assertEquals(listOf("queued-during-flush"), manager.getPendingItems().map { it.id })
+    }
+
+    @Test
+    fun testConcurrentRetryAndFlushDoNotDoubleSendSameItem() = runBlocking {
+        val store = InMemoryOutboxStore()
+        val sendCount = AtomicInteger(0)
+        val firstEntered = CompletableDeferred<Unit>()
+        val releaseFirst = CompletableDeferred<Unit>()
+
+        val manager = ReplyOutboxManager(
+            store = store,
+            sender = {
+                sendCount.incrementAndGet()
+                firstEntered.complete(Unit)
+                releaseFirst.await()
+            },
+            onDelivered = { },
+            timeProvider = { 5_000L }
+        )
+
+        val item = PendingReplyItem(
+            id = "dup-guard-1",
+            accountUid = "1001",
+            content = "send only once",
+            forumId = 1L,
+            forumName = "f1",
+            threadId = 500L,
+            createdAt = 1000L
+        )
+        assertTrue(manager.enqueue(item))
+
+        val firstRetry = async(Dispatchers.Default) {
+            manager.retryItem("dup-guard-1", isNetworkAvailable = true)
+        }
+        withTimeout(2_000) { firstEntered.await() }
+
+        // Second retryItem and flushPendingReplies while first is in flight must skip this ID
+        val secondRetryResult = withTimeout(1_000) {
+            manager.retryItem("dup-guard-1", isNetworkAvailable = true)
+        }
+        val concurrentFlushCount = withTimeout(1_000) {
+            manager.flushPendingReplies(isNetworkAvailable = true)
+        }
+
+        assertFalse(secondRetryResult)
+        assertEquals(0, concurrentFlushCount)
+        assertEquals(1, sendCount.get())
+
+        releaseFirst.complete(Unit)
+        assertTrue(firstRetry.await())
+        assertEquals(1, sendCount.get())
+        assertEquals(0, manager.pendingCount())
+    }
+
+    @Test
+    fun testPendingReplyItemRedactsSensitiveFieldsAndDoesNotSerializeTbs() {
+        val secretContent = "private-reply-body-secret"
+        val secretTbs = "tbs-secret-token-123456"
+        val item = PendingReplyItem(
+            id = "redact-1",
+            accountUid = "1001",
+            content = secretContent,
+            forumId = 42L,
+            forumName = "android",
+            threadId = 999L,
+            tbs = secretTbs,
+            createdAt = 123456L
+        )
+
+        val rendered = item.toString()
+        assertFalse(rendered.contains(secretContent))
+        assertFalse(rendered.contains(secretTbs))
+        assertTrue(rendered.contains("contentLength=${secretContent.length}"))
+        assertTrue(rendered.contains("tbs=<redacted>"))
+
+        val json = GsonUtil.getGson().toJson(item)
+        assertFalse(json.contains(secretTbs))
+        assertFalse(json.contains("\"tbs\""))
     }
 }

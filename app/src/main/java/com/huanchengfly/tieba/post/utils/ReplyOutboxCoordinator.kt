@@ -5,13 +5,16 @@ import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.models.database.Draft
 import com.huanchengfly.tieba.post.repository.AddPostRepository
 import com.huanchengfly.tieba.post.toMD5
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.litepal.LitePal
 import java.io.IOException
 
@@ -28,8 +31,8 @@ data class PendingReplyItem(
     val forumName: String,
     @SerializedName("thread_id")
     val threadId: Long,
-    @SerializedName("tbs")
-    val tbs: String?,
+    @Transient
+    val tbs: String? = null,
     @SerializedName("post_id")
     val postId: Long? = null,
     @SerializedName("sub_post_id")
@@ -46,6 +49,13 @@ data class PendingReplyItem(
     fun targetKey(): String {
         val uid = accountUid?.takeIf { it.isNotBlank() } ?: "0"
         return "${uid}_${threadId}_${postId ?: 0}_${subPostId ?: 0}".toMD5()
+    }
+
+    override fun toString(): String {
+        return "PendingReplyItem(id=$id, accountUid=$accountUid, contentLength=${content.length}, " +
+            "forumId=$forumId, forumName=$forumName, threadId=$threadId, tbs=<redacted>, " +
+            "postId=$postId, subPostId=$subPostId, replyUserId=$replyUserId, " +
+            "createdAt=$createdAt, retryCount=$retryCount, lastError=$lastError)"
     }
 }
 
@@ -68,7 +78,8 @@ class LitePalDraftOutboxStore : OutboxStore {
 
     override fun put(item: PendingReplyItem) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${item.id}"
-        Draft(hash, GsonUtil.getGson().toJson(item)).saveOrUpdate("hash = ?", hash)
+        val sanitized = if (item.tbs != null) item.copy(tbs = null) else item
+        Draft(hash, GsonUtil.getGson().toJson(sanitized)).saveOrUpdate("hash = ?", hash)
     }
 
     override fun remove(id: String) {
@@ -84,12 +95,17 @@ class LitePalDraftOutboxStore : OutboxStore {
 class ReplyOutboxManager(
     private val store: OutboxStore = LitePalDraftOutboxStore(),
     private val sender: suspend (PendingReplyItem) -> Unit = { item ->
+        val resolvedTbs = item.accountUid
+            ?.takeIf { it.isNotBlank() }
+            ?.let { AccountUtil.getAccountInfoByUid(it)?.tbs?.takeIf { t -> t.isNotBlank() } }
+            ?: AccountUtil.getLoginInfo()?.tbs?.takeIf { it.isNotBlank() }
+            ?: item.tbs?.takeIf { it.isNotBlank() }
         AddPostRepository.addPost(
             content = item.content,
             forumId = item.forumId,
             forumName = item.forumName,
             threadId = item.threadId,
-            tbs = item.tbs,
+            tbs = resolvedTbs,
             postId = item.postId,
             subPostId = item.subPostId,
             replyUserId = item.replyUserId
@@ -101,6 +117,7 @@ class ReplyOutboxManager(
     private val timeProvider: () -> Long = { System.currentTimeMillis() },
 ) {
     private val mutex = Mutex()
+    private val inFlightIds = mutableSetOf<String>()
 
     suspend fun enqueue(item: PendingReplyItem): Boolean = mutex.withLock {
         if (item.content.isBlank()) return@withLock false
@@ -146,65 +163,129 @@ class ReplyOutboxManager(
         store.getAll().forEach { store.remove(it.id) }
     }
 
-    suspend fun retryItem(id: String, isNetworkAvailable: Boolean = true): Boolean = mutex.withLock {
-        if (!isNetworkAvailable) return@withLock false
-        val item = store.getAll().firstOrNull { it.id == id } ?: return@withLock false
-        val result = runCatching { sender(item) }
-        if (result.isSuccess) {
-            store.remove(item.id)
-            runCatching { onDelivered(item) }
-            true
-        } else {
-            val err = result.exceptionOrNull()
-            if (err != null && isTransientNetworkError(err)) {
-                store.put(
-                    item.copy(
-                        retryCount = (item.retryCount + 1).coerceAtMost(MAX_RETRIES),
-                        lastError = err.message
-                    )
-                )
-            }
-            false
-        }
-    }
+    suspend fun retryItem(id: String, isNetworkAvailable: Boolean = true): Boolean {
+        if (!isNetworkAvailable) return false
+        val item = mutex.withLock {
+            if (id in inFlightIds) return@withLock null
+            val candidate = store.getAll().firstOrNull { it.id == id } ?: return@withLock null
+            inFlightIds.add(candidate.id)
+            candidate
+        } ?: return false
 
-    suspend fun flushPendingReplies(isNetworkAvailable: Boolean = true): Int = mutex.withLock {
-        if (!isNetworkAvailable) return@withLock 0
-        val now = timeProvider()
-        val items = store.getAll().sortedBy { it.createdAt }
-        var deliveredCount = 0
-
-        for (item in items) {
-            if (now - item.createdAt > OUTBOX_TTL_MS || item.retryCount >= MAX_RETRIES) {
-                store.remove(item.id)
-                continue
-            }
-            val result = runCatching { sender(item) }
-            if (result.isSuccess) {
-                store.remove(item.id)
-                runCatching { onDelivered(item) }
-                deliveredCount++
-            } else {
-                val err = result.exceptionOrNull()
-                if (err != null && isTransientNetworkError(err)) {
-                    val nextRetry = item.retryCount + 1
-                    if (nextRetry >= MAX_RETRIES) {
-                        store.remove(item.id)
-                    } else {
-                        store.put(
-                            item.copy(
-                                retryCount = nextRetry,
-                                lastError = err.message
-                            )
-                        )
+        var delivered = false
+        var failure: Throwable? = null
+        try {
+            sender(item)
+            delivered = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            failure = t
+        } finally {
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    try {
+                        if (delivered) {
+                            store.remove(item.id)
+                        } else if (failure != null && isTransientNetworkError(failure)) {
+                            if (store.getAll().any { it.id == item.id }) {
+                                store.put(
+                                    item.copy(
+                                        retryCount = (item.retryCount + 1).coerceAtMost(MAX_RETRIES),
+                                        lastError = failure.message
+                                    )
+                                )
+                            }
+                        }
+                    } finally {
+                        inFlightIds.remove(item.id)
                     }
-                } else {
-                    // Non-transient business/auth error: drop from retry queue so user draft stays untouched
-                    store.remove(item.id)
                 }
             }
         }
-        deliveredCount
+        if (delivered) {
+            runCatching { onDelivered(item) }
+        }
+        return delivered
+    }
+
+    suspend fun flushPendingReplies(isNetworkAvailable: Boolean = true): Int {
+        if (!isNetworkAvailable) return 0
+        val candidateIds = mutex.withLock {
+            val now = timeProvider()
+            val items = store.getAll().sortedBy { it.createdAt }
+            val ids = mutableListOf<String>()
+            for (item in items) {
+                if (item.id in inFlightIds) continue
+                if (now - item.createdAt > OUTBOX_TTL_MS || item.retryCount >= MAX_RETRIES) {
+                    store.remove(item.id)
+                } else {
+                    ids.add(item.id)
+                }
+            }
+            ids
+        }
+
+        var deliveredCount = 0
+        for (id in candidateIds) {
+            val item = mutex.withLock {
+                if (id in inFlightIds) return@withLock null
+                val current = store.getAll().firstOrNull { it.id == id } ?: return@withLock null
+                val now = timeProvider()
+                if (now - current.createdAt > OUTBOX_TTL_MS || current.retryCount >= MAX_RETRIES) {
+                    store.remove(current.id)
+                    return@withLock null
+                }
+                inFlightIds.add(current.id)
+                current
+            } ?: continue
+
+            var delivered = false
+            var failure: Throwable? = null
+            try {
+                sender(item)
+                delivered = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                failure = t
+            } finally {
+                withContext(NonCancellable) {
+                    mutex.withLock {
+                        try {
+                            if (delivered) {
+                                store.remove(item.id)
+                            } else if (failure != null) {
+                                if (isTransientNetworkError(failure)) {
+                                    val nextRetry = item.retryCount + 1
+                                    if (nextRetry >= MAX_RETRIES) {
+                                        store.remove(item.id)
+                                    } else if (store.getAll().any { it.id == item.id }) {
+                                        store.put(
+                                            item.copy(
+                                                retryCount = nextRetry,
+                                                lastError = failure.message
+                                            )
+                                        )
+                                    }
+                                } else {
+                                    // Non-transient business/auth error: drop from retry queue so user draft stays untouched
+                                    store.remove(item.id)
+                                }
+                            }
+                        } finally {
+                            inFlightIds.remove(item.id)
+                        }
+                    }
+                }
+            }
+
+            if (delivered) {
+                runCatching { onDelivered(item) }
+                deliveredCount++
+            }
+        }
+        return deliveredCount
     }
 
     companion object {

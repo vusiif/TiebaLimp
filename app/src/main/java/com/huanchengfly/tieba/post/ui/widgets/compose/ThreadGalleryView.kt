@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -141,32 +142,15 @@ fun ThreadGalleryView(
     val gridState = rememberLazyStaggeredGridState()
 
     var consecutiveEmptyLoads by remember { mutableIntStateOf(0) }
-    var autoLoadPaused by remember { mutableStateOf(false) } 
-
-    LaunchedEffect(images.size) {
-        if (images.isNotEmpty()) {
-            consecutiveEmptyLoads = 0
-            autoLoadPaused = false
-        }
-    }
-
+    var autoLoadPaused by remember { mutableStateOf(false) }
     var wasLoading by remember { mutableStateOf(false) }
-    LaunchedEffect(isLoadingMore) {
-        if (wasLoading && !isLoadingMore && images.isEmpty() && hasMore) {
-            val next = consecutiveEmptyLoads + 1
-            consecutiveEmptyLoads = next
-            if (next >= 3) {
-                autoLoadPaused = true
-            }
-        }
-        wasLoading = isLoadingMore
-    }
+    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
 
-    val shouldLoadMore by remember(images.size, hasMore, autoLoadPaused) {
+    val isNearBottom by remember(images.size) {
         derivedStateOf {
             val totalItems = images.size
             if (totalItems == 0) {
-                hasMore && !autoLoadPaused
+                true
             } else {
                 val lastVisibleItem = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
                 lastVisibleItem >= totalItems - 4
@@ -174,9 +158,28 @@ fun ThreadGalleryView(
         }
     }
 
-    LaunchedEffect(shouldLoadMore, hasMore, isLoadingMore) {
-        if (shouldLoadMore && hasMore && !isLoadingMore) {
-            onLoadMore()
+    // Evaluate empty-load state transitions synchronously before deciding whether to load more,
+    // preventing a 4th load from firing in the same frame that autoLoadPaused becomes true.
+    LaunchedEffect(images.size, hasMore, isLoadingMore, autoLoadPaused, isNearBottom) {
+        if (images.isNotEmpty()) {
+            consecutiveEmptyLoads = 0
+            autoLoadPaused = false
+        } else if (wasLoading && !isLoadingMore && hasMore) {
+            val next = consecutiveEmptyLoads + 1
+            consecutiveEmptyLoads = next
+            if (next >= 3) {
+                autoLoadPaused = true
+            }
+        }
+        wasLoading = isLoadingMore
+
+        val shouldTriggerLoad = if (images.isEmpty()) {
+            hasMore && !autoLoadPaused
+        } else {
+            hasMore && isNearBottom
+        }
+        if (shouldTriggerLoad && !isLoadingMore) {
+            currentOnLoadMore()
         }
     }
 
@@ -209,7 +212,6 @@ fun ThreadGalleryView(
                         onClick = {
                             consecutiveEmptyLoads = 0
                             autoLoadPaused = false
-                            onLoadMore()
                         },
                         shape = RoundedCornerShape(50),
                     ) {

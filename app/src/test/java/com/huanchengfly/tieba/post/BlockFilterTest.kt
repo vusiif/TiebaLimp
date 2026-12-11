@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post
 
+import com.huanchengfly.tieba.post.models.database.Block
+import com.huanchengfly.tieba.post.utils.BlockFilterUtil
 import com.huanchengfly.tieba.post.utils.BlockManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,5 +108,60 @@ class BlockFilterTest {
         assertEquals(0, BlockManager.importRulesFromJson("not valid json"))
         val giantJson = "[" + "{}".repeat(300_000) + "]"
         assertEquals(0, BlockManager.importRulesFromJson(giantJson))
+    }
+
+    @Test
+    fun isDangerousRegexPattern_detectsNestedParenthesesOverlappingAlternationAndWildcardBacktracking() {
+        // Nested quantifier groups across multiple parentheses
+        assertTrue(BlockManager.isDangerousRegexPattern("((a)+)+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(((a)+))+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(a+)*"))
+        assertTrue(BlockManager.isDangerousRegexPattern("((a){2,})+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(a{1,5})+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(?i:(a+)+)"))
+        assertTrue(BlockManager.isDangerousRegexPattern("a+?+"))
+
+        // Overlapping alternations inside repeated groups
+        assertTrue(BlockManager.isDangerousRegexPattern("(a|aa)+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(ab|a)+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(\\w|\\d)+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("([a-z]|[a-z0-9])+"))
+        assertTrue(BlockManager.isDangerousRegexPattern("(.|a)+"))
+
+        // Excessive unbounded wildcards (polynomial backtracking)
+        assertTrue(BlockManager.isDangerousRegexPattern(".*.*.*.*"))
+        assertTrue(BlockManager.isDangerousRegexPattern(".*a.*a.*a.*b"))
+        assertTrue(BlockManager.isDangerousRegexPattern(".*.*"))
+
+        // Normal user regexes must remain accepted
+        assertFalse(BlockManager.isDangerousRegexPattern("^(广告|推广|兼职).*"))
+        assertFalse(BlockManager.isDangerousRegexPattern(".*(广告|兼职|刷单).*"))
+        assertFalse(BlockManager.isDangerousRegexPattern("https?://[a-z0-9.-]+/\\S+"))
+        assertFalse(BlockManager.isDangerousRegexPattern("(\\d{2}-){2}"))
+        assertFalse(BlockManager.isDangerousRegexPattern("(广告|兼职)+"))
+        assertFalse(BlockManager.isDangerousRegexPattern("^(?=.*广告)(?=.*兼职).*$"))
+        assertFalse(BlockManager.isDangerousRegexPattern("\\(\\+\\)+"))
+        assertFalse(BlockManager.isDangerousRegexPattern("[+*]+"))
+        assertFalse(BlockManager.isDangerousRegexPattern("a+?b+?"))
+        assertFalse(BlockManager.isDangerousRegexPattern("a.*b|c.*d|e.*f"))
+    }
+
+    @Test
+    fun validateBlockRuleAndNormalization_enforceSafetyAndTrimming() {
+        assertTrue(BlockFilterUtil.validateRegexPattern("((a)+)+") is BlockFilterUtil.RuleValidationResult.Invalid)
+        assertTrue(BlockFilterUtil.validateRegexPattern("[unclosed") is BlockFilterUtil.RuleValidationResult.Invalid)
+        assertTrue(BlockFilterUtil.validateRegexPattern("   ") is BlockFilterUtil.RuleValidationResult.Invalid)
+        assertTrue(BlockFilterUtil.validateRegexPattern("^(广告|推广).*") is BlockFilterUtil.RuleValidationResult.Valid)
+
+        val raw = Block(
+            category = Block.CATEGORY_BLACK_LIST,
+            type = Block.TYPE_IP_REGION,
+            ipRegion = " IP属地：广东 ",
+            forum = "  显卡  ",
+        )
+        val (normalized, result) = BlockManager.validateAndNormalize(raw)
+        assertTrue(result is BlockFilterUtil.RuleValidationResult.Valid)
+        assertEquals("广东", normalized.ipRegion)
+        assertEquals("显卡", normalized.forum)
     }
 }

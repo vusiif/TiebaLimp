@@ -46,6 +46,7 @@ object BlockManager {
     var rulesVersion by mutableIntStateOf(0)
         private set
 
+    private val lock = Any()
     private val blockList: MutableList<Block> = CopyOnWriteArrayList()
 
     val blackList: List<Block>
@@ -63,33 +64,70 @@ object BlockManager {
     fun matchesForumScope(ruleForum: String?, currentForum: String?): Boolean =
         BlockFilterUtil.matchesForumScope(ruleForum, currentForum)
 
-    fun addBlock(block: Block) {
-        block.save()
-        blockList.add(block)
-        if (block.type == Block.TYPE_REGEX && !block.pattern.isNullOrBlank()) {
-            BlockRuleMatcher.evictPattern(block.pattern)
+    fun validateAndNormalize(block: Block): Pair<Block, BlockFilterUtil.RuleValidationResult> {
+        val normalized = BlockFilterUtil.normalizeBlock(block)
+        val validation = BlockFilterUtil.validateBlockRule(normalized)
+        return normalized to validation
+    }
+
+    fun addBlockValidated(block: Block): Result<Block> = synchronized(lock) {
+        val (normalized, validation) = validateAndNormalize(block)
+        if (validation is BlockFilterUtil.RuleValidationResult.Invalid) {
+            return@synchronized Result.failure(IllegalArgumentException(validation.reason))
+        }
+        if (BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)) {
+            return@synchronized Result.failure(IllegalStateException("已存在相同的屏蔽规则"))
+        }
+        val saved = runCatching { normalized.save() }.getOrDefault(false)
+        if (!saved) {
+            return@synchronized Result.failure(IllegalStateException("保存屏蔽规则失败"))
+        }
+        blockList.add(normalized)
+        if (normalized.type == Block.TYPE_REGEX && !normalized.pattern.isNullOrBlank()) {
+            BlockRuleMatcher.evictPattern(normalized.pattern)
         }
         rulesVersion++
+        Result.success(normalized)
+    }
+
+    fun addBlock(block: Block) {
+        addBlockValidated(block).getOrThrow()
     }
 
     fun addBlockAsync(
         block: Block,
         callback: ((Boolean) -> Unit)? = null,
     ) {
-        block.saveAsync()
+        val (normalized, validation) = validateAndNormalize(block)
+        if (validation is BlockFilterUtil.RuleValidationResult.Invalid) {
+            callback?.invoke(false)
+            return
+        }
+        val alreadyExists = synchronized(lock) {
+            BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)
+        }
+        if (alreadyExists) {
+            callback?.invoke(false)
+            return
+        }
+        normalized.saveAsync()
             .listen { success ->
-                callback?.invoke(success)
                 if (success) {
-                    blockList.add(block)
-                    if (block.type == Block.TYPE_REGEX && !block.pattern.isNullOrBlank()) {
-                        BlockRuleMatcher.evictPattern(block.pattern)
+                    synchronized(lock) {
+                        if (!BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)) {
+                            blockList.add(normalized)
+                            if (normalized.type == Block.TYPE_REGEX && !normalized.pattern.isNullOrBlank()) {
+                                BlockRuleMatcher.evictPattern(normalized.pattern)
+                            }
+                            rulesVersion++
+                        }
                     }
-                    rulesVersion++
                 }
+                callback?.invoke(success)
             }
     }
 
-    fun removeBlock(id: Long) {
+    fun removeBlock(id: Long) = synchronized(lock) {
         LitePal.delete<Block>(id)
         val removed = blockList.firstOrNull { it.id == id }
         blockList.removeAll { it.id == id }
@@ -99,7 +137,7 @@ object BlockManager {
         rulesVersion++
     }
 
-    fun clearAll(category: Int? = null) {
+    fun clearAll(category: Int? = null) = synchronized(lock) {
         if (category == null) {
             LitePal.deleteAll(Block::class.java)
             blockList.clear()
@@ -113,10 +151,12 @@ object BlockManager {
 
     fun init() {
         LitePal.findAllAsync<Block>().listen { blocks ->
-            blockList.clear()
-            blockList.addAll(blocks)
-            BlockRuleMatcher.clearCache()
-            rulesVersion++
+            synchronized(lock) {
+                blockList.clear()
+                blockList.addAll(blocks)
+                BlockRuleMatcher.clearCache()
+                rulesVersion++
+            }
         }
     }
 
@@ -171,18 +211,44 @@ object BlockManager {
     fun exportRulesJson(): String =
         BlockRuleJsonHelper.exportRulesJson(blockList)
 
-    fun isDuplicateRule(newBlock: Block): Boolean =
-        BlockRuleJsonHelper.isDuplicateRule(blockList, newBlock)
+    fun isDuplicateRule(newBlock: Block): Boolean = synchronized(lock) {
+        BlockRuleJsonHelper.isDuplicateRule(blockList, BlockFilterUtil.normalizeBlock(newBlock))
+    }
 
-    fun importRulesFromJson(json: String): Int {
+    fun importRulesFromJson(json: String): Int = synchronized(lock) {
         val blocksToSave = BlockRuleJsonHelper.parseRulesFromJson(json, blockList)
-        if (blocksToSave.isNotEmpty()) {
-            LitePal.saveAll(blocksToSave)
-            blockList.addAll(blocksToSave)
-            BlockRuleMatcher.clearCache()
-            rulesVersion++
+            .map { BlockFilterUtil.normalizeBlock(it) }
+            .filter { BlockFilterUtil.validateBlockRule(it) is BlockFilterUtil.RuleValidationResult.Valid }
+        if (blocksToSave.isEmpty()) return@synchronized 0
+
+        if (!persistBlocksTransactionally(blocksToSave)) {
+            return@synchronized 0
         }
-        return blocksToSave.size
+
+        blockList.addAll(blocksToSave)
+        BlockRuleMatcher.clearCache()
+        rulesVersion++
+        blocksToSave.size
+    }
+
+    private fun persistBlocksTransactionally(blocksToSave: List<Block>): Boolean {
+        val db = runCatching { LitePal.getDatabase() }.getOrNull()
+        return if (db != null) {
+            db.beginTransaction()
+            try {
+                val saved = blocksToSave.all { it.save() }
+                if (saved) {
+                    db.setTransactionSuccessful()
+                }
+                saved
+            } catch (_: Throwable) {
+                false
+            } finally {
+                runCatching { db.endTransaction() }
+            }
+        } else {
+            runCatching { blocksToSave.all { it.save() } }.getOrDefault(false)
+        }
     }
 
     fun ThreadInfo.checkBlock(forumName: String? = null): FilterResult =

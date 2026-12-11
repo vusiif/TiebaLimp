@@ -65,8 +65,11 @@ fun OutboxListPage(
     fun loadData() {
         coroutineScope.launch {
             isLoading = true
-            items = ReplyOutboxCoordinator.getPendingItems()
-            isLoading = false
+            try {
+                items = ReplyOutboxCoordinator.getPendingItems()
+            } finally {
+                isLoading = false
+            }
         }
     }
 
@@ -122,9 +125,13 @@ fun OutboxListPage(
                         onClick = {
                             coroutineScope.launch {
                                 isRetrying = true
-                                val delivered = ReplyOutboxCoordinator.flushAll()
-                                items = ReplyOutboxCoordinator.getPendingItems()
-                                isRetrying = false
+                                val delivered = try {
+                                    val count = ReplyOutboxCoordinator.flushAll()
+                                    items = ReplyOutboxCoordinator.getPendingItems()
+                                    count
+                                } finally {
+                                    isRetrying = false
+                                }
                                 if (delivered > 0) {
                                     context.toastShort(R.string.toast_outbox_retry_success, delivered)
                                 } else {
@@ -153,9 +160,13 @@ fun OutboxListPage(
                     onRetry = {
                         coroutineScope.launch {
                             isRetrying = true
-                            val ok = ReplyOutboxCoordinator.retryItem(item.id)
-                            items = ReplyOutboxCoordinator.getPendingItems()
-                            isRetrying = false
+                            val ok = try {
+                                val retried = ReplyOutboxCoordinator.retryItem(item.id)
+                                items = ReplyOutboxCoordinator.getPendingItems()
+                                retried
+                            } finally {
+                                isRetrying = false
+                            }
                             if (ok) {
                                 context.toastShort(R.string.toast_outbox_retry_success, 1)
                             } else {

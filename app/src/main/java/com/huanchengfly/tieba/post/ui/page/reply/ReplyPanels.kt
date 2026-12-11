@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.Checkbox
 import androidx.compose.material.Icon
@@ -67,7 +67,10 @@ internal fun EmoticonPanel(
                 .fillMaxWidth()
                 .padding(top = 16.dp)
         ) {
-            items(emoticons) { emoticon ->
+            gridItemsIndexed(
+                items = emoticons,
+                key = { index, emoticon -> "Emoticon_${index}_${emoticon.id}" }
+            ) { _, emoticon ->
                 Image(
                     painter = rememberDrawablePainter(
                         drawable = EmoticonManager.getEmoticonDrawable(
@@ -118,7 +121,10 @@ internal fun ImagePanel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            itemsIndexed(selectedImages) { index, imageUri ->
+            itemsIndexed(
+                items = selectedImages,
+                key = { index, imageUri -> "SelectedImage_${index}_$imageUri" }
+            ) { index, imageUri ->
                 Box {
                     AsyncImage(
                         imageUri = imageUri,
@@ -140,7 +146,7 @@ internal fun ImagePanel(
                 }
             }
             if (selectedImages.size < 9) {
-                item {
+                item(key = "AddImage") {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()

@@ -166,14 +166,7 @@ fun PersonalizedPage(
             showRefreshTip = false
         }
     }
-//    if (lazyListState.isScrollInProgress) {
-//        DisposableEffect(Unit) {
-//            PauseLoadWhenScrollingDrawableDecodeInterceptor.scrolling = true
-//            onDispose {
-//                PauseLoadWhenScrollingDrawableDecodeInterceptor.scrolling = false
-//            }
-//        }
-//    }
+    // Scroll-pause for image decoding is bound inside LazyListImagePreloadEffect (see FeedList).
     StateScreen(
         modifier = Modifier.fillMaxSize(),
         isEmpty = isEmpty,

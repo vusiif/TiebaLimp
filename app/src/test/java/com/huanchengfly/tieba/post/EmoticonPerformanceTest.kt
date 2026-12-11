@@ -55,6 +55,19 @@ class EmoticonPerformanceTest {
     }
 
     @Test
+    fun testString_emoticonString_fastPathWithoutEmoticonMarker() {
+        val plain = "Plain thread title without emoticons #hash (parens)"
+        val result = plain.emoticonString
+
+        assertEquals(plain, result.text)
+        assertFalse(result.hasStringAnnotations(EmoticonUtil.INLINE_CONTENT_TAG, 0, result.length))
+        assertFalse(result.hasStringAnnotations("Emoticon", 0, result.length))
+
+        val emptyResult = "".emoticonString
+        assertEquals("", emptyResult.text)
+    }
+
+    @Test
     fun testAnnotatedString_emoticonString_withoutEmoticons() {
         val plain = AnnotatedString("This is a plain text without any emoticon symbols.")
         val result = plain.emoticonString

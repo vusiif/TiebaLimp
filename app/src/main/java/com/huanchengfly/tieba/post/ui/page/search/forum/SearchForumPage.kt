@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
@@ -164,11 +164,14 @@ fun SearchForumPage(
                             )
                         }
                     }
-                    items(fuzzyMatchForumList) {
+                    itemsIndexed(
+                        items = fuzzyMatchForumList,
+                        key = { index, item -> "FuzzyForum_${index}_${item.forumId ?: item.forumName.orEmpty()}" }
+                    ) { _, item ->
                         SearchForumItem(
-                            item = it,
+                            item = item,
                             onClick = {
-                                navigator.navigate(ForumPageDestination(it.forumName.orEmpty()))
+                                navigator.navigate(ForumPageDestination(item.forumName.orEmpty()))
                             }
                         )
                     }

@@ -339,7 +339,10 @@ fun HotPage(
                     }
                 }
                 if (isLoadingThreadList) {
-                    items(10) { ThreadListItemPlaceholder() }
+                    items(
+                        count = 10,
+                        key = { "HotThreadPlaceholder_$it" }
+                    ) { ThreadListItemPlaceholder() }
                 } else {
                     itemsIndexed(
                         items = threadList,

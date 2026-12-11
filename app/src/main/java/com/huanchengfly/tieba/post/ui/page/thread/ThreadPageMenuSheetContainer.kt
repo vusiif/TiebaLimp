@@ -108,7 +108,7 @@ fun ThreadPageMenuSheetContainer(
     firstPost: ImmutableHolder<Post>?,
     author: ImmutableHolder<User>?,
     firstPostContentRenders: ImmutableList<PbContentRender>,
-    data: List<PostItemData>,
+    data: ImmutableList<PostItemData>,
     onJumpPageClick: () -> Unit,
     onBookmarksClick: () -> Unit,
     onDeleteClick: () -> Unit,

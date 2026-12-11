@@ -4,6 +4,7 @@ import android.content.ComponentCallbacks2
 import com.huanchengfly.tieba.post.utils.AdaptivePreloadPolicy
 import com.huanchengfly.tieba.post.utils.AppMemoryManager
 import com.huanchengfly.tieba.post.utils.ImagePreloader
+import com.huanchengfly.tieba.post.utils.ScrollPauseCoordinator
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +22,7 @@ class ImagePipelineOptimizationTest {
     @After
     fun tearDown() {
         ImagePreloader.clearCache()
+        ScrollPauseCoordinator.setSinkForTesting(null)
     }
 
     @Test
@@ -182,5 +184,45 @@ class ImagePipelineOptimizationTest {
     fun testMemoryPressureRefresh() {
         val level = AppMemoryManager.refreshMemoryPressureLevel()
         assertTrue(level in AppMemoryManager.PRESSURE_NORMAL..AppMemoryManager.PRESSURE_CRITICAL)
+    }
+
+    @Test
+    fun testScrollPauseCoordinator_refCountingAndDisposal() {
+        val transitions = mutableListOf<Boolean>()
+        ScrollPauseCoordinator.setSinkForTesting { transitions.add(it) }
+
+        val listA = Any()
+        val listB = Any()
+
+        assertEquals(0, ScrollPauseCoordinator.activeScrollingCount)
+        assertFalse(ScrollPauseCoordinator.isScrolling)
+
+        // Start scrolling list A (idempotent duplicate true must not double-count or re-emit)
+        ScrollPauseCoordinator.setScrolling(listA, true)
+        ScrollPauseCoordinator.setScrolling(listA, true)
+        assertEquals(1, ScrollPauseCoordinator.activeScrollingCount)
+        assertTrue(ScrollPauseCoordinator.isScrolling)
+        assertEquals(listOf(true), transitions)
+
+        // Concurrent list B also starts scrolling
+        ScrollPauseCoordinator.setScrolling(listB, true)
+        assertEquals(2, ScrollPauseCoordinator.activeScrollingCount)
+        assertTrue(ScrollPauseCoordinator.isScrolling)
+
+        // List A stops scrolling -> list B is still active, so global flag stays true
+        ScrollPauseCoordinator.setScrolling(listA, false)
+        assertEquals(1, ScrollPauseCoordinator.activeScrollingCount)
+        assertTrue(ScrollPauseCoordinator.isScrolling)
+
+        // Disposing list B releases the last active owner -> global flag transitions to false
+        ScrollPauseCoordinator.release(listB)
+        assertEquals(0, ScrollPauseCoordinator.activeScrollingCount)
+        assertFalse(ScrollPauseCoordinator.isScrolling)
+        assertEquals(false, transitions.last())
+
+        // Extra release is a safe no-op
+        ScrollPauseCoordinator.release(listB)
+        assertEquals(0, ScrollPauseCoordinator.activeScrollingCount)
+        assertFalse(ScrollPauseCoordinator.isScrolling)
     }
 }

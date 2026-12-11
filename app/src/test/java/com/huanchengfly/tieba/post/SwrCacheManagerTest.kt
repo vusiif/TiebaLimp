@@ -230,4 +230,68 @@ class SwrCacheManagerTest {
         )
         assertNull(result)
     }
+
+    @Test
+    fun testEnforceDiskCacheQuota_prunesExpiredAndEvictsOldestByFileCount() {
+        val now = System.currentTimeMillis()
+        val staleWindow = 60_000L
+
+        // 1 expired file + 3 fresh files
+        SwrCacheManager.put("expired_key", "old", { it.toByteArray() }, timestamp = now - staleWindow - 5_000L)
+        SwrCacheManager.put("fresh_1", "one", { it.toByteArray() }, timestamp = now - 3_000L)
+        SwrCacheManager.put("fresh_2", "two", { it.toByteArray() }, timestamp = now - 2_000L)
+        SwrCacheManager.put("fresh_3", "three", { it.toByteArray() }, timestamp = now - 1_000L)
+
+        // Assign deterministic lastModified timestamps for oldest-first eviction
+        val file1 = File(tempDir, "${com.huanchengfly.tieba.post.utils.MD5Util.toMd5("fresh_1")}.swr")
+        val file2 = File(tempDir, "${com.huanchengfly.tieba.post.utils.MD5Util.toMd5("fresh_2")}.swr")
+        val file3 = File(tempDir, "${com.huanchengfly.tieba.post.utils.MD5Util.toMd5("fresh_3")}.swr")
+        file1.setLastModified(now - 30_000L)
+        file2.setLastModified(now - 20_000L)
+        file3.setLastModified(now - 10_000L)
+
+        // Enforce maxFiles = 2: should delete expired_key + oldest fresh_1
+        val deleted = SwrCacheManager.enforceDiskCacheQuota(
+            dir = tempDir,
+            maxBytes = 1024L * 1024L,
+            maxFiles = 2,
+            nowMillis = now,
+            staleTolerateMillis = staleWindow
+        )
+
+        assertEquals(2, deleted)
+        assertFalse(file1.exists())
+        assertTrue(file2.exists())
+        assertTrue(file3.exists())
+    }
+
+    @Test
+    fun testEnforceDiskCacheQuota_evictsOldestByByteLimit() {
+        val now = System.currentTimeMillis()
+        val payload = ByteArray(100) { 0x41 }
+
+        SwrCacheManager.put("byte_1", payload, { it }, timestamp = now - 3_000L)
+        SwrCacheManager.put("byte_2", payload, { it }, timestamp = now - 2_000L)
+        SwrCacheManager.put("byte_3", payload, { it }, timestamp = now - 1_000L)
+
+        val file1 = File(tempDir, "${com.huanchengfly.tieba.post.utils.MD5Util.toMd5("byte_1")}.swr")
+        val file2 = File(tempDir, "${com.huanchengfly.tieba.post.utils.MD5Util.toMd5("byte_2")}.swr")
+        val file3 = File(tempDir, "${com.huanchengfly.tieba.post.utils.MD5Util.toMd5("byte_3")}.swr")
+        file1.setLastModified(now - 30_000L)
+        file2.setLastModified(now - 20_000L)
+        file3.setLastModified(now - 10_000L)
+
+        // Each file is 20 (header) + 100 (payload) = 120 bytes; cap at 250 bytes -> keeps 2 newest
+        val deleted = SwrCacheManager.enforceDiskCacheQuota(
+            dir = tempDir,
+            maxBytes = 250L,
+            maxFiles = 10,
+            nowMillis = now
+        )
+
+        assertEquals(1, deleted)
+        assertFalse(file1.exists())
+        assertTrue(file2.exists())
+        assertTrue(file3.exists())
+    }
 }

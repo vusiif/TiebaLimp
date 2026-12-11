@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
@@ -171,11 +171,14 @@ fun SearchUserPage(
                             )
                         }
                     }
-                    items(fuzzyMatch) {
+                    itemsIndexed(
+                        items = fuzzyMatch,
+                        key = { index, item -> "FuzzyUser_${index}_${item.id ?: item.portrait.orEmpty()}" }
+                    ) { _, item ->
                         SearchUserItem(
-                            item = it,
+                            item = item,
                             onClick = {
-                                val id = it.id?.toLongOrNull()
+                                val id = item.id?.toLongOrNull()
                                 if (id != null) {
                                     navigator.navigate(UserProfilePageDestination(id))
                                 }

@@ -168,7 +168,10 @@ fun SearchThreadList(
         modifier = modifier
     ) {
         header()
-        itemsIndexed(data) { index, item ->
+        itemsIndexed(
+            items = data,
+            key = { index, item -> "SearchThread_${index}_${item.tid}_${item.pid}_${item.cid}" }
+        ) { index, item ->
             if (index > 0) {
                 VerticalDivider(modifier = Modifier.padding(horizontal = 16.dp))
             }

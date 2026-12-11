@@ -23,8 +23,15 @@ object SwrCacheManager {
 
     const val DEFAULT_TTL_MILLIS: Long = 10 * 60 * 1000L // 10 minutes fresh window
     const val DEFAULT_STALE_TOLERATE_MILLIS: Long = 7 * 24 * 60 * 60 * 1000L // 7 days stale tolerance
+    const val MAX_DISK_CACHE_BYTES: Long = 32L * 1024 * 1024 // 32 MB L2 disk cache cap
+    const val MAX_DISK_CACHE_FILES: Int = 256
+    private const val DISK_QUOTA_CHECK_INTERVAL_MILLIS: Long = 30_000L
     private const val MAX_MEMORY_ENTRIES = 64
     private const val MAGIC_HEADER: Int = 0x53575231 // 'SWR1'
+
+    @Volatile
+    private var lastDiskQuotaCheckTime: Long = 0L
+    private val diskQuotaLock = Any()
 
     data class CacheEntry<T>(
         val data: T,
@@ -96,6 +103,7 @@ object SwrCacheManager {
         runCatching {
             val bytes = serializer(data)
             writeToDisk(file, bytes, timestamp, ttlMillis)
+            maybeEnforceDiskCacheQuota(file.parentFile, System.currentTimeMillis())
         }.onFailure {
             Log.w(TAG, "Failed to persist SWR cache entry to disk for key: $key", it)
         }
@@ -155,9 +163,87 @@ object SwrCacheManager {
      */
     fun clearAll() {
         clearMemoryCache()
+        lastDiskQuotaCheckTime = 0L
         runCatching {
             getCacheDir()?.listFiles()?.forEach { it.delete() }
         }
+    }
+
+    private fun maybeEnforceDiskCacheQuota(dir: File?, nowMillis: Long) {
+        if (dir == null) return
+        if (nowMillis - lastDiskQuotaCheckTime < DISK_QUOTA_CHECK_INTERVAL_MILLIS) return
+        synchronized(diskQuotaLock) {
+            if (nowMillis - lastDiskQuotaCheckTime < DISK_QUOTA_CHECK_INTERVAL_MILLIS) return
+            lastDiskQuotaCheckTime = nowMillis
+            enforceDiskCacheQuota(dir = dir, nowMillis = nowMillis)
+        }
+    }
+
+    /**
+     * Prunes expired `.swr` files (past [staleTolerateMillis]) and evicts the oldest-modified
+     * entries whenever total disk usage exceeds [maxBytes] or file count exceeds [maxFiles].
+     *
+     * @return number of deleted files.
+     */
+    fun enforceDiskCacheQuota(
+        dir: File? = getCacheDir(),
+        maxBytes: Long = MAX_DISK_CACHE_BYTES,
+        maxFiles: Int = MAX_DISK_CACHE_FILES,
+        nowMillis: Long = System.currentTimeMillis(),
+        staleTolerateMillis: Long = DEFAULT_STALE_TOLERATE_MILLIS,
+    ): Int {
+        if (dir == null || !dir.exists() || !dir.isDirectory) return 0
+        val swrFiles = dir.listFiles { file ->
+            file.isFile && file.name.endsWith(".swr")
+        } ?: return 0
+        if (swrFiles.isEmpty()) return 0
+
+        var deleted = 0
+        val survivors = ArrayList<File>(swrFiles.size)
+
+        // 1. Prune files whose header timestamp is older than staleTolerateMillis (or corrupted).
+        for (file in swrFiles) {
+            val headerTimestamp = readHeaderTimestamp(file)
+            if (headerTimestamp == null || (nowMillis - headerTimestamp) > staleTolerateMillis) {
+                if (file.delete()) {
+                    deleted++
+                }
+            } else {
+                survivors.add(file)
+            }
+        }
+
+        // 2. Evict oldest-modified files if remaining size or count exceeds quota.
+        var totalBytes = survivors.sumOf { it.length() }
+        val safeMaxBytes = maxBytes.coerceAtLeast(0L)
+        val safeMaxFiles = maxFiles.coerceAtLeast(0)
+        if (totalBytes > safeMaxBytes || survivors.size > safeMaxFiles) {
+            survivors.sortBy { it.lastModified() }
+            var remainingFiles = survivors.size
+            for (file in survivors) {
+                if (totalBytes <= safeMaxBytes && remainingFiles <= safeMaxFiles) break
+                val size = file.length()
+                if (file.delete()) {
+                    deleted++
+                    totalBytes -= size
+                    remainingFiles--
+                }
+            }
+        }
+        return deleted
+    }
+
+    private fun readHeaderTimestamp(file: File): Long? {
+        if (!file.exists() || !file.isFile || file.length() < 20) return null
+        return runCatching {
+            FileInputStream(file).use { fis ->
+                DataInputStream(fis).use { dis ->
+                    val magic = dis.readInt()
+                    if (magic != MAGIC_HEADER) return null
+                    dis.readLong()
+                }
+            }
+        }.getOrNull()
     }
 
     private fun writeToDisk(file: File, bytes: ByteArray, timestamp: Long, ttlMillis: Long) {

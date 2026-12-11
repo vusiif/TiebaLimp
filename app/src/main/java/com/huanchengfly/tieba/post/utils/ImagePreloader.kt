@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import com.github.panpf.sketch.request.DownloadRequest
@@ -126,16 +128,29 @@ fun <T> LazyListImagePreloadEffect(
     extractUrls: (T) -> List<String>,
 ) {
     val context = LocalContext.current
-    LaunchedEffect(state, items, preloadAhead, itemOffset) {
+    // Pause image decoding while this list scrolls (released automatically on dispose).
+    ScrollPauseEffect(state)
+    // Read the latest parameters without restarting the effect on every data/lambda change.
+    val currentItems by rememberUpdatedState(items)
+    val currentPreloadAhead by rememberUpdatedState(preloadAhead)
+    val currentItemOffset by rememberUpdatedState(itemOffset)
+    val currentExtractUrls by rememberUpdatedState(extractUrls)
+    LaunchedEffect(state) {
         var lastVisibleIndex = -1
         snapshotFlow {
             val visible = state.layoutInfo.visibleItemsInfo
-            if (visible.isEmpty()) -1 to -1
-            else visible.first().index to visible.last().index
+            // Item count is part of the snapshot so appended pages trigger a fresh preload pass.
+            val itemCount = currentItems.size
+            if (visible.isEmpty()) Triple(-1, -1, itemCount)
+            else Triple(visible.first().index, visible.last().index, itemCount)
         }
             .distinctUntilChanged()
-            .collect { (firstIndex, lastIndex) ->
+            .collect { (firstIndex, lastIndex, _) ->
                 if (firstIndex == -1 || lastIndex == -1) return@collect
+                val items = currentItems
+                val preloadAhead = currentPreloadAhead
+                val itemOffset = currentItemOffset
+                val extractUrls = currentExtractUrls
                 val totalCount = state.layoutInfo.totalItemsCount
                 if (totalCount <= 0 || items.isEmpty()) return@collect
 

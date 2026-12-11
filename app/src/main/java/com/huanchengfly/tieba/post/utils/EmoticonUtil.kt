@@ -141,12 +141,9 @@ object EmoticonUtil {
     @OptIn(ExperimentalTextApi::class)
     val String.emoticonString: AnnotatedString
         get() {
+            // Fast path: no emoticon marker, skip builder allocation and regex matching entirely.
             if (!contains("#(")) {
-                return buildAnnotatedString {
-                    withAnnotation("Emoticon", "true") {
-                        append(this@emoticonString)
-                    }
-                }
+                return AnnotatedString(this)
             }
             EMOTICON_STRING_CACHE[this]?.let { return it }
 

@@ -43,7 +43,10 @@ fun PrefsScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 LazyColumn(modifier = modifier.fillMaxSize()) {
 
-                    items(prefsScope.prefsItems.size) { index ->
+                    items(
+                        count = prefsScope.prefsItems.size,
+                        key = { index -> "PrefItem_$index" }
+                    ) { index ->
                         prefsScope.getPrefsItem(index)()
 
                         if (dividerThickness != 0.dp

@@ -6,12 +6,14 @@ import android.util.Log
 import com.huanchengfly.tieba.post.models.database.History
 import com.huanchengfly.tieba.post.models.database.SearchHistory
 import com.huanchengfly.tieba.post.models.database.SearchPostHistory
+import com.huanchengfly.tieba.post.models.database.ThreadSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.litepal.LitePal
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
@@ -27,6 +29,9 @@ object DatabaseMaintenancePolicy {
 
     const val MAX_HISTORY_ROWS = 2000
     const val MAX_SEARCH_HISTORY_ROWS = 200
+
+    /** Upper bound of locally saved thread snapshots; the oldest by updateTime are trimmed first. */
+    const val MAX_THREAD_SNAPSHOTS = 200
 
     fun isMaintenanceDue(
         lastRunMs: Long,
@@ -46,6 +51,11 @@ object DatabaseMaintenancePolicy {
         val safeMax = maxRows.coerceAtLeast(1)
         return "DELETE FROM $tableName WHERE id NOT IN (SELECT id FROM $tableName ORDER BY timestamp DESC LIMIT $safeMax);"
     }
+
+    /** Number of oldest rows that must be removed so that at most [maxRows] remain. */
+    fun computeTrimCount(totalRows: Int, maxRows: Int): Int {
+        return (totalRows - maxRows.coerceAtLeast(1)).coerceAtLeast(0)
+    }
 }
 
 data class MaintenanceReport(
@@ -54,6 +64,7 @@ data class MaintenanceReport(
     val expiredSearchDeleted: Int = 0,
     val cappedExecuted: Boolean = false,
     val ranSuccessfully: Boolean = false,
+    val trimmedSnapshotsDeleted: Int = 0,
 )
 
 /**
@@ -116,6 +127,7 @@ object DatabaseMaintenanceCoordinator {
         }.getOrDefault(0)
 
         var cappedExecuted = false
+        val trimmedSnapshots = runCatching { trimThreadSnapshots(context) }.getOrDefault(0)
         val db: SQLiteDatabase? = runCatching { LitePal.getDatabase() }.getOrNull()
         if (db != null) {
             runCatching {
@@ -140,7 +152,7 @@ object DatabaseMaintenanceCoordinator {
                 cappedExecuted = true
             }
 
-            if (expiredDrafts + expiredHistory + expiredSearch > 0 || cappedExecuted) {
+            if (expiredDrafts + expiredHistory + expiredSearch + trimmedSnapshots > 0 || cappedExecuted) {
                 AppDatabaseManager.optimize(db)
                 AppDatabaseManager.checkpoint(db, AppDatabaseManager.CheckpointMode.TRUNCATE)
             }
@@ -153,13 +165,43 @@ object DatabaseMaintenanceCoordinator {
             expiredSearchDeleted = expiredSearch,
             cappedExecuted = cappedExecuted,
             ranSuccessfully = true,
+            trimmedSnapshotsDeleted = trimmedSnapshots,
         )
         runCatching {
             Log.d(
                 TAG,
-                "Maintenance finished: drafts=$expiredDrafts, history=$expiredHistory, search=$expiredSearch, capped=$cappedExecuted"
+                "Maintenance finished: drafts=$expiredDrafts, history=$expiredHistory, search=$expiredSearch, snapshots=$trimmedSnapshots, capped=$cappedExecuted"
             )
         }
         return report
+    }
+
+    /**
+     * Keeps at most [DatabaseMaintenancePolicy.MAX_THREAD_SNAPSHOTS] rows in the `threadsnapshot` table,
+     * removing the least recently updated ones together with their on-disk JSON payloads.
+     * Snapshots are saved explicitly by the user, so only the count cap is enforced (no age expiry).
+     */
+    private fun trimThreadSnapshots(context: Context): Int {
+        val total = LitePal.count(ThreadSnapshot::class.java)
+        val trimCount = DatabaseMaintenancePolicy.computeTrimCount(
+            total,
+            DatabaseMaintenancePolicy.MAX_THREAD_SNAPSHOTS
+        )
+        if (trimCount <= 0) return 0
+
+        val stale = LitePal.order("updateTime asc")
+            .limit(trimCount)
+            .find(ThreadSnapshot::class.java)
+        val snapshotDir = File(context.filesDir, "snapshots")
+        var deleted = 0
+        stale.forEach { snapshot ->
+            runCatching { File(snapshotDir, "thread_${snapshot.threadId}.json").delete() }
+            deleted += LitePal.deleteAll(
+                ThreadSnapshot::class.java,
+                "threadId = ?",
+                snapshot.threadId
+            )
+        }
+        return deleted
     }
 }

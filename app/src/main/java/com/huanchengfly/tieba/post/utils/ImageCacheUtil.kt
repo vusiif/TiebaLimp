@@ -4,10 +4,15 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import android.util.Log
 import com.github.panpf.sketch.sketch
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.io.File
 import java.math.BigDecimal
-import kotlin.concurrent.thread
 
 /**
  * 图片缓存工具类
@@ -15,6 +20,25 @@ import kotlin.concurrent.thread
  */
 object ImageCacheUtil {
     const val DEFAULT_DISK_CACHE_DIR = "image_manager_disk_cache"
+    private const val SHARE_TEMP_DIR = ".shareTemp"
+    private const val TAG = "ImageCacheUtil"
+
+    private val ioScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, throwable ->
+            Log.e(TAG, "Image cache task failed", throwable)
+        }
+    )
+
+    /**
+     * Legacy image cache directories under both the internal and external cache roots,
+     * so size calculation and clearing always inspect the same locations.
+     */
+    private fun legacyCacheDirs(context: Context): List<File> {
+        val roots = listOfNotNull(context.cacheDir, context.externalCacheDir).distinct()
+        return roots.flatMap { root ->
+            listOf(File(root, DEFAULT_DISK_CACHE_DIR), File(root, SHARE_TEMP_DIR))
+        }
+    }
 
     /**
      * 清除图片磁盘缓存
@@ -22,7 +46,7 @@ object ImageCacheUtil {
     fun clearImageDiskCache(context: Context) {
         try {
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                thread {
+                ioScope.launch {
                     context.sketch
                         .downloadCache
                         .clear()
@@ -76,10 +100,15 @@ object ImageCacheUtil {
     fun clearImageAllCache(context: Context) {
         clearImageDiskCache(context)
         clearImageMemoryCache(context)
-        val imageExternalCacheDir =
-            context.externalCacheDir.toString() + File.separator + DEFAULT_DISK_CACHE_DIR
-        deleteFolderFile(imageExternalCacheDir, false)
-        deleteFolderFile(context.cacheDir.toString() + File.separator + ".shareTemp", false)
+        val dirs = legacyCacheDirs(context)
+        val deleteLegacyDirs = {
+            dirs.forEach { deleteFolderFile(it.absolutePath, false) }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            ioScope.launch { deleteLegacyDirs() }
+        } else {
+            deleteLegacyDirs()
+        }
     }
 
     /**
@@ -89,15 +118,9 @@ object ImageCacheUtil {
      */
     fun getCacheSize(context: Context): String {
         try {
-            val glideCacheSize = getFolderSize(
-                File(
-                    context.cacheDir,
-                    DEFAULT_DISK_CACHE_DIR
-                )
-            ).toDouble()
-            val shareCacheSize = getFolderSize(File(context.cacheDir, ".shareTemp")).toDouble()
+            val legacyCacheSize = legacyCacheDirs(context).sumOf { getFolderSize(it) }.toDouble()
             val sketchCacheSize = context.sketch.run { downloadCache.size + resultCache.size }
-            return getFormatSize(glideCacheSize + shareCacheSize + sketchCacheSize)
+            return getFormatSize(legacyCacheSize + sketchCacheSize)
         } catch (e: Exception) {
             e.printStackTrace()
         }

@@ -1,5 +1,6 @@
 package com.huanchengfly.tieba.post.models
 
+import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.utils.GsonUtil
 
@@ -48,18 +49,42 @@ data class DraftModel(
     }
 
     companion object {
+        private val KNOWN_JSON_KEYS = setOf(
+            "text",
+            "images",
+            "is_origin",
+            "timestamp",
+            "forum_id",
+            "forum_name",
+            "thread_id",
+            "post_id",
+            "sub_post_id",
+        )
+
         /**
          * Deserializes either a rich JSON draft or a legacy plain-text draft.
+         * Validates that JSON payloads strictly match [DraftModel]'s schema keys so
+         * plain-text posts containing JSON snippets are not misclassified.
          */
         fun deserialize(raw: String?): DraftModel {
             if (raw.isNullOrBlank()) return DraftModel()
             val trimmed = raw.trim()
-            if (trimmed.startsWith("{") && trimmed.contains("\"text\"")) {
-                return runCatching {
-                    GsonUtil.getGson().fromJson(trimmed, DraftModel::class.java)
-                }.getOrElse {
-                    DraftModel(text = raw)
-                }
+            if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+                val parsed = runCatching {
+                    val element = JsonParser.parseString(trimmed)
+                    if (!element.isJsonObject) return@runCatching null
+                    val obj = element.asJsonObject
+                    val keys = obj.keySet()
+                    if (keys.isEmpty() || !keys.contains("text") || !keys.all { it in KNOWN_JSON_KEYS }) {
+                        return@runCatching null
+                    }
+                    val textEl = obj.get("text")
+                    if (textEl == null || !textEl.isJsonPrimitive || !textEl.asJsonPrimitive.isString) {
+                        return@runCatching null
+                    }
+                    GsonUtil.getGson().fromJson(obj, DraftModel::class.java)
+                }.getOrNull()
+                if (parsed != null) return parsed
             }
             return DraftModel(text = raw)
         }

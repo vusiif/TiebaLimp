@@ -66,24 +66,27 @@ object AccountUtil {
 
     fun init(context: Context) {
         val rawAccounts = findAll(Account::class.java)
-        var migrated = false
-        for (acc in rawAccounts) {
-            if (AccountSecurityUtil.isPlaintext(acc.bduss) ||
+        val accountsToMigrate = rawAccounts.filter { acc ->
+            AccountSecurityUtil.isPlaintext(acc.bduss) ||
                 AccountSecurityUtil.isPlaintext(acc.sToken) ||
                 AccountSecurityUtil.isPlaintext(acc.cookie) ||
                 AccountSecurityUtil.isPlaintext(acc.tbs) ||
                 AccountSecurityUtil.isPlaintext(acc.zid)
-            ) {
-                runCatching {
-                    acc.toEncryptedCopy().update(acc.id.toLong())
-                    migrated = true
-                }.onFailure { e ->
-                    Log.e(TAG, "Failed to migrate plaintext account credentials", e)
+        }
+        if (accountsToMigrate.isNotEmpty()) {
+            // Snapshot plaintext copies before in-place decryption, then persist encrypted rows off main thread
+            val snapshots = accountsToMigrate.map { acc -> acc.id.toLong() to acc.copy() }
+            AppCoroutines.ioScope.launch {
+                for ((rowId, snapshot) in snapshots) {
+                    runCatching {
+                        snapshot.toEncryptedCopy().update(rowId)
+                    }.onFailure { e ->
+                        Log.e(TAG, "Failed to migrate plaintext account credentials", e)
+                    }
                 }
             }
         }
-        val finalAccounts = if (migrated) findAll(Account::class.java) else rawAccounts
-        val decryptedAccounts = finalAccounts.map { it.decryptSensitiveFields() }
+        val decryptedAccounts = rawAccounts.map { it.decryptSensitiveFields() }
         mutableAllAccountsState.value = decryptedAccounts
 
         val account = runCatching {

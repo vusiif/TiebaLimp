@@ -83,7 +83,7 @@ inline fun <reified Event : UiEvent> CoroutineScope.onGlobalEvent(
             }
             .cancellable()
             .collect {
-                Log.i("GlobalEvent", "onGlobalEvent: $it")
+                Log.i("GlobalEvent", "onGlobalEvent: ${it::class.java.simpleName}")
                 listener(it)
             }
     }

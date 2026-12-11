@@ -197,10 +197,32 @@ object AppDatabaseManager {
                 }
             }
 
+            ensureUniqueHistoryIndex(db)
+
             sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()
             logDebug { "All secondary indexes created/verified for DB version $CURRENT_DB_VERSION." }
         }.onFailure { e ->
             logError(e) { "Failed to ensure indexes" }
+        }
+    }
+
+    /**
+     * Deduplicates legacy `(data, type)` rows in `history` (retaining the latest entry) and
+     * creates a unique index so future concurrent writes cannot produce duplicate rows.
+     */
+    internal fun ensureUniqueHistoryIndex(db: SQLiteDatabase) {
+        runCatching {
+            db.execSQL(
+                """
+                DELETE FROM history
+                WHERE id NOT IN (
+                    SELECT MAX(id) FROM history GROUP BY data, type
+                );
+                """.trimIndent()
+            )
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_history_data_type_unique ON history(data, type);")
+        }.onFailure { e ->
+            logWarn(e) { "Failed to enforce unique index on history(data, type)" }
         }
     }
 

@@ -41,6 +41,7 @@ import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.EmoticonManager
 import com.huanchengfly.tieba.post.utils.WebViewHelper
 import com.huanchengfly.tieba.post.utils.EmoticonUtil
+import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
 import com.huanchengfly.tieba.post.utils.SharedPreferencesUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.packageInfo
@@ -101,6 +102,8 @@ class App : Application(), SketchFactory {
             LitePal.initialize(this)
             AppDatabaseManager.initAsync(this)
         }
+        // Start warming DataStore snapshot asynchronously before first synchronous preference read
+        PreferenceSnapshotCoordinator.attach(dataStore, AppCoroutines.ioScope)
         AppStartupProfiler.traceStage("AccountUtil") {
             AccountUtil.init(this)
         }
@@ -117,21 +120,18 @@ class App : Application(), SketchFactory {
             .getString("user_agent", null)
         if (!cachedUa.isNullOrEmpty()) {
             Config.userAgent = cachedUa
-        } else {
-            Looper.myQueue().addIdleHandler {
-                try {
-                    if (Config.userAgent == null) {
-                        val ua = WebSettings.getDefaultUserAgent(this@App)
-                        Config.userAgent = ua
-                        SharedPreferencesUtil.put(this@App, SharedPreferencesUtil.SP_WEBVIEW_INFO, "user_agent", ua)
-                    }
-                } catch (_: Throwable) {
-                    Config.userAgent = System.getProperty("http.agent")
-                }
-                false
-            }
         }
         AppCoroutines.ioScope.launch {
+            if (Config.userAgent == null) {
+                val ua = runCatching { WebSettings.getDefaultUserAgent(this@App) }
+                    .getOrNull()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: System.getProperty("http.agent")
+                Config.userAgent = ua
+                if (!ua.isNullOrBlank()) {
+                    SharedPreferencesUtil.put(this@App, SharedPreferencesUtil.SP_WEBVIEW_INFO, "user_agent", ua)
+                }
+            }
             AppIconUtil.setIcon()
             AppNetworkManager.init(this@App)
             BlockManager.init()

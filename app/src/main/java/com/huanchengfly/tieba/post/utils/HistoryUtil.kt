@@ -4,9 +4,8 @@ import com.huanchengfly.tieba.post.fromJson
 import com.huanchengfly.tieba.post.models.ThreadHistoryInfoBean
 import com.huanchengfly.tieba.post.models.database.History
 import com.huanchengfly.tieba.post.utils.extension.findFlow
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.litepal.LitePal
@@ -81,17 +80,48 @@ object HistoryUtil {
         }
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val scope = AppCoroutines.createSupervisedScope(Dispatchers.IO.limitedParallelism(1))
 
-    private fun update(history: History, incrementCount: Boolean = true): Boolean {
+    internal fun shouldPreserveExistingProgress(
+        existingTimestamp: Long,
+        incomingTimestamp: Long,
+        existingExtras: String?,
+        incomingExtras: String?,
+    ): Boolean {
+        if (incomingTimestamp < existingTimestamp) return true
+        if (incomingExtras.isNullOrBlank() || existingExtras.isNullOrBlank()) return false
+        val existingBean = runCatching { existingExtras.fromJson<ThreadHistoryInfoBean>() }.getOrNull()
+            ?: return false
+        val incomingBean = runCatching { incomingExtras.fromJson<ThreadHistoryInfoBean>() }.getOrNull()
+            ?: return false
+        val existingPid = existingBean.pid?.toLongOrNull() ?: 0L
+        val incomingPid = incomingBean.pid?.toLongOrNull() ?: 0L
+        // Prevent a blank/unloaded placeholder (pid == 0) from clobbering saved floor progress
+        return existingPid > 0L && incomingPid == 0L
+    }
+
+    private fun update(
+        history: History,
+        incrementCount: Boolean = true,
+        requestedTimestamp: Long = System.currentTimeMillis(),
+    ): Boolean {
         val historyBean = LitePal.where("data = ? and type = ?", history.data, history.type.toString()).findFirst(
             History::class.java
         )
         if (historyBean != null) {
+            val preserveExtras = history.type == TYPE_THREAD && shouldPreserveExistingProgress(
+                existingTimestamp = historyBean.timestamp,
+                incomingTimestamp = requestedTimestamp,
+                existingExtras = historyBean.extras,
+                incomingExtras = history.extras,
+            )
+            val effectiveTimestamp = maxOf(historyBean.timestamp, requestedTimestamp)
+            val effectiveExtras = if (preserveExtras) historyBean.extras else (history.extras ?: historyBean.extras)
             val rows = historyBean.copy(
-                timestamp = System.currentTimeMillis(),
+                timestamp = effectiveTimestamp,
                 title = history.title.ifBlank { historyBean.title },
-                extras = history.extras ?: historyBean.extras,
+                extras = effectiveExtras,
                 avatar = history.avatar ?: historyBean.avatar,
                 username = history.username ?: historyBean.username,
                 count = if (incrementCount) historyBean.count + 1 else historyBean.count
@@ -103,10 +133,11 @@ object HistoryUtil {
 
     @Synchronized
     private fun saveOrUpdate(history: History, incrementCount: Boolean = true) {
-        if (update(history, incrementCount)) {
+        val requestedTimestamp = System.currentTimeMillis()
+        if (update(history, incrementCount, requestedTimestamp)) {
             return
         }
-        val saveHistory = history.copy(count = 1, timestamp = System.currentTimeMillis())
+        val saveHistory = history.copy(count = 1, timestamp = requestedTimestamp)
         saveHistory.save()
     }
 
@@ -115,12 +146,13 @@ object HistoryUtil {
         incrementCount: Boolean = true,
         callback: ((Boolean) -> Unit)? = null
     ) {
+        val requestedTimestamp = System.currentTimeMillis()
         scope.launch {
             val success = synchronized(HistoryUtil) {
-                if (update(history, incrementCount)) {
+                if (update(history, incrementCount, requestedTimestamp)) {
                     true
                 } else {
-                    history.copy(count = 1, timestamp = System.currentTimeMillis()).save()
+                    history.copy(count = 1, timestamp = requestedTimestamp).save()
                 }
             }
             callback?.invoke(success)

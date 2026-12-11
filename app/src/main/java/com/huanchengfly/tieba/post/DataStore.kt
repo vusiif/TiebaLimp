@@ -10,7 +10,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.core.DataMigration
@@ -19,17 +18,16 @@ import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.preference.PreferenceDataStore
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-private val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+private val dataStoreScope = AppCoroutines.createSupervisedScope(Dispatchers.IO)
 
 object DataStoreConst {
     const val DATA_STORE_NAME = "app_preferences"
@@ -67,7 +65,6 @@ fun <T> rememberPreferenceAsMutableState(
     defaultValue: T
 ): MutableState<T> {
     val dataStore = LocalContext.current.dataStore
-    val coroutineScope = rememberCoroutineScope()
     val persistedValue by rememberPreferenceAsState(key, defaultValue)
     val state = remember { mutableStateOf(defaultValue) }
 
@@ -81,7 +78,8 @@ fun <T> rememberPreferenceAsMutableState(
                 get() = state.value
                 set(newVal) {
                     state.value = newVal
-                    coroutineScope.launch {
+                    PreferenceSnapshotCoordinator.updateSnapshot(dataStore) { it[key] = newVal }
+                    dataStoreScope.launch {
                         dataStore.edit { it[key] = newVal }
                     }
                 }

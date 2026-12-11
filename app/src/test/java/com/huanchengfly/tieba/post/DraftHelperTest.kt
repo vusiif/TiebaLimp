@@ -109,4 +109,50 @@ class DraftHelperTest {
         assertFalse(DraftModel("有内容", emptyList()).isBlank())
         assertFalse(DraftModel("", listOf("content://image/1")).isBlank())
     }
+
+    @Test
+    fun testDraftModel_plainTextContainingJsonSnippetNotMisclassified() {
+        val foreignJson = "{\"text\": \"hello\", \"unknown_field\": 42}"
+        val parsedForeign = DraftModel.deserialize(foreignJson)
+        assertEquals(foreignJson, parsedForeign.text)
+
+        val nonStringText = "{\"text\": 12345}"
+        val parsedNonString = DraftModel.deserialize(nonStringText)
+        assertEquals(nonStringText, parsedNonString.text)
+    }
+
+    @Test
+    fun testHistoryUtil_preservesNewerOrNonEmptyReadingProgress() {
+        val savedExtras = """{"isSeeLz":false,"pid":"99999","forumName":"test","floor":"15"}"""
+        val emptyExtras = """{"isSeeLz":false,"pid":"0","forumName":"test","floor":"1"}"""
+        val newerExtras = """{"isSeeLz":false,"pid":"10005","forumName":"test","floor":"20"}"""
+
+        // Stale timestamp must preserve existing progress
+        assertTrue(
+            com.huanchengfly.tieba.post.utils.HistoryUtil.shouldPreserveExistingProgress(
+                existingTimestamp = 2000L,
+                incomingTimestamp = 1500L,
+                existingExtras = savedExtras,
+                incomingExtras = newerExtras,
+            )
+        )
+        // Unloaded placeholder (pid=0) must not clobber saved progress
+        assertTrue(
+            com.huanchengfly.tieba.post.utils.HistoryUtil.shouldPreserveExistingProgress(
+                existingTimestamp = 2000L,
+                incomingTimestamp = 2500L,
+                existingExtras = savedExtras,
+                incomingExtras = emptyExtras,
+            )
+        )
+        // Newer valid progress is accepted
+        assertFalse(
+            com.huanchengfly.tieba.post.utils.HistoryUtil.shouldPreserveExistingProgress(
+                existingTimestamp = 2000L,
+                incomingTimestamp = 2500L,
+                existingExtras = savedExtras,
+                incomingExtras = newerExtras,
+            )
+        )
+    }
 }

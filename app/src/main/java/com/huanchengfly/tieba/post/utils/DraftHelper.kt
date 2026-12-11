@@ -3,9 +3,7 @@ package com.huanchengfly.tieba.post.utils
 import com.huanchengfly.tieba.post.models.DraftModel
 import com.huanchengfly.tieba.post.models.database.Draft
 import com.huanchengfly.tieba.post.toMD5
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,7 +20,7 @@ object DraftHelper {
 
     internal const val OUTBOX_HASH_PREFIX = "outbox_"
 
-    private val draftScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val draftScope = AppCoroutines.createSupervisedScope(Dispatchers.IO)
     private val draftMutex = Mutex()
     private val memoryCache = ConcurrentHashMap<String, DraftModel>()
 
@@ -211,7 +209,9 @@ object DraftHelper {
     suspend fun cleanExpiredDrafts(maxAgeDays: Int = 30): Int = withContext(Dispatchers.IO) {
         draftMutex.withLock {
             val cutoff = System.currentTimeMillis() - maxAgeDays * 24L * 60 * 60 * 1000
-            val allDrafts = LitePal.findAll(Draft::class.java) ?: emptyList()
+            val allDrafts = runCatching {
+                LitePal.where("hash not like ?", "$OUTBOX_HASH_PREFIX%").find(Draft::class.java)
+            }.getOrNull() ?: emptyList()
             var deletedCount = 0
             allDrafts.forEach { draft ->
                 if (draft.hash.startsWith(OUTBOX_HASH_PREFIX)) return@forEach
@@ -231,7 +231,9 @@ object DraftHelper {
      */
     suspend fun getAllDrafts(): List<SavedDraftItem> = withContext(Dispatchers.IO) {
         draftMutex.withLock {
-            val rows = runCatching { LitePal.findAll(Draft::class.java) }.getOrNull() ?: emptyList()
+            val rows = runCatching {
+                LitePal.where("hash not like ?", "$OUTBOX_HASH_PREFIX%").find(Draft::class.java)
+            }.getOrNull() ?: emptyList()
             rows.mapNotNull { row ->
                 if (row.hash.startsWith(OUTBOX_HASH_PREFIX)) return@mapNotNull null
                 val model = DraftModel.deserialize(row.content)

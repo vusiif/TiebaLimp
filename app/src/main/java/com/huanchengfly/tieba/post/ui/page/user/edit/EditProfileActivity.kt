@@ -12,15 +12,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.activities.BaseActivity
 import com.huanchengfly.tieba.post.arch.collectIn
 import com.huanchengfly.tieba.post.toastShort
 import com.huanchengfly.tieba.post.ui.common.theme.compose.TiebaLiteTheme
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
+import com.huanchengfly.tieba.post.ui.utils.SystemBarsHelper
+import com.huanchengfly.tieba.post.ui.utils.rememberSystemBarsController
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.ColorUtils
 import com.huanchengfly.tieba.post.utils.PermissionUtils
@@ -121,12 +121,12 @@ class EditProfileActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        SystemBarsHelper.enableEdgeToEdge(window)
         setContent {
             TiebaLiteTheme {
-                val systemUiController = rememberSystemUiController()
+                val systemBarsController = rememberSystemBarsController()
                 SideEffect {
-                    systemUiController.apply {
+                    systemBarsController.apply {
                         setStatusBarColor(
                             Color.Transparent,
                             darkIcons = ThemeUtil.isStatusBarFontDark()

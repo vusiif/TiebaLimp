@@ -166,8 +166,6 @@ dependencies {
     kapt(androidx.hilt.compiler)
 
     implementation(accompanist.drawablepainter)
-    implementation(accompanist.insets.ui)
-    implementation(accompanist.systemuicontroller)
 
     implementation(sketch.core)
     implementation(sketch.compose)
@@ -230,6 +228,7 @@ dependencies {
 
     //Test
     testImplementation(junit.junit)
+    testImplementation(kotlinx.coroutines.test)
     androidTestImplementation(androidx.test.core)
     androidTestImplementation(androidx.test.ext.junit)
     androidTestImplementation(androidx.test.rules)
@@ -251,7 +250,6 @@ dependencies {
     implementation(github.matisse)
     compileOnly(subsampling.scale.image.view)
     implementation(xx.permissions)
-    implementation(com.gyf.immersionbar.immersionbar)
 
     implementation(com.github.yalantis.ucrop)
 }

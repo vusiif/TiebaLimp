@@ -155,6 +155,9 @@ libraries:
     kotlinx-coroutines-android:
       alias: kotlinx-coroutines-android
       version-ref: kotlinx-coroutines-core
+    kotlinx-coroutines-test:
+      alias: kotlinx-coroutines-test
+      version-ref: kotlinx-coroutines-core
   androidx.media3:
     media3-exoplayer:
       alias: androidx-media3-exoplayer
@@ -190,12 +193,6 @@ libraries:
   com.google.accompanist:
     accompanist-drawablepainter:
       alias: accompanist-drawablepainter
-      version-ref: accompanist
-    accompanist-insets-ui:
-      alias: accompanist-insets-ui
-      version-ref: accompanist
-    accompanist-systemuicontroller:
-      alias: accompanist-systemuicontroller
       version-ref: accompanist
   io.github.panpf.sketch3:
     sketch:
@@ -348,9 +345,6 @@ libraries:
     XXPermissions:
       alias: xx-permissions
       version: 18.6
-  com.gyf.immersionbar:
-    immersionbar:
-      version: 3.0.0
   com.github.yalantis:
     ucrop:
       version: 2.2.8

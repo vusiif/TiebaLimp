@@ -1,7 +1,6 @@
 package com.huanchengfly.tieba.post.arch
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.widget.Toast
@@ -15,13 +14,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import com.google.accompanist.systemuicontroller.SystemUiController
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.huanchengfly.tieba.post.activities.BaseActivity
 import com.huanchengfly.tieba.post.ui.common.theme.compose.TiebaLiteTheme
 import com.huanchengfly.tieba.post.ui.common.windowsizeclass.WindowSizeClass
 import com.huanchengfly.tieba.post.ui.common.windowsizeclass.calculateWindowSizeClass
+import com.huanchengfly.tieba.post.ui.utils.SystemBarsController
+import com.huanchengfly.tieba.post.ui.utils.SystemBarsHelper
+import com.huanchengfly.tieba.post.ui.utils.rememberSystemBarsController
 import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccountProvider
 import com.huanchengfly.tieba.post.utils.ThemeUtil
 
@@ -71,16 +70,12 @@ abstract class BaseComposeActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-            window.isStatusBarContrastEnforced = false
-        }
+        SystemBarsHelper.enableEdgeToEdge(window)
         setContent {
             TiebaLiteTheme {
-                val systemUiController = rememberSystemUiController()
+                val systemBarsController = rememberSystemBarsController()
                 SideEffect {
-                    systemUiController.apply {
+                    systemBarsController.apply {
                         setStatusBarColor(
                             Color.Transparent,
                             darkIcons = ThemeUtil.isStatusBarFontDark()
@@ -94,7 +89,7 @@ abstract class BaseComposeActivity : BaseActivity() {
                 }
 
                 LaunchedEffect(key1 = "onCreateContent") {
-                    onCreateContent(systemUiController)
+                    onCreateContent(systemBarsController)
                 }
 
                 LocalAccountProvider {
@@ -111,10 +106,10 @@ abstract class BaseComposeActivity : BaseActivity() {
     /**
      * 在创建内容前执行
      *
-     * @param systemUiController SystemUiController
+     * @param systemBarsController controller for system bar colors and visibility
      */
     open fun onCreateContent(
-        systemUiController: SystemUiController
+        systemBarsController: SystemBarsController
     ) {}
 
     @Composable

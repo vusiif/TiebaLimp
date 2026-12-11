@@ -18,7 +18,6 @@ import androidx.core.text.HtmlCompat
 import androidx.palette.graphics.Palette
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.gyf.immersionbar.ImmersionBar
 import com.huanchengfly.tieba.post.App.Companion.translucentBackground
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.adapters.TranslucentThemeColorAdapter
@@ -27,6 +26,7 @@ import com.huanchengfly.tieba.post.components.MyLinearLayoutManager
 import com.huanchengfly.tieba.post.components.dividers.HorizontalSpacesDecoration
 import com.huanchengfly.tieba.post.interfaces.OnItemClickListener
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
+import com.huanchengfly.tieba.post.ui.utils.SystemBarsHelper
 import com.huanchengfly.tieba.post.ui.widgets.theme.TintMaterialButton
 import com.huanchengfly.tieba.post.dpToPx
 import com.huanchengfly.tieba.post.enableChangingLayoutTransition
@@ -127,9 +127,7 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
     }
 
     override fun refreshStatusBarColor() {
-        ImmersionBar.with(this)
-            .transparentBar()
-            .init()
+        SystemBarsHelper.applyTransparentBars(window)
     }
 
     override fun getLayoutId(): Int = R.layout.activity_translucent_theme

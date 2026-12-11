@@ -116,6 +116,7 @@ class NotifyJobService : JobService() {
                         total += replyCount
                         sendBroadcast(
                             Intent(ACTION_NEW_MESSAGE)
+                                .setPackage(packageName)
                                 .putExtra("channel", CHANNEL_REPLY)
                                 .putExtra("count", replyCount)
                         )
@@ -126,6 +127,7 @@ class NotifyJobService : JobService() {
                                 CHANNEL_REPLY,
                                 CHANNEL_REPLY_NAME,
                                 Intent(ACTION_VIEW, Uri.parse("tblite://notifications/0"))
+                                    .setPackage(packageName)
                             )
                         }
                     }
@@ -136,6 +138,7 @@ class NotifyJobService : JobService() {
                         total += atCount
                         sendBroadcast(
                             Intent(ACTION_NEW_MESSAGE)
+                                .setPackage(packageName)
                                 .putExtra("channel", CHANNEL_AT)
                                 .putExtra("count", atMe)
                         )
@@ -146,12 +149,14 @@ class NotifyJobService : JobService() {
                                 CHANNEL_AT,
                                 CHANNEL_AT_NAME,
                                 Intent(ACTION_VIEW, Uri.parse("tblite://notifications/1"))
+                                    .setPackage(packageName)
                             )
                         }
                     }
 
                     sendBroadcast(
                         Intent(ACTION_NEW_MESSAGE)
+                            .setPackage(packageName)
                             .putExtra("channel", CHANNEL_TOTAL)
                             .putExtra("count", total)
                     )

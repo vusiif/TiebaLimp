@@ -34,19 +34,26 @@ open class MyWebViewClient(
         request: WebResourceRequest,
     ): Boolean {
         val newUri = request.url
+        if (newUri.toString().equals("about:blank", ignoreCase = true)) return false
         val scheme = newUri.scheme?.lowercase() ?: return false
+        if (scheme == "file" || scheme == "content" || scheme == "javascript" || scheme == "data") {
+            return true
+        }
+        val isHttp = isSafeHttpScheme(scheme)
+        if (!isHttp) {
+            val currentUri = webView.url?.toUri()
+            val currentHost = currentUri?.host
+            if (currentHost != null) {
+                launchThirdPartyApp(newUri, currentHost)
+            }
+            return true
+        }
         val host = newUri.host?.lowercase() ?: return false
         val path = newUri.path?.lowercase() ?: return false
-        val isHttp = scheme.startsWith("http")
-        val isTieba = host == "wapp.baidu.com" ||
-                host.contains("tieba.baidu.com") ||
-                host == "tiebac.baidu.com"
-        val isInternal = isTieba ||
-                host.contains("wappass.baidu.com") ||
-                host.contains("ufosdk.baidu.com") ||
-                host.contains("m.help.baidu.com")
+        val isTieba = isTiebaHost(host)
+        val isInternal = isInternalHost(host)
         return when {
-            isHttp && isTieba -> {
+            isTieba -> {
                 if (path == "/f" || path == "/mo/q/m") {
                     val forumName =
                         newUri.getQueryParameter("kw") ?: newUri.getQueryParameter("word")
@@ -73,7 +80,7 @@ open class MyWebViewClient(
                 } else false
             }
 
-            isHttp && !isInternal -> {
+            !isInternal -> {
                 if (context.appPreferences.useWebView)
                     false
                 else {
@@ -125,15 +132,6 @@ open class MyWebViewClient(
                 }
             }
 
-            !isHttp -> {
-                val currentUri = webView.url?.toUri()
-                val currentHost = currentUri?.host
-                if (currentHost != null) {
-                    launchThirdPartyApp(newUri, currentHost)
-                }
-                true
-            }
-
             else -> false
         }
     }
@@ -142,10 +140,16 @@ open class MyWebViewClient(
         intent: Intent,
         host: String,
     ) {
+        val ownPackageName = context.packageName
+        if (intent.`package`?.equals(ownPackageName, ignoreCase = true) == true) return
         val resolves = context.packageManager.queryIntentActivities(intent, 0)
-        if (resolves.isEmpty()) return
-        val appName = if (resolves.size == 1) {
-            resolves[0].loadLabel(context.packageManager)
+        val externalResolves = resolves.filter { resolveInfo ->
+            val pkg = resolveInfo.activityInfo?.packageName
+            !pkg.isNullOrBlank() && !pkg.equals(ownPackageName, ignoreCase = true)
+        }
+        if (externalResolves.isEmpty()) return
+        val appName = if (externalResolves.size == 1) {
+            externalResolves[0].loadLabel(context.packageManager)
         } else {
             context.getString(R.string.name_multi_app)
         }
@@ -159,7 +163,7 @@ open class MyWebViewClient(
                 R.drawable.ic_round_exit_to_app
             )
         )
-            .setOnGrantedCallback { context.startActivity(intent) }
+            .setOnGrantedCallback { runCatching { context.startActivity(intent) } }
             .show()
     }
 
@@ -168,24 +172,24 @@ open class MyWebViewClient(
         host: String,
     ) {
         if (uri.scheme.equals("intent", ignoreCase = true)) {
-            launchThirdPartyApp(
-                Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-                    .addCategory(Intent.CATEGORY_BROWSABLE), host
-            )
+            val sanitizedIntent = sanitizeExternalIntent(uri.toString(), context.packageName) ?: return
+            launchThirdPartyApp(sanitizedIntent, host)
         } else {
             launchThirdPartyApp(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    uri
-                ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), host
+                Intent(Intent.ACTION_VIEW, uri)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                host
             )
         }
     }
 
     open fun injectCookies(url: String) {
+        if (!isSafeHttpUrl(url)) return
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
         val host = uri.host?.lowercase() ?: return
-        val isTrustedBaiduHost = host == "baidu.com" || host.endsWith(".baidu.com") || host == "tieba.com" || host.endsWith(".tieba.com")
+        val isTrustedBaiduHost =
+            matchesHostOrSubdomain(host, "baidu.com") || matchesHostOrSubdomain(host, "tieba.com")
         if (!isTrustedBaiduHost) return
 
         val cookieStr = CookieManager.getInstance().getCookie(url) ?: ""

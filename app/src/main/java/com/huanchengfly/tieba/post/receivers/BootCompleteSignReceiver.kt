@@ -6,7 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.huanchengfly.tieba.post.pendingIntentFlagMutable
+import com.huanchengfly.tieba.post.pendingIntentFlagImmutable
 import com.huanchengfly.tieba.post.utils.TiebaUtil
 import com.huanchengfly.tieba.post.utils.Util
 import com.huanchengfly.tieba.post.utils.appPreferences
@@ -35,7 +35,7 @@ class BootCompleteSignReceiver : BroadcastReceiver() {
                             context,
                             0,
                             Intent(context, AutoSignAlarm::class.java),
-                            pendingIntentFlagMutable()
+                            pendingIntentFlagImmutable()
                         )
                         alarmManager?.setRepeating(
                             AlarmManager.RTC_WAKEUP,

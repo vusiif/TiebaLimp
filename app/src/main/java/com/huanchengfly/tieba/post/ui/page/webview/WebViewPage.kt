@@ -86,7 +86,9 @@ fun WebViewPage(
     }
 
     LazyLoad(loaded = loaded) {
-        webViewNavigator.loadUrl(initialUrl)
+        if (isSafeHttpUrl(initialUrl)) {
+            webViewNavigator.loadUrl(initialUrl)
+        }
         loaded = true
     }
 
@@ -117,7 +119,7 @@ fun WebViewPage(
                 currentHost = currentHost,
                 isExternalHost = isExternalHost,
                 onBack = { navigator.navigateUp() },
-                currentUrl = webViewState.webView?.url ?: initialUrl,
+                currentUrl = webViewState.webView?.url ?: initialUrl.takeIf { isSafeHttpUrl(it) }.orEmpty(),
                 onReload = { webViewNavigator.reload() }
             )
         }

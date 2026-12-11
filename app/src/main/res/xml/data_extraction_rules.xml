@@ -17,9 +17,25 @@
             domain="sharedpref"
             path="crash.xml" />
         <exclude
+            domain="sharedpref"
+            path="accountData.xml" />
+        <exclude
+            domain="sharedpref"
+            path="account_security_keystore.xml" />
+        <exclude
+            domain="sharedpref"
+            path="crash_recovery.xml" />
+        <exclude
             domain="file"
             path="error"
             tools:ignore="FullBackupContent" />
+        <exclude
+            domain="file"
+            path="crash_logs"
+            tools:ignore="FullBackupContent" />
+        <exclude
+            domain="file"
+            path="datastore/app_preferences.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <exclude
@@ -38,8 +54,24 @@
             domain="sharedpref"
             path="crash.xml" />
         <exclude
+            domain="sharedpref"
+            path="accountData.xml" />
+        <exclude
+            domain="sharedpref"
+            path="account_security_keystore.xml" />
+        <exclude
+            domain="sharedpref"
+            path="crash_recovery.xml" />
+        <exclude
             domain="file"
             path="error"
             tools:ignore="FullBackupContent" />
+        <exclude
+            domain="file"
+            path="crash_logs"
+            tools:ignore="FullBackupContent" />
+        <exclude
+            domain="file"
+            path="datastore/app_preferences.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

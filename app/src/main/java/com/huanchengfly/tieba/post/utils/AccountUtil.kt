@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.utils
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.webkit.CookieManager
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -67,9 +68,18 @@ object AccountUtil {
         val rawAccounts = findAll(Account::class.java)
         var migrated = false
         for (acc in rawAccounts) {
-            if (AccountSecurityUtil.isPlaintext(acc.bduss) || AccountSecurityUtil.isPlaintext(acc.sToken)) {
-                acc.toEncryptedCopy().update(acc.id.toLong())
-                migrated = true
+            if (AccountSecurityUtil.isPlaintext(acc.bduss) ||
+                AccountSecurityUtil.isPlaintext(acc.sToken) ||
+                AccountSecurityUtil.isPlaintext(acc.cookie) ||
+                AccountSecurityUtil.isPlaintext(acc.tbs) ||
+                AccountSecurityUtil.isPlaintext(acc.zid)
+            ) {
+                runCatching {
+                    acc.toEncryptedCopy().update(acc.id.toLong())
+                    migrated = true
+                }.onFailure { e ->
+                    Log.e(TAG, "Failed to migrate plaintext account credentials", e)
+                }
             }
         }
         val finalAccounts = if (migrated) findAll(Account::class.java) else rawAccounts
@@ -99,7 +109,13 @@ object AccountUtil {
     }
 
     fun newAccount(uid: String, account: Account, callback: (Boolean) -> Unit) {
-        val encrypted = account.toEncryptedCopy()
+        val encrypted = runCatching {
+            account.toEncryptedCopy()
+        }.getOrElse { e ->
+            Log.e(TAG, "Failed to encrypt new account credentials", e)
+            callback(false)
+            return
+        }
         encrypted.saveOrUpdateAsync("uid = ?", uid).listen { success ->
             mutableAllAccountsState.value = findAll(Account::class.java).map { it.decryptSensitiveFields() }
             callback(success)
@@ -120,11 +136,12 @@ object AccountUtil {
     @JvmStatic
     fun getAccountInfoByBduss(bduss: String): Account {
         return allAccounts.firstOrNull { it.bduss == bduss }
-            ?: run {
-                val encBduss = AccountSecurityUtil.encrypt(bduss)
-                where("bduss = ? or bduss = ?", encBduss, bduss).findFirst(Account::class.java)?.decryptSensitiveFields()
-                    ?: Account()
-            }
+            ?: runCatching {
+                findAll(Account::class.java)
+                    .map { it.decryptSensitiveFields() }
+                    .firstOrNull { it.bduss == bduss }
+            }.getOrNull()
+            ?: Account()
     }
 
     @JvmStatic
@@ -154,7 +171,7 @@ object AccountUtil {
             }
         }
 
-        context.sendBroadcast(Intent().setAction(ACTION_SWITCH_ACCOUNT))
+        context.sendBroadcast(Intent(ACTION_SWITCH_ACCOUNT).setPackage(context.packageName))
         CoroutineScope(Dispatchers.Main.immediate).launch {
             emitGlobalEventSuspend(GlobalEvent.AccountSwitched)
         }
@@ -180,11 +197,21 @@ object AccountUtil {
         val sToken = AccountCookieUtil.extractSToken(cookie)
         if (bduss != null && sToken != null) {
             val account = getAccountInfoByBduss(bduss)
+            val updatedAccount = account.copy(
+                sToken = sToken,
+                cookie = cookie
+            )
+            val encrypted = runCatching {
+                updatedAccount.toEncryptedCopy()
+            }.getOrElse { e ->
+                Log.e(TAG, "Failed to encrypt updated account credentials", e)
+                return false
+            }
             account.apply {
                 this.sToken = sToken
                 this.cookie = cookie
             }
-            account.toEncryptedCopy().update(account.id.toLong())
+            encrypted.update(account.id.toLong())
             mutableAllAccountsState.value = allAccounts.map { if (it.id == account.id) account else it }
             if (currentAccount?.id == account.id) {
                 mutableCurrentAccountState.value = account
@@ -215,7 +242,7 @@ object AccountUtil {
             cookieManager.removeAllCookies(null)
             cookieManager.flush()
         }
-        context.sendBroadcast(Intent().setAction(ACTION_SWITCH_ACCOUNT))
+        context.sendBroadcast(Intent(ACTION_SWITCH_ACCOUNT).setPackage(context.packageName))
         CoroutineScope(Dispatchers.Main.immediate).launch {
             emitGlobalEventSuspend(GlobalEvent.AccountSwitched)
         }

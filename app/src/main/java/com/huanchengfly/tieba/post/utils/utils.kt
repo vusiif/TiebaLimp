@@ -35,6 +35,8 @@ import com.huanchengfly.tieba.post.ui.common.theme.utils.ColorStateListUtils
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 import com.huanchengfly.tieba.post.ui.page.destinations.ThreadPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.WebViewPageDestination
+import com.huanchengfly.tieba.post.ui.page.webview.isInternalHost
+import com.huanchengfly.tieba.post.ui.page.webview.isSafeHttpScheme
 import com.huanchengfly.tieba.post.utils.Util.createSnackbar
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
@@ -185,7 +187,10 @@ fun launchUrl(
             )
             return
         }
-        if (host == "tieba.baidu.com" && path.startsWith("/p/")) {
+        if (!isSafeHttpScheme(scheme)) {
+            return
+        }
+        if (host.equals("tieba.baidu.com", ignoreCase = true) && path.startsWith("/p/")) {
             val threadId = path.substring(3).toLongOrNull()
             if (threadId != null) {
                 navigator.navigate(
@@ -194,10 +199,7 @@ fun launchUrl(
             }
             return
         }
-        val isTiebaLink =
-            host.contains("tieba.baidu.com") || host.contains("wappass.baidu.com") || host.contains(
-                "ufosdk.baidu.com"
-            ) || host.contains("m.help.baidu.com")
+        val isTiebaLink = isInternalHost(host)
         if (isTiebaLink || context.appPreferences.useWebView) {
             navigator.navigate(
                 WebViewPageDestination(url)

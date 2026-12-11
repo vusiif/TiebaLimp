@@ -30,4 +30,10 @@ data class Account @JvmOverloads constructor(
     var zid: String? = "",
 ) : LitePalSupport() {
     val id: Int = 0
+
+    override fun toString(): String {
+        return "Account(id=$id, uid=$uid, name=$name, bduss=<redacted>, tbs=<redacted>, " +
+            "portrait=$portrait, sToken=<redacted>, cookie=<redacted>, nameShow=$nameShow, " +
+            "loadSuccess=$loadSuccess, uuid=$uuid, zid=<redacted>)"
+    }
 }

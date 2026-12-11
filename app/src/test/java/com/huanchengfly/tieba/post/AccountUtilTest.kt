@@ -6,13 +6,27 @@ import com.huanchengfly.tieba.post.utils.AccountSecurityUtil
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.decryptSensitiveFields
 import com.huanchengfly.tieba.post.utils.toEncryptedCopy
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import javax.crypto.KeyGenerator
 
 class AccountUtilTest {
+
+    @Before
+    fun setUp() {
+        val keyGenerator = KeyGenerator.getInstance("AES").apply { init(256) }
+        AccountSecurityUtil.setTestSecretKeyForTesting(keyGenerator.generateKey())
+    }
+
+    @After
+    fun tearDown() {
+        AccountSecurityUtil.setTestSecretKeyForTesting(null)
+    }
 
     @Test
     fun parseCookie_handlesStandardAndWhitespaceFormattedCookies() {
@@ -65,13 +79,16 @@ class AccountUtilTest {
             cookie = "BDUSS=raw_bduss_secret_123; STOKEN=raw_stoken_secret_456",
             nameShow = "Test User Display",
             portrait = "portrait_hash",
-            tbs = "tbs_token"
+            tbs = "tbs_token",
+            zid = "zid_token"
         )
 
         val encrypted = original.toEncryptedCopy()
         assertTrue(encrypted.bduss.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
         assertTrue(encrypted.sToken.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
         assertTrue(encrypted.cookie.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
+        assertTrue(encrypted.tbs.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
+        assertTrue(encrypted.zid.orEmpty().startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
         assertEquals("10086", encrypted.uid)
         assertEquals("TestUser", encrypted.name)
 
@@ -79,6 +96,8 @@ class AccountUtilTest {
         assertEquals("raw_bduss_secret_123", decrypted.bduss)
         assertEquals("raw_stoken_secret_456", decrypted.sToken)
         assertEquals("BDUSS=raw_bduss_secret_123; STOKEN=raw_stoken_secret_456", decrypted.cookie)
+        assertEquals("tbs_token", decrypted.tbs)
+        assertEquals("zid_token", decrypted.zid)
     }
 
     @Test

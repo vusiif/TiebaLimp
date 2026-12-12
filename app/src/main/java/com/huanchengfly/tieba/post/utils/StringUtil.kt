@@ -147,15 +147,35 @@ object StringUtil {
         }
     }
 
+    private const val PORTRAIT_BASE_URL = "https://himg.bdimg.com/sys/portrait/item/"
+    private const val LEGACY_HTTPS_PORTRAIT_PREFIX = "https://tb.himg.baidu.com/sys/portrait/item/"
+    private const val LEGACY_HTTPS_BIG_PORTRAIT_PREFIX = "https://tb.himg.baidu.com/sys/portraith/item/"
+    private const val LEGACY_HTTP_PORTRAIT_PREFIX = "http://tb.himg.baidu.com/sys/portrait/item/"
+    private const val LEGACY_HTTP_BIG_PORTRAIT_PREFIX = "http://tb.himg.baidu.com/sys/portraith/item/"
+
+    private fun normalizeAvatarUrl(portrait: String): String {
+        return when {
+            portrait.startsWith(LEGACY_HTTPS_PORTRAIT_PREFIX) ->
+                PORTRAIT_BASE_URL + portrait.removePrefix(LEGACY_HTTPS_PORTRAIT_PREFIX)
+            portrait.startsWith(LEGACY_HTTPS_BIG_PORTRAIT_PREFIX) ->
+                PORTRAIT_BASE_URL + portrait.removePrefix(LEGACY_HTTPS_BIG_PORTRAIT_PREFIX)
+            portrait.startsWith(LEGACY_HTTP_PORTRAIT_PREFIX) ->
+                PORTRAIT_BASE_URL + portrait.removePrefix(LEGACY_HTTP_PORTRAIT_PREFIX)
+            portrait.startsWith(LEGACY_HTTP_BIG_PORTRAIT_PREFIX) ->
+                PORTRAIT_BASE_URL + portrait.removePrefix(LEGACY_HTTP_BIG_PORTRAIT_PREFIX)
+            portrait.startsWith("http://") || portrait.startsWith("https://") ->
+                portrait
+            else -> "$PORTRAIT_BASE_URL$portrait"
+        }
+    }
+
     @JvmStatic
     @Stable
     fun getAvatarUrl(portrait: String?): String {
         if (portrait.isNullOrEmpty()) {
             return ""
         }
-        return if (portrait.startsWith("http://") || portrait.startsWith("https://")) {
-            portrait
-        } else "https://tb.himg.baidu.com/sys/portrait/item/$portrait"
+        return normalizeAvatarUrl(portrait)
     }
 
     @JvmStatic
@@ -163,9 +183,7 @@ object StringUtil {
         if (portrait.isNullOrEmpty()) {
             return ""
         }
-        return if (portrait.startsWith("http://") || portrait.startsWith("https://")) {
-            portrait
-        } else "https://tb.himg.baidu.com/sys/portraith/item/$portrait"
+        return normalizeAvatarUrl(portrait)
     }
 
     fun String.getShortNumString(): String {

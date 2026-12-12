@@ -411,23 +411,24 @@ fun ForumThreadListPage(
                 )
             }
 
-            val onItemClicked = remember(navigator) {
+            val onItemClicked = remember(navigator, forumId) {
                 { it: ThreadInfo ->
                     navigator.navigate(
                         ThreadPageDestination(
-                            it.threadId,
-                            forumId = it.forumId,
+                            threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                            forumId = it.forumId.takeIf { fid -> fid != 0L } ?: forumId,
                             threadInfo = it
                         )
                     )
                 }
             }
-            val onItemReplyClicked = remember(navigator) {
+            val onItemReplyClicked = remember(navigator, forumId) {
                 { it: ThreadInfo ->
                     navigator.navigate(
                         ThreadPageDestination(
-                            it.threadId,
-                            forumId = it.forumId,
+                            threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                            forumId = it.forumId.takeIf { fid -> fid != 0L } ?: forumId,
+                            threadInfo = it,
                             scrollToReply = true
                         )
                     )

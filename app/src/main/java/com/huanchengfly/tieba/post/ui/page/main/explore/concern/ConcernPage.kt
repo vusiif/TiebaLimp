@@ -96,8 +96,9 @@ fun ConcernPage(
         { it: ThreadInfo ->
             navigator.navigate(
                 ThreadPageDestination(
-                    it.threadId,
-                    it.forumId,
+                    threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                    forumId = it.forumId.takeIf { fid -> fid != 0L }
+                        ?: it.forumInfo?.id?.takeIf { fid -> fid != 0L },
                     threadInfo = it
                 )
             )
@@ -107,8 +108,10 @@ fun ConcernPage(
         { it: ThreadInfo ->
             navigator.navigate(
                 ThreadPageDestination(
-                    it.threadId,
-                    it.forumId,
+                    threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                    forumId = it.forumId.takeIf { fid -> fid != 0L }
+                        ?: it.forumInfo?.id?.takeIf { fid -> fid != 0L },
+                    threadInfo = it,
                     scrollToReply = true
                 )
             )

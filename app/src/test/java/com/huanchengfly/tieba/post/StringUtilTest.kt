@@ -6,10 +6,10 @@ import org.junit.Test
 
 class StringUtilTest {
     @Test
-    fun getAvatarUrl_returnsHttpsUrl() {
+    fun getAvatarUrl_returnsWorkingHttpsCdnUrl() {
         val portrait = "tb.1.test.avatar"
         val url = StringUtil.getAvatarUrl(portrait)
-        assertEquals("https://tb.himg.baidu.com/sys/portrait/item/tb.1.test.avatar", url)
+        assertEquals("https://himg.bdimg.com/sys/portrait/item/tb.1.test.avatar", url)
     }
 
     @Test
@@ -21,15 +21,31 @@ class StringUtilTest {
     }
 
     @Test
+    fun getAvatarUrl_rewritesLegacyTbHimgUrlsToWorkingHttpsCdn() {
+        assertEquals(
+            "https://himg.bdimg.com/sys/portrait/item/tb.1.test.avatar",
+            StringUtil.getAvatarUrl("https://tb.himg.baidu.com/sys/portrait/item/tb.1.test.avatar")
+        )
+        assertEquals(
+            "https://himg.bdimg.com/sys/portrait/item/tb.1.test.avatar",
+            StringUtil.getAvatarUrl("https://tb.himg.baidu.com/sys/portraith/item/tb.1.test.avatar")
+        )
+        assertEquals(
+            "https://himg.bdimg.com/sys/portrait/item/tb.1.test.avatar",
+            StringUtil.getAvatarUrl("http://tb.himg.baidu.com/sys/portrait/item/tb.1.test.avatar")
+        )
+    }
+
+    @Test
     fun getAvatarUrl_emptyInputReturnsEmpty() {
         assertEquals("", StringUtil.getAvatarUrl(null))
         assertEquals("", StringUtil.getAvatarUrl(""))
     }
 
     @Test
-    fun getBigAvatarUrl_returnsHttpsUrl() {
+    fun getBigAvatarUrl_returnsWorkingHttpsCdnUrl() {
         val portrait = "tb.1.test.avatar"
         val url = StringUtil.getBigAvatarUrl(portrait)
-        assertEquals("https://tb.himg.baidu.com/sys/portraith/item/tb.1.test.avatar", url)
+        assertEquals("https://himg.bdimg.com/sys/portrait/item/tb.1.test.avatar", url)
     }
 }

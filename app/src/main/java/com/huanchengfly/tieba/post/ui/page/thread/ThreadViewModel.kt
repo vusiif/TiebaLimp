@@ -30,13 +30,22 @@ import com.huanchengfly.tieba.post.ui.common.PbContentRender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private fun ThreadInfo.getNextPagePostId(
@@ -59,7 +68,7 @@ class ThreadViewModel @Inject constructor() :
     override fun createInitialState(): ThreadUiState = ThreadUiState()
 
     override fun createPartialChangeProducer(): PartialChangeProducer<ThreadUiIntent, ThreadPartialChange, ThreadUiState> =
-        ThreadPartialChangeProducer
+        ThreadPartialChangeProducer()
 
     override fun dispatchEvent(partialChange: ThreadPartialChange): UiEvent? {
         return when (partialChange) {
@@ -93,23 +102,64 @@ class ThreadViewModel @Inject constructor() :
         }
     }
 
-    private object ThreadPartialChangeProducer :
+    private class ThreadPartialChangeProducer :
         PartialChangeProducer<ThreadUiIntent, ThreadPartialChange, ThreadUiState> {
+        private val paginationEpoch = MutableStateFlow(0L)
+
+        private fun <T> Flow<T>.cancelWhenEpochChanges(
+            epochFlow: StateFlow<Long>,
+            expectedEpoch: Long,
+        ): Flow<T> = channelFlow {
+            if (epochFlow.value != expectedEpoch) return@channelFlow
+            val collectorJob = launch {
+                collect { value ->
+                    if (epochFlow.value == expectedEpoch) {
+                        send(value)
+                    }
+                }
+            }
+            val watcherJob = launch {
+                epochFlow.first { it != expectedEpoch }
+                collectorJob.cancel()
+            }
+            collectorJob.join()
+            watcherJob.cancel()
+        }
+
         @OptIn(ExperimentalCoroutinesApi::class)
         override fun toPartialChangeFlow(intentFlow: Flow<ThreadUiIntent>): Flow<ThreadPartialChange> =
             merge(
                 intentFlow.filterIsInstance<ThreadUiIntent.Init>()
                     .flatMapConcat { it.producePartialChange() },
-                intentFlow.filterIsInstance<ThreadUiIntent.Load>()
-                    .flatMapConcat { it.producePartialChange() },
+                intentFlow
+                    .filter { it is ThreadUiIntent.Load || it is ThreadUiIntent.LoadFirstPage }
+                    .flatMapLatest { intent ->
+                        val requestEpoch = paginationEpoch.updateAndGet { it + 1 }
+                        val flow: Flow<ThreadPartialChange> = when (intent) {
+                            is ThreadUiIntent.Load -> intent.producePartialChange()
+                            is ThreadUiIntent.LoadFirstPage -> intent.producePartialChange()
+                            else -> emptyFlow()
+                        }
+                        flow.cancelWhenEpochChanges(paginationEpoch, requestEpoch)
+                    },
                 intentFlow.filterIsInstance<ThreadUiIntent.LoadMore>()
-                    .flatMapConcat { it.producePartialChange() },
-                intentFlow.filterIsInstance<ThreadUiIntent.LoadFirstPage>()
-                    .flatMapConcat { it.producePartialChange() },
+                    .flatMapLatest { intent ->
+                        val requestEpoch = paginationEpoch.value
+                        intent.producePartialChange()
+                            .cancelWhenEpochChanges(paginationEpoch, requestEpoch)
+                    },
                 intentFlow.filterIsInstance<ThreadUiIntent.LoadPrevious>()
-                    .flatMapConcat { it.producePartialChange() },
+                    .flatMapLatest { intent ->
+                        val requestEpoch = paginationEpoch.value
+                        intent.producePartialChange()
+                            .cancelWhenEpochChanges(paginationEpoch, requestEpoch)
+                    },
                 intentFlow.filterIsInstance<ThreadUiIntent.LoadLatestPosts>()
-                    .flatMapConcat { it.producePartialChange() },
+                    .flatMapLatest { intent ->
+                        val requestEpoch = paginationEpoch.value
+                        intent.producePartialChange()
+                            .cancelWhenEpochChanges(paginationEpoch, requestEpoch)
+                    },
                 intentFlow.filterIsInstance<ThreadUiIntent.LoadMyLatestReply>()
                     .flatMapConcat { it.producePartialChange() },
                 intentFlow.filterIsInstance<ThreadUiIntent.ToggleImmersiveMode>()
@@ -337,13 +387,13 @@ class ThreadViewModel @Inject constructor() :
                         || response.data_.forum == null
                         || response.data_.anti == null
                     ) throw TiebaUnknownException
-                    val firstLatestPost = response.data_.post_list.first()
+                    val firstLatestPost = response.data_.post_list.firstOrNull()
                     val forumName = response.data_.forum.name
                     ThreadPartialChange.LoadMyLatestReply.Success(
                         anti = response.data_.anti,
                         posts = response.data_.post_list.map { PostItemData(it.wrapImmutable(), forumName) },
                         page = response.data_.page.current_page,
-                        isContinuous = firstLatestPost.floor == curLatestPostFloor + 1,
+                        isContinuous = firstLatestPost != null && firstLatestPost.floor == curLatestPostFloor + 1,
                         isDesc = isDesc,
                         hasNewPost = response.data_.post_list.any { !curPostIds.contains(it.id) },
                     )

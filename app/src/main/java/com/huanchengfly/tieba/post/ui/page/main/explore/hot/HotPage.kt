@@ -136,7 +136,9 @@ fun HotPage(
         { it: ThreadInfo ->
             navigator.navigate(
                 ThreadPageDestination(
-                    threadId = it.id,
+                    threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                    forumId = it.forumId.takeIf { fid -> fid != 0L }
+                        ?: it.forumInfo?.id?.takeIf { fid -> fid != 0L },
                     threadInfo = it
                 )
             )
@@ -146,7 +148,10 @@ fun HotPage(
         { it: ThreadInfo ->
             navigator.navigate(
                 ThreadPageDestination(
-                    threadId = it.id,
+                    threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                    forumId = it.forumId.takeIf { fid -> fid != 0L }
+                        ?: it.forumInfo?.id?.takeIf { fid -> fid != 0L },
+                    threadInfo = it,
                     scrollToReply = true
                 )
             )
@@ -346,7 +351,10 @@ fun HotPage(
                 } else {
                     itemsIndexed(
                         items = threadList,
-                        key = { _, item -> "Thread_${item.get { threadId }}" }
+                        key = { index, item ->
+                            val normalizedId = item.get { threadId.takeIf { it != 0L } ?: id }
+                            if (normalizedId != 0L) "Thread_$normalizedId" else "Thread_0_$index"
+                        }
                     ) { index, item ->
                         Container {
                             FeedCard(

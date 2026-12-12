@@ -195,18 +195,22 @@ fun NotificationsListPage(
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(6.dp))
                                             .clickable {
-                                                if ("1" == info.isFloor && info.quotePid != null) {
+                                                val threadId = info.threadId?.toLongOrNull() ?: return@clickable
+                                                val quotePid = info.quotePid?.toLongOrNull()
+                                                if ("1" == info.isFloor && quotePid != null) {
+                                                    val subPostId = info.postId?.toLongOrNull() ?: quotePid
                                                     navigator.navigate(
                                                         SubPostsPageDestination(
-                                                            threadId = info.threadId!!.toLong(),
-                                                            postId = info.quotePid.toLong(),
+                                                            threadId = threadId,
+                                                            postId = quotePid,
+                                                            subPostId = subPostId,
                                                             loadFromSubPost = true,
                                                         )
                                                     )
                                                 } else {
                                                     navigator.navigate(
                                                         ThreadPageDestination(
-                                                            threadId = info.threadId!!.toLong(),
+                                                            threadId = threadId,
                                                         )
                                                     )
                                                 }

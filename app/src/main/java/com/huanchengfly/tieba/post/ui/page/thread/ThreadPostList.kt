@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
@@ -223,9 +223,10 @@ fun ThreadPostList(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
+                                val firstPostId = data.firstOrNull()?.id ?: return@clickable
                                 onLoadPrevious(
                                     max(currentPageMax - 1, 1),
-                                    data.first().id,
+                                    firstPostId,
                                     data.map { it.id }
                                 )
                             }
@@ -279,15 +280,17 @@ fun ThreadPostList(
                 }
             }
         } else {
-            items(
+            itemsIndexed(
                 items = data,
-                key = { item: PostItemData -> item.id },
-                contentType = { item: PostItemData ->
+                key = { index: Int, item: PostItemData ->
+                    item.id.takeIf { it != 0L } ?: "Post_0_$index"
+                },
+                contentType = { _: Int, item: PostItemData ->
                     if (item.blocked) "BlockedPost"
                     else if (item.isFolded) "FoldedPost"
                     else "NormalPost"
                 }
-            ) { postItem ->
+            ) { _, postItem ->
                 Container {
                     RenderPostCardItem(
                         postItem = postItem,

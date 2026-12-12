@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.repository
 
 import com.huanchengfly.tieba.post.api.TiebaApi
 import com.huanchengfly.tieba.post.api.models.protos.OriginThreadInfo
+import com.huanchengfly.tieba.post.api.models.protos.User
 import com.huanchengfly.tieba.post.api.models.protos.pbPage.PbPageResponse
 import com.huanchengfly.tieba.post.api.retrofit.exception.TiebaException
 import com.huanchengfly.tieba.post.api.retrofit.exception.TiebaUnknownException
@@ -51,23 +52,36 @@ object PbPageRepository {
         if (data.post_list.isEmpty()) {
             throw EmptyDataException
         }
-        val threadAuthor = data.thread?.author
+        val thread = data.thread ?: throw TiebaUnknownException
         if (
             data.page == null
-            || threadAuthor == null
             || data.forum == null
             || data.anti == null
         ) {
             throw TiebaUnknownException
         }
         val userMap = data.user_list.associateBy { it.id }
+        val firstFloorAuthor = data.post_list.firstOrNull { it.floor == 1 }?.let { post ->
+            post.author ?: userMap[post.author_id]
+        } ?: data.first_floor_post?.let { post ->
+            post.author ?: userMap[post.author_id]
+        }
+        val threadAuthor = thread.author
+            ?: userMap[thread.authorId]
+            ?: firstFloorAuthor
+            ?: User(id = thread.authorId)
+        val normalizedThread = if (thread.author == null) {
+            thread.copy(author = threadAuthor)
+        } else {
+            thread
+        }
         val postList = data.post_list.map { post ->
             val author = post.author ?: userMap[post.author_id]
             post.copy(
                 author_id = author?.id ?: post.author_id,
                 author = author,
                 from_forum = data.forum,
-                tid = data.thread.id,
+                tid = normalizedThread.id,
                 sub_post_list = post.sub_post_list?.copy(
                     sub_post_list = post.sub_post_list.sub_post_list.map { subPost ->
                         subPost.copy(
@@ -85,7 +99,7 @@ object PbPageRepository {
                 author_id = threadAuthor.id,
                 author = threadAuthor,
                 from_forum = data.forum,
-                tid = data.thread.id,
+                tid = normalizedThread.id,
                 sub_post_list = data.first_floor_post.sub_post_list?.copy(
                     sub_post_list = data.first_floor_post.sub_post_list.sub_post_list.map { subPost ->
                         subPost.copy(
@@ -97,6 +111,7 @@ object PbPageRepository {
 
         return response.copy(
             data_ = data.copy(
+                thread = normalizedThread,
                 post_list = postList,
                 first_floor_post = firstPost,
             )

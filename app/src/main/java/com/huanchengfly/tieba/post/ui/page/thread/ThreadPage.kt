@@ -217,7 +217,7 @@ fun ThreadPage(
         thread?.get { title } ?: ""
     }
     val curForumId = remember(forumId, forum) {
-        forumId ?: forum?.get { id }
+        forumId?.takeIf { it != 0L } ?: forum?.get { id }
     }
     val curForumName = remember(forum) { forum?.get { name } }
     val curTbs = remember(anti) { anti?.get { tbs } }

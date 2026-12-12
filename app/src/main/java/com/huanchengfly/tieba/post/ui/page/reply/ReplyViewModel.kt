@@ -280,8 +280,15 @@ sealed interface ReplyPartialChange : PartialChange<ReplyUiState> {
     }
 
     data class RemoveImage(val imageIndex: Int) : ReplyPartialChange {
-        override fun reduce(oldState: ReplyUiState): ReplyUiState =
-            oldState.copy(selectedImageList = (oldState.selectedImageList - oldState.selectedImageList[imageIndex]).toImmutableList())
+        override fun reduce(oldState: ReplyUiState): ReplyUiState {
+            if (imageIndex !in oldState.selectedImageList.indices) {
+                return oldState
+            }
+            val updated = oldState.selectedImageList.toMutableList().apply {
+                removeAt(imageIndex)
+            }.toImmutableList()
+            return oldState.copy(selectedImageList = updated)
+        }
     }
 
     data class ToggleIsOriginImage(val isOriginImage: Boolean) : ReplyPartialChange {

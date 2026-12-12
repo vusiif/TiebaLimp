@@ -198,8 +198,9 @@ fun PersonalizedPage(
                     onItemClick = {
                         navigator.navigate(
                             ThreadPageDestination(
-                                it.id,
-                                it.forumId,
+                                threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                                forumId = it.forumId.takeIf { fid -> fid != 0L }
+                                    ?: it.forumInfo?.id?.takeIf { fid -> fid != 0L },
                                 threadInfo = it
                             )
                         )
@@ -207,8 +208,10 @@ fun PersonalizedPage(
                     onItemReplyClick = {
                         navigator.navigate(
                             ThreadPageDestination(
-                                it.id,
-                                it.forumId,
+                                threadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id,
+                                forumId = it.forumId.takeIf { fid -> fid != 0L }
+                                    ?: it.forumInfo?.id?.takeIf { fid -> fid != 0L },
+                                threadInfo = it,
                                 scrollToReply = true
                             )
                         )

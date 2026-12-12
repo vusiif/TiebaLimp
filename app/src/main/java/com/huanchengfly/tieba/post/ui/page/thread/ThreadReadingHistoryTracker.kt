@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 @Stable
 class ThreadReadingProgressState {
@@ -104,7 +105,7 @@ fun ThreadReadingHistoryTracker(
     lastVisibilityPostId: Long,
     isSeeLz: Boolean,
 ) {
-    var savedHistory by remember(threadId) { mutableStateOf(false) }
+    val visitCountClaimed = remember(threadId) { AtomicBoolean(false) }
 
     val latestThreadTitle by rememberUpdatedState(threadTitle)
     val latestAuthor by rememberUpdatedState(author)
@@ -112,18 +113,17 @@ fun ThreadReadingHistoryTracker(
     val latestCurrentFloor by rememberUpdatedState(currentFloor)
     val latestPostId by rememberUpdatedState(lastVisibilityPostId)
     val latestIsSeeLz by rememberUpdatedState(isSeeLz)
-    val latestSavedHistory by rememberUpdatedState(savedHistory)
 
     LaunchedEffect(threadId, threadTitle, author, forumName, currentFloor, lastVisibilityPostId, isSeeLz) {
         if (threadTitle.isBlank()) return@LaunchedEffect
 
-        if (savedHistory) {
+        if (visitCountClaimed.get()) {
             delay(600)
         }
 
-        val shouldIncrementCount = !savedHistory
-        val saved = withContext(Dispatchers.IO + NonCancellable) {
-            runCatching {
+        val shouldIncrementCount = visitCountClaimed.compareAndSet(false, true)
+        withContext(Dispatchers.IO + NonCancellable) {
+            val saved = runCatching {
                 HistoryUtil.saveHistory(
                     buildThreadHistory(
                         threadId = threadId,
@@ -138,15 +138,16 @@ fun ThreadReadingHistoryTracker(
                     incrementCount = shouldIncrementCount
                 )
             }.isSuccess
-        }
-        if (saved) {
-            savedHistory = true
+            if (!saved && shouldIncrementCount) {
+                visitCountClaimed.set(false)
+            }
         }
     }
 
     DisposableEffect(threadId) {
         onDispose {
             if (latestThreadTitle.isNotBlank()) {
+                val shouldIncrementCount = visitCountClaimed.compareAndSet(false, true)
                 runCatching {
                     HistoryUtil.saveHistory(
                         buildThreadHistory(
@@ -159,7 +160,7 @@ fun ThreadReadingHistoryTracker(
                             isSeeLz = latestIsSeeLz,
                         ),
                         async = true,
-                        incrementCount = !latestSavedHistory
+                        incrementCount = shouldIncrementCount
                     )
                 }
             }

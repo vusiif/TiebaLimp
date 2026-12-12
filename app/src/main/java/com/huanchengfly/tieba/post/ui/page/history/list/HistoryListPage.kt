@@ -46,6 +46,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.rememberMenuState
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.HistoryUtil
 import com.huanchengfly.tieba.post.utils.LazyListImagePreloadEffect
+import com.huanchengfly.tieba.post.utils.StringUtil
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -102,7 +103,9 @@ fun HistoryListPage(
         state = lazyListState,
         items = allHistoryData,
         preloadAhead = 5,
-        extractUrls = { listOfNotNull(it.avatar) }
+        extractUrls = {
+            listOfNotNull(StringUtil.getAvatarUrl(it.avatar).takeIf { url -> url.isNotEmpty() })
+        }
     )
 
     val onItemClick = remember(navigator) {
@@ -240,7 +243,7 @@ private fun HistoryItem(
             UserHeader(
                 avatar = {
                     Avatar(
-                        data = info.avatar,
+                        data = StringUtil.getAvatarUrl(info.avatar),
                         size = Sizes.Small,
                         contentDescription = null
                     )

@@ -136,15 +136,29 @@ fun SearchThreadPage(
                 SearchThreadList(
                     data = data,
                     lazyListState = lazyListState,
-                    onItemClick = {
-                        navigator.navigate(
-                            ThreadPageDestination(
-                                threadId = it.tid.toLong()
+                    onItemClick = { item ->
+                        item.tid.toLongOrNull()?.let { threadId ->
+                            navigator.navigate(
+                                ThreadPageDestination(
+                                    threadId = threadId
+                                )
                             )
-                        )
+                        }
                     },
-                    onItemUserClick = {
-                        navigator.navigate(UserProfilePageDestination(it.userId.toLong()))
+                    onItemReplyClick = { item ->
+                        item.tid.toLongOrNull()?.let { threadId ->
+                            navigator.navigate(
+                                ThreadPageDestination(
+                                    threadId = threadId,
+                                    scrollToReply = true
+                                )
+                            )
+                        }
+                    },
+                    onItemUserClick = { user ->
+                        user.userId.toLongOrNull()?.let { userId ->
+                            navigator.navigate(UserProfilePageDestination(userId))
+                        }
                     },
                     onItemForumClick = {
                         navigator.navigate(

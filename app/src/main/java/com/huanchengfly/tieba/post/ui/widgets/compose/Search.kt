@@ -157,6 +157,7 @@ fun SearchThreadList(
     onItemUserClick: (SearchThreadBean.UserInfoBean) -> Unit,
     onItemForumClick: (SearchThreadBean.ForumInfo) -> Unit,
     modifier: Modifier = Modifier,
+    onItemReplyClick: (SearchThreadBean.ThreadInfoBean) -> Unit = onItemClick,
     onQuotePostClick: (SearchThreadBean.PostInfo) -> Unit = {},
     onMainPostClick: (SearchThreadBean.MainPost) -> Unit = {},
     hideForum: Boolean = false,
@@ -178,6 +179,7 @@ fun SearchThreadList(
             SearchThreadItem(
                 item = item,
                 onClick = onItemClick,
+                onReplyClick = onItemReplyClick,
                 onUserClick = onItemUserClick,
                 onForumClick = onItemForumClick,
                 onQuotePostClick = onQuotePostClick,
@@ -231,6 +233,7 @@ fun SearchThreadItem(
     onUserClick: (SearchThreadBean.UserInfoBean) -> Unit,
     onForumClick: (SearchThreadBean.ForumInfo) -> Unit,
     modifier: Modifier = Modifier,
+    onReplyClick: (SearchThreadBean.ThreadInfoBean) -> Unit = onClick,
     onQuotePostClick: (SearchThreadBean.PostInfo) -> Unit = {},
     onMainPostClick: (SearchThreadBean.MainPost) -> Unit = {},
     hideForum: Boolean = false,
@@ -299,20 +302,20 @@ fun SearchThreadItem(
         action = {
             Row(modifier = Modifier.fillMaxWidth()) {
                 ThreadReplyBtn(
-                    replyNum = item.postNum.toInt(),
-                    onClick = {},
+                    replyNum = item.postNum.toIntOrNull() ?: 0,
+                    onClick = { onReplyClick(item) },
                     modifier = Modifier.weight(1f)
                 )
 
                 ThreadAgreeBtn(
                     hasAgree = false,
-                    agreeNum = item.likeNum.toInt(),
+                    agreeNum = item.likeNum.toIntOrNull() ?: 0,
                     onClick = {},
                     modifier = Modifier.weight(1f)
                 )
 
                 ThreadShareBtn(
-                    shareNum = item.shareNum.toLong(),
+                    shareNum = item.shareNum.toLongOrNull() ?: 0L,
                     onClick = {},
                     modifier = Modifier.weight(1f)
                 )

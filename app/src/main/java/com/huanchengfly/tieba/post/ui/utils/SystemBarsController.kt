@@ -35,6 +35,8 @@ class SystemBarsController(
             if (value) {
                 insetsController?.show(WindowInsetsCompat.Type.statusBars())
             } else {
+                insetsController?.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 insetsController?.hide(WindowInsetsCompat.Type.statusBars())
             }
         }
@@ -46,6 +48,8 @@ class SystemBarsController(
             if (value) {
                 insetsController?.show(WindowInsetsCompat.Type.navigationBars())
             } else {
+                insetsController?.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 insetsController?.hide(WindowInsetsCompat.Type.navigationBars())
             }
         }
@@ -56,6 +60,8 @@ class SystemBarsController(
             if (value) {
                 insetsController?.show(WindowInsetsCompat.Type.systemBars())
             } else {
+                insetsController?.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 insetsController?.hide(WindowInsetsCompat.Type.systemBars())
             }
         }

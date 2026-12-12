@@ -64,15 +64,15 @@ fun rememberVideoPlayerController(
     fullScreenModeChangedListener: OnFullScreenModeChangedListener? = null,
     playWhenReady: Boolean = false,
 ): VideoPlayerController {
-    val context = LocalContext.current
+    val appContext = LocalContext.current.applicationContext
     val coroutineScope = rememberCoroutineScope()
 
     return rememberSaveable(
-        context, coroutineScope,
+        appContext, coroutineScope, source,
         saver = object : Saver<DefaultVideoPlayerController, VideoPlayerState> {
             override fun restore(value: VideoPlayerState): DefaultVideoPlayerController {
                 return DefaultVideoPlayerController(
-                    context = context,
+                    context = appContext,
                     initialState = value.copy(isPlaying = playWhenReady),
                     coroutineScope = coroutineScope,
                     fullScreenModeChangedListener = fullScreenModeChangedListener
@@ -87,7 +87,7 @@ fun rememberVideoPlayerController(
         },
         init = {
             DefaultVideoPlayerController(
-                context = context,
+                context = appContext,
                 initialState = VideoPlayerState(
                     thumbnailUrl = thumbnailUrl,
                     isPlaying = playWhenReady
@@ -120,7 +120,7 @@ fun VideoPlayer(
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, videoPlayerController) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
                 videoPlayerController.pause()
@@ -132,7 +132,7 @@ fun VideoPlayer(
         }
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(videoPlayerController) {
         videoPlayerController.initialize()
         onDispose {
             videoPlayerController.release()

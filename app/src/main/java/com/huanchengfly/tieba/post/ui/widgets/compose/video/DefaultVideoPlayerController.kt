@@ -40,11 +40,13 @@ interface OnFullScreenModeChangedListener {
 }
 
 internal class DefaultVideoPlayerController(
-    private val context: Context,
+    context: Context,
     private val initialState: VideoPlayerState,
     private val coroutineScope: CoroutineScope,
-    private val fullScreenModeChangedListener: OnFullScreenModeChangedListener? = null
+    private var fullScreenModeChangedListener: OnFullScreenModeChangedListener? = null
 ) : VideoPlayerController {
+    private val appContext: Context = context.applicationContext
+    private val fullScreenSupported: Boolean = fullScreenModeChangedListener != null
     private val released = AtomicBoolean(false)
 
     private val _state = MutableStateFlow(initialState)
@@ -57,7 +59,9 @@ internal class DefaultVideoPlayerController(
      * they are applied and removed.
      */
     private var initialStateRunner: (() -> Unit)? = {
-        exoPlayer.seekTo(initialState.currentPosition)
+        if (!released.get()) {
+            _exoPlayer?.seekTo(initialState.currentPosition)
+        }
     }
 
     fun <T> currentState(filter: (VideoPlayerState) -> T): T {
@@ -82,18 +86,22 @@ internal class DefaultVideoPlayerController(
     var videoPlayerBackgroundColor: Int = DefaultVideoPlayerBackgroundColor.value.toInt()
         set(value) {
             field = value
-            playerView?.setBackgroundColor(value)
+            if (!released.get()) {
+                playerView?.setBackgroundColor(value)
+            }
         }
 
     private lateinit var source: VideoPlayerSource
     private var playerView: PlayerView? = null
 
+    private var previewSeekJob: Job? = null
     private var updateDurationAndPositionJob: Job? = null
     private var autoHideControllerJob: Job? = null
 
     private val playerListener = object : Player.Listener {
         @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
         override fun onPlaybackStateChanged(playbackState: Int) {
+            if (released.get()) return
             if (PlaybackState.of(playbackState) == PlaybackState.READY) {
                 initialStateRunner = initialStateRunner?.let {
                     it.invoke()
@@ -102,7 +110,7 @@ internal class DefaultVideoPlayerController(
 
                 updateDurationAndPositionJob?.cancel()
                 updateDurationAndPositionJob = coroutineScope.launch {
-                    while (this.isActive) {
+                    while (this.isActive && !released.get()) {
                         updateDurationAndPosition()
                         delay(250)
                     }
@@ -118,12 +126,14 @@ internal class DefaultVideoPlayerController(
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (released.get()) return
             _state.set {
                 copy(isPlaying = playWhenReady)
             }
         }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
+            if (released.get()) return
             _state.set {
                 copy(videoSize = videoSize.width.toFloat() to videoSize.height.toFloat())
             }
@@ -142,7 +152,7 @@ internal class DefaultVideoPlayerController(
             return _exoPlayer!!
         }
 
-    private fun createExoPlayer() = ExoPlayer.Builder(context)
+    private fun createExoPlayer() = ExoPlayer.Builder(appContext)
         .build()
         .apply {
             playWhenReady = initialState.isPlaying
@@ -161,7 +171,7 @@ internal class DefaultVideoPlayerController(
             return _previewExoPlayer!!
         }
 
-    private fun createPreviewExoPlayer() = ExoPlayer.Builder(context)
+    private fun createPreviewExoPlayer() = ExoPlayer.Builder(appContext)
         .build()
         .apply {
             playWhenReady = false
@@ -177,24 +187,26 @@ internal class DefaultVideoPlayerController(
             exoPlayer.playWhenReady = true
         }
 
-        coroutineScope.launch {
+        previewSeekJob = coroutineScope.launch {
             previewSeekDebouncer.collect { position ->
-                if (_previewExoPlayer != null) {
-                    previewExoPlayer.seekTo(position)
+                if (!released.get()) {
+                    _previewExoPlayer?.seekTo(position)
                 }
             }
         }
     }
 
     fun initialize() {
+        if (released.get()) return
         Log.i("VideoPlayerController", "$this initialize")
-        released.set(false)
         MediaPlaybackCoordinator.register(this)
         val currentState = _state.value
         if (currentState.startedPlay || currentState.isPlaying) {
             exoPlayer.playWhenReady = currentState.isPlaying
             initialStateRunner = {
-                exoPlayer.seekTo(currentState.currentPosition)
+                if (!released.get()) {
+                    _exoPlayer?.seekTo(currentState.currentPosition)
+                }
             }
             if (this::source.isInitialized) {
                 setSource(source)
@@ -210,56 +222,66 @@ internal class DefaultVideoPlayerController(
     private val waitPlayerViewToPrepare = AtomicBoolean(false)
 
     override fun play() {
-        released.set(false)
+        if (released.get()) return
         MediaPlaybackCoordinator.requestPlayback(this)
         _state.set { copy(startedPlay = true) }
         if (waitPlayerViewToPrepare.compareAndSet(true, false) || !isPrepared) {
             prepare()
         }
-        if (exoPlayer.playbackState == STATE_ENDED) {
-            exoPlayer.seekTo(0)
+        val player = exoPlayer
+        if (player.playbackState == STATE_ENDED) {
+            player.seekTo(0)
         }
-        exoPlayer.playWhenReady = true
+        player.playWhenReady = true
         autoHideControls()
     }
 
     override fun pause() {
+        if (released.get()) return
         _exoPlayer?.playWhenReady = false
     }
 
     override fun togglePlaying() {
-        if (exoPlayer.isPlaying) pause()
+        if (released.get()) return
+        if (_exoPlayer?.isPlaying == true) pause()
         else play()
     }
 
     override fun quickSeekForward() {
+        if (released.get()) return
+        val player = _exoPlayer ?: return
         if (_state.value.quickSeekAction.direction != QuickSeekDirection.None) {
             // Currently animating
             return
         }
-        val target = (exoPlayer.currentPosition + 10_000).coerceAtMost(exoPlayer.duration)
-        exoPlayer.seekTo(target)
+        val target = (player.currentPosition + 10_000).coerceAtMost(player.duration)
+        player.seekTo(target)
         updateDurationAndPosition()
         _state.set { copy(quickSeekAction = QuickSeekAction.forward()) }
     }
 
     override fun quickSeekRewind() {
+        if (released.get()) return
+        val player = _exoPlayer ?: return
         if (_state.value.quickSeekAction.direction != QuickSeekDirection.None) {
             // Currently animating
             return
         }
-        val target = (exoPlayer.currentPosition - 10_000).coerceAtLeast(0)
-        exoPlayer.seekTo(target)
+        val target = (player.currentPosition - 10_000).coerceAtLeast(0)
+        player.seekTo(target)
         updateDurationAndPosition()
         _state.set { copy(quickSeekAction = QuickSeekAction.rewind()) }
     }
 
     override fun seekTo(position: Long) {
-        exoPlayer.seekTo(position)
+        if (released.get()) return
+        val player = _exoPlayer ?: return
+        player.seekTo(position)
         updateDurationAndPosition()
     }
 
     override fun setSource(source: VideoPlayerSource) {
+        if (released.get()) return
         this.source = source
         if (playerView == null || (!_state.value.startedPlay && !_state.value.isPlaying)) {
             waitPlayerViewToPrepare.set(true)
@@ -292,10 +314,13 @@ internal class DefaultVideoPlayerController(
 
     private fun autoHideControls() {
         cancelAutoHideControls()
+        if (released.get()) return
         Log.i("VideoPlayerController", "autoHideControls")
         autoHideControllerJob = coroutineScope.launch {
             delay(5000)
-            hideControls()
+            if (!released.get()) {
+                hideControls()
+            }
         }
     }
 
@@ -327,7 +352,7 @@ internal class DefaultVideoPlayerController(
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun createVideoSource(): MediaSource {
-        val dataSourceFactory: DataSource.Factory = DefaultDataSource.Factory(context)
+        val dataSourceFactory: DataSource.Factory = DefaultDataSource.Factory(appContext)
 
         return when (val source = source) {
             is VideoPlayerSource.Raw -> {
@@ -350,7 +375,7 @@ internal class DefaultVideoPlayerController(
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun prepare() {
-        if (isPrepared || !this::source.isInitialized) return
+        if (released.get() || isPrepared || !this::source.isInitialized) return
         isPrepared = true
         exoPlayer.setMediaSource(createVideoSource())
         exoPlayer.prepare()
@@ -358,7 +383,7 @@ internal class DefaultVideoPlayerController(
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun preparePreviewIfNeeded() {
-        if (_previewExoPlayer != null && !isPreviewPrepared && this::source.isInitialized) {
+        if (!released.get() && _previewExoPlayer != null && !isPreviewPrepared && this::source.isInitialized) {
             isPreviewPrepared = true
             _previewExoPlayer?.setMediaSource(createVideoSource())
             _previewExoPlayer?.prepare()
@@ -366,6 +391,7 @@ internal class DefaultVideoPlayerController(
     }
 
     fun playerViewAvailable(playerView: PlayerView) {
+        if (released.get()) return
         this.playerView = playerView
         playerView.player = exoPlayer
         playerView.setBackgroundColor(videoPlayerBackgroundColor)
@@ -378,11 +404,13 @@ internal class DefaultVideoPlayerController(
     }
 
     fun previewPlayerViewAvailable(playerView: PlayerView) {
+        if (released.get()) return
         playerView.player = previewExoPlayer
         preparePreviewIfNeeded()
     }
 
     fun previewSeekTo(position: Long) {
+        if (released.get()) return
         preparePreviewIfNeeded()
         // position is very accurate. Thumbnail doesn't have to be.
         // Roll to the nearest "even" integer.
@@ -394,6 +422,7 @@ internal class DefaultVideoPlayerController(
     }
 
     override fun reset() {
+        if (released.get()) return
         _exoPlayer?.stop()
         _previewExoPlayer?.stop()
     }
@@ -401,12 +430,21 @@ internal class DefaultVideoPlayerController(
     override fun release() {
         MediaPlaybackCoordinator.unregister(this)
         Log.i("VideoPlayerController", "$this release")
+        previewSeekJob?.cancel()
+        previewSeekJob = null
         updateDurationAndPositionJob?.cancel()
         updateDurationAndPositionJob = null
         autoHideControllerJob?.cancel()
         autoHideControllerJob = null
         if (released.compareAndSet(false, true)) {
+            if (_state.value.isFullScreen) {
+                _state.set { copy(isFullScreen = false) }
+                fullScreenModeChangedListener?.onFullScreenModeChanged(false)
+            }
+            fullScreenModeChangedListener = null
+            initialStateRunner = null
             playerView?.player = null
+            playerView = null
             _exoPlayer?.removeListener(playerListener)
             _exoPlayer?.release()
             _previewExoPlayer?.release()
@@ -418,12 +456,14 @@ internal class DefaultVideoPlayerController(
     }
 
     override fun supportFullScreen(): Boolean {
-        return fullScreenModeChangedListener != null
+        return fullScreenSupported
     }
 
     override fun toggleFullScreen() {
-        require(fullScreenModeChangedListener != null) { "Full screen mode is not supported" }
-        fullScreenModeChangedListener.onFullScreenModeChanged(!currentState { it.isFullScreen })
+        if (released.get()) return
+        val listener = fullScreenModeChangedListener
+        require(listener != null) { "Full screen mode is not supported" }
+        listener.onFullScreenModeChanged(!currentState { it.isFullScreen })
         _state.set { copy(isFullScreen = !isFullScreen) }
     }
 }

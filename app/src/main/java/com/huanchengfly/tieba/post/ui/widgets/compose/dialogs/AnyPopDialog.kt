@@ -23,9 +23,14 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -200,13 +205,14 @@ fun AnyPopDialog(
         properties = properties
     ) {
         val innerModifier = if (properties.imePadding) {
-            modifier.imePadding()
+            modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))
         } else {
-            modifier
+            modifier.windowInsetsPadding(
+                WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+            )
         }
         Column(
             modifier = innerModifier
-                .systemBarsPadding()
         ) {
             content()
         }
@@ -244,6 +250,7 @@ class AnyPopDialogProperties(
         if (direction != other.direction) return false
         if (backgroundDimEnabled != other.backgroundDimEnabled) return false
         if (durationMillis != other.durationMillis) return false
+        if (imePadding != other.imePadding) return false
         return securePolicy == other.securePolicy
     }
 
@@ -255,6 +262,7 @@ class AnyPopDialogProperties(
         result = 31 * result + backgroundDimEnabled.hashCode()
         result = 31 * result + durationMillis.hashCode()
         result = 31 * result + securePolicy.hashCode()
+        result = 31 * result + imePadding.hashCode()
         return result
     }
 }

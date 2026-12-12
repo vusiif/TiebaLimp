@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.huanchengfly.tieba.post.utils.ThemeUtil
 import kotlin.math.max
 import kotlin.math.pow
 
@@ -129,10 +130,14 @@ object SystemBarsHelper {
      * Fully transparent bars drawn over the content (used by the translucent theme). The default
      * insets handling of the views is restored so layouts can use `fitsSystemWindows` themselves.
      */
-    fun applyTransparentBars(window: Window) {
+    fun applyTransparentBars(
+        window: Window,
+        darkStatusIcons: Boolean = ThemeUtil.isStatusBarFontDark(),
+        darkNavigationIcons: Boolean = ThemeUtil.isNavigationBarFontDark(),
+    ) {
         enableEdgeToEdge(window)
-        applyStatusBar(window, android.graphics.Color.TRANSPARENT, darkIcons = false)
-        applyNavigationBar(window, android.graphics.Color.TRANSPARENT, darkIcons = false)
+        applyStatusBar(window, android.graphics.Color.TRANSPARENT, darkIcons = darkStatusIcons)
+        applyNavigationBar(window, android.graphics.Color.TRANSPARENT, darkIcons = darkNavigationIcons)
         val decor = window.decorView
         ViewCompat.setOnApplyWindowInsetsListener(decor, null)
         window.findViewById<View>(android.R.id.content)?.setPadding(0, 0, 0, 0)
@@ -161,7 +166,7 @@ object SystemBarsHelper {
         val background = SystemBarsBackgroundDrawable(statusBarColor, navigationBarColor, contentColor)
         ViewCompat.setOnApplyWindowInsetsListener(decor) { view, insets ->
             // Keep the platform handling (system bar background views) of the decor view.
-            ViewCompat.onApplyWindowInsets(view, insets)
+            val handled = ViewCompat.onApplyWindowInsets(view, insets)
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
@@ -174,7 +179,12 @@ object SystemBarsHelper {
                 }
             }
             background.setInsets(bars.top, bars.bottom)
-            WindowInsetsCompat.CONSUMED
+            handled.inset(
+                bars.left.coerceAtLeast(0),
+                bars.top.coerceAtLeast(0),
+                bars.right.coerceAtLeast(0),
+                bottom.coerceAtLeast(0),
+            )
         }
         ViewCompat.requestApplyInsets(decor)
     }

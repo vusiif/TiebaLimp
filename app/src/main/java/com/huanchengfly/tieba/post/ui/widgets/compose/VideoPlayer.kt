@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
@@ -17,6 +18,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.video.DefaultVideoPlayerCo
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.OnFullScreenModeChangedListener
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.VideoPlayerSource
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.rememberVideoPlayerController
+import java.lang.ref.WeakReference
 
 @Composable
 fun VideoPlayer(
@@ -26,27 +28,41 @@ fun VideoPlayer(
     title: String = "",
 ) {
     val context = LocalContext.current
+    val activityRef = remember(context) { WeakReference(context.findActivity()) }
     val systemBarsController = rememberSystemBarsController()
-    val videoPlayerController = rememberVideoPlayerController(
-        source = VideoPlayerSource.Network(videoUrl),
-        thumbnailUrl = thumbnailUrl,
-        fullScreenModeChangedListener = object : OnFullScreenModeChangedListener {
+    val source = remember(videoUrl) { VideoPlayerSource.Network(videoUrl) }
+    val fullScreenModeChangedListener = remember(systemBarsController, activityRef) {
+        object : OnFullScreenModeChangedListener {
             override fun onFullScreenModeChanged(isFullScreen: Boolean) {
                 Log.i("VideoPlayer", "onFullScreenModeChanged $isFullScreen")
                 systemBarsController.isStatusBarVisible = !isFullScreen
                 systemBarsController.isNavigationBarVisible = !isFullScreen
-                if (isFullScreen) {
-                    context.findActivity()?.requestedOrientation =
-                        ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                activityRef.get()?.requestedOrientation = if (isFullScreen) {
+                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 } else {
-                    context.findActivity()?.requestedOrientation =
-                        ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 }
             }
         }
+    }
+    val videoPlayerController = rememberVideoPlayerController(
+        source = source,
+        thumbnailUrl = thumbnailUrl,
+        fullScreenModeChangedListener = fullScreenModeChangedListener
     )
 
-    val fullScreen by (videoPlayerController as DefaultVideoPlayerController).collect { isFullScreen }
+    val defaultController = videoPlayerController as DefaultVideoPlayerController
+    val fullScreen by defaultController.collect { isFullScreen }
+    DisposableEffect(defaultController, systemBarsController, activityRef) {
+        onDispose {
+            if (defaultController.currentState { it.isFullScreen }) {
+                systemBarsController.isStatusBarVisible = true
+                systemBarsController.isNavigationBarVisible = true
+                activityRef.get()?.requestedOrientation =
+                    ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+        }
+    }
     val videoPlayerContent = remember(videoPlayerController) {
         movableContentOf { isFullScreen: Boolean, playerModifier: Modifier ->
             com.huanchengfly.tieba.post.ui.widgets.compose.video.VideoPlayer(

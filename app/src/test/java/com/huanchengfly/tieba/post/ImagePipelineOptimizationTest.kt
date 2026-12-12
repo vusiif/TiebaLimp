@@ -4,13 +4,19 @@ import android.content.ComponentCallbacks2
 import com.huanchengfly.tieba.post.utils.AdaptivePreloadPolicy
 import com.huanchengfly.tieba.post.utils.AppMemoryManager
 import com.huanchengfly.tieba.post.utils.ImagePreloader
+import com.huanchengfly.tieba.post.utils.ImageUtil
 import com.huanchengfly.tieba.post.utils.ScrollPauseCoordinator
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class ImagePipelineOptimizationTest {
 
@@ -29,11 +35,18 @@ class ImagePipelineOptimizationTest {
     fun testPreloadDeduplication() {
         assertEquals(0, ImagePreloader.getPreloadedCount())
 
-        val testUrl = "https://imgsa.baidu.com/forum/pic/item/test_1.jpg"
+        val field = ImagePreloader::class.java.getDeclaredField("preloadedUrls")
+        field.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        val cache = field.get(ImagePreloader) as MutableSet<String>
 
-        // In pure unit test without android Context mock, test direct URL deduplication logic
-        // We can simulate adding via reflection or testing dedup capacity
+        val testUrl = "https://imgsa.baidu.com/forum/pic/item/test_1.jpg"
         assertFalse(ImagePreloader.isUrlPreloaded(testUrl))
+
+        assertTrue(cache.add(testUrl))
+        assertFalse("Duplicate URL must be rejected by deduplication set", cache.add(testUrl))
+        assertEquals(1, ImagePreloader.getPreloadedCount())
+        assertTrue(ImagePreloader.isUrlPreloaded(testUrl))
     }
 
     @Test
@@ -97,23 +110,81 @@ class ImagePipelineOptimizationTest {
     }
 
     @Test
-    fun testAdaptiveAvatarBoundingCalculation() {
-        fun computeTargetPx(sizeDp: Float, density: Float): Int {
-            val raw = (sizeDp * 1.5f * density).toInt()
-            return raw.coerceIn(48, 384)
-        }
+    fun testImageUtilProductionUrlAndGifHelpers() {
+        assertEquals(
+            "https://img.example.com/big.jpg",
+            ImageUtil.getNonNullString(null, "", "https://img.example.com/big.jpg", "https://img.example.com/small.jpg")
+        )
+        assertNull(ImageUtil.getNonNullString(null, "", null))
 
-        // 24.dp avatar at 3x density (xxhdpi): 24 * 1.5 * 3 = 108px
-        assertEquals(108, computeTargetPx(24f, 3f))
+        assertTrue(ImageUtil.isGifFile(ByteArrayInputStream("GIF89a...".toByteArray())))
+        assertTrue(ImageUtil.isGifFile(ByteArrayInputStream("GIF87a...".toByteArray())))
+        assertFalse(ImageUtil.isGifFile(ByteArrayInputStream(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47))))
+        assertFalse(ImageUtil.isGifFile(null as java.io.InputStream?))
+    }
 
-        // 48.dp avatar at 3x density: 48 * 1.5 * 3 = 216px
-        assertEquals(216, computeTargetPx(48f, 3f))
+    @Suppress("DEPRECATION")
+    @Test
+    fun testAppMemoryManagerTrimLevelClassification() {
+        assertEquals(
+            AppMemoryManager.TrimAction.COMPLETE,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.SEVERE,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_MODERATE)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.SEVERE,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.BACKGROUND,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.BACKGROUND,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+        )
+        assertEquals(
+            AppMemoryManager.TrimAction.RUNNING_LOW,
+            AppMemoryManager.classifyTrimLevel(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+        )
+    }
 
-        // Tiny 8.dp avatar: clamped to minimum 48px
-        assertEquals(48, computeTargetPx(8f, 2f))
-
-        // Massive 200.dp avatar: clamped to maximum 384px (preventing megapixel buffer OOM)
-        assertEquals(384, computeTargetPx(200f, 3f))
+    @Test
+    fun testAdaptivePreloadPolicyBoundaryConditions() {
+        assertEquals(
+            0,
+            AdaptivePreloadPolicy.effectivePreloadAhead(
+                requestedAhead = 0,
+                isConnected = true,
+                isUnmeteredWifi = true,
+                isDataSaverEnabled = false,
+                memoryPressureLevel = AppMemoryManager.PRESSURE_NORMAL
+            )
+        )
+        assertEquals(
+            0,
+            AdaptivePreloadPolicy.effectivePreloadAhead(
+                requestedAhead = -3,
+                isConnected = true,
+                isUnmeteredWifi = true,
+                isDataSaverEnabled = false,
+                memoryPressureLevel = AppMemoryManager.PRESSURE_NORMAL
+            )
+        )
+        // Metered network caps at 2 but must not inflate requestedAhead = 1
+        assertEquals(
+            1,
+            AdaptivePreloadPolicy.effectivePreloadAhead(
+                requestedAhead = 1,
+                isConnected = true,
+                isUnmeteredWifi = false,
+                isDataSaverEnabled = false,
+                memoryPressureLevel = AppMemoryManager.PRESSURE_NORMAL
+            )
+        )
     }
 
     @Test
@@ -224,5 +295,36 @@ class ImagePipelineOptimizationTest {
         ScrollPauseCoordinator.release(listB)
         assertEquals(0, ScrollPauseCoordinator.activeScrollingCount)
         assertFalse(ScrollPauseCoordinator.isScrolling)
+    }
+
+    @Test
+    fun testScrollPauseCoordinator_concurrentOwnersReleaseCleanly() {
+        ScrollPauseCoordinator.setSinkForTesting { }
+        val threadCount = 6
+        val pool = Executors.newFixedThreadPool(threadCount)
+        val startLatch = CountDownLatch(1)
+        val doneLatch = CountDownLatch(threadCount)
+        try {
+            repeat(threadCount) {
+                pool.submit {
+                    startLatch.await()
+                    try {
+                        repeat(50) {
+                            val owner = Any()
+                            ScrollPauseCoordinator.setScrolling(owner, true)
+                            ScrollPauseCoordinator.release(owner)
+                        }
+                    } finally {
+                        doneLatch.countDown()
+                    }
+                }
+            }
+            startLatch.countDown()
+            assertTrue(doneLatch.await(10, TimeUnit.SECONDS))
+            assertEquals(0, ScrollPauseCoordinator.activeScrollingCount)
+            assertFalse(ScrollPauseCoordinator.isScrolling)
+        } finally {
+            pool.shutdownNow()
+        }
     }
 }

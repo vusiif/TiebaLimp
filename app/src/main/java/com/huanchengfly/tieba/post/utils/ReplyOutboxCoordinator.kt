@@ -12,6 +12,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -63,10 +64,14 @@ interface OutboxStore {
     fun getAll(): List<PendingReplyItem>
     fun put(item: PendingReplyItem)
     fun remove(id: String)
+
+    suspend fun getAllSuspend(): List<PendingReplyItem> = getAll()
+    suspend fun putSuspend(item: PendingReplyItem) = put(item)
+    suspend fun removeSuspend(id: String) = remove(id)
 }
 
 class LitePalDraftOutboxStore : OutboxStore {
-    override fun getAll(): List<PendingReplyItem> {
+    private fun getAllLocked(): List<PendingReplyItem> {
         val rows = LitePal.where("hash like ?", "${DraftHelper.OUTBOX_HASH_PREFIX}%")
             .find(Draft::class.java) ?: return emptyList()
         return rows.mapNotNull { row ->
@@ -76,17 +81,49 @@ class LitePalDraftOutboxStore : OutboxStore {
         }
     }
 
-    override fun put(item: PendingReplyItem) {
+    private fun putLocked(item: PendingReplyItem) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${item.id}"
         val sanitized = if (item.tbs != null) item.copy(tbs = null) else item
         Draft(hash, GsonUtil.getGson().toJson(sanitized)).saveOrUpdate("hash = ?", hash)
     }
 
-    override fun remove(id: String) {
+    private fun removeLocked(id: String) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${id}"
         LitePal.deleteAll(Draft::class.java, "hash = ?", hash)
     }
+
+    override fun getAll(): List<PendingReplyItem> = runBlocking(Dispatchers.IO) {
+        getAllSuspend()
+    }
+
+    override fun put(item: PendingReplyItem) = runBlocking(Dispatchers.IO) {
+        putSuspend(item)
+    }
+
+    override fun remove(id: String) = runBlocking(Dispatchers.IO) {
+        removeSuspend(id)
+    }
+
+    override suspend fun getAllSuspend(): List<PendingReplyItem> = withContext(Dispatchers.IO) {
+        DraftHelper.draftMutex.withLock {
+            getAllLocked()
+        }
+    }
+
+    override suspend fun putSuspend(item: PendingReplyItem) = withContext(Dispatchers.IO) {
+        DraftHelper.draftMutex.withLock {
+            putLocked(item)
+        }
+    }
+
+    override suspend fun removeSuspend(id: String) = withContext(Dispatchers.IO) {
+        DraftHelper.draftMutex.withLock {
+            removeLocked(id)
+        }
+    }
 }
+
+internal class AccountMismatchDeferredException(message: String) : IllegalStateException(message)
 
 /**
  * Transaction-safe outbox queue for replies that fail due to transient network errors.
@@ -94,41 +131,63 @@ class LitePalDraftOutboxStore : OutboxStore {
  */
 class ReplyOutboxManager(
     private val store: OutboxStore = LitePalDraftOutboxStore(),
-    private val sender: suspend (PendingReplyItem) -> Unit = { item ->
-        val resolvedTbs = item.accountUid
-            ?.takeIf { it.isNotBlank() }
-            ?.let { AccountUtil.getAccountInfoByUid(it)?.tbs?.takeIf { t -> t.isNotBlank() } }
-            ?: AccountUtil.getLoginInfo()?.tbs?.takeIf { it.isNotBlank() }
-            ?: item.tbs?.takeIf { it.isNotBlank() }
-        AddPostRepository.addPost(
-            content = item.content,
-            forumId = item.forumId,
-            forumName = item.forumName,
-            threadId = item.threadId,
-            tbs = resolvedTbs,
-            postId = item.postId,
-            subPostId = item.subPostId,
-            replyUserId = item.replyUserId
-        ).first()
-    },
+    private val sender: suspend (PendingReplyItem) -> Unit = defaultSender,
     private val onDelivered: suspend (PendingReplyItem) -> Unit = { item ->
         DraftHelper.clearDraft(item.accountUid, item.threadId, item.postId, item.subPostId)
     },
     private val timeProvider: () -> Long = { System.currentTimeMillis() },
+    private val activeAccountUidProvider: (() -> String?)? = null,
 ) {
     private val mutex = Mutex()
     private val inFlightIds = mutableSetOf<String>()
 
+    private fun isEligibleForActiveAccount(item: PendingReplyItem): Boolean {
+        val provider = activeAccountUidProvider
+            ?: if (sender === defaultSender) ({ AccountUtil.getUid() }) else return true
+        return isMatchingAccountUid(item.accountUid, provider())
+    }
+
+    private suspend fun handleDeliveryOutcomeLocked(
+        item: PendingReplyItem,
+        delivered: Boolean,
+        failure: Throwable?,
+    ) {
+        if (delivered) {
+            store.removeSuspend(item.id)
+        } else if (failure != null) {
+            if (failure is AccountMismatchDeferredException) {
+                // Active account changed or is unavailable; defer cleanly without consuming retries
+                return
+            }
+            if (isTransientNetworkError(failure)) {
+                val nextRetry = item.retryCount + 1
+                if (nextRetry >= MAX_RETRIES) {
+                    store.removeSuspend(item.id)
+                } else if (store.getAllSuspend().any { it.id == item.id }) {
+                    store.putSuspend(
+                        item.copy(
+                            retryCount = nextRetry,
+                            lastError = failure.message
+                        )
+                    )
+                }
+            } else {
+                // Non-transient business/auth error: drop from retry queue so user draft stays untouched
+                store.removeSuspend(item.id)
+            }
+        }
+    }
+
     suspend fun enqueue(item: PendingReplyItem): Boolean = mutex.withLock {
         if (item.content.isBlank()) return@withLock false
-        val existing = store.getAll()
+        val existing = store.getAllSuspend()
         val duplicate = existing.firstOrNull {
             it.targetKey() == item.targetKey() && it.content == item.content
         }
         if (duplicate != null) {
             return@withLock false
         }
-        store.put(item)
+        store.putSuspend(item)
         true
     }
 
@@ -140,34 +199,35 @@ class ReplyOutboxManager(
     ) = mutex.withLock {
         val uid = accountUid?.takeIf { it.isNotBlank() } ?: "0"
         val key = "${uid}_${threadId}_${postId ?: 0}_${subPostId ?: 0}".toMD5()
-        store.getAll().filter { it.targetKey() == key }.forEach { store.remove(it.id) }
+        store.getAllSuspend().filter { it.targetKey() == key }.forEach { store.removeSuspend(it.id) }
     }
 
     suspend fun pendingCount(): Int = mutex.withLock {
-        store.getAll().size
+        store.getAllSuspend().size
     }
 
     suspend fun getPendingItems(): List<PendingReplyItem> = mutex.withLock {
-        store.getAll().sortedByDescending { it.createdAt }
+        store.getAllSuspend().sortedByDescending { it.createdAt }
     }
 
     suspend fun removeById(id: String): Boolean = mutex.withLock {
-        val exists = store.getAll().any { it.id == id }
+        val exists = store.getAllSuspend().any { it.id == id }
         if (exists) {
-            store.remove(id)
+            store.removeSuspend(id)
         }
         exists
     }
 
     suspend fun clearAll() = mutex.withLock {
-        store.getAll().forEach { store.remove(it.id) }
+        store.getAllSuspend().forEach { store.removeSuspend(it.id) }
     }
 
     suspend fun retryItem(id: String, isNetworkAvailable: Boolean = true): Boolean {
         if (!isNetworkAvailable) return false
         val item = mutex.withLock {
             if (id in inFlightIds) return@withLock null
-            val candidate = store.getAll().firstOrNull { it.id == id } ?: return@withLock null
+            val candidate = store.getAllSuspend().firstOrNull { it.id == id } ?: return@withLock null
+            if (!isEligibleForActiveAccount(candidate)) return@withLock null
             inFlightIds.add(candidate.id)
             candidate
         } ?: return false
@@ -185,18 +245,7 @@ class ReplyOutboxManager(
             withContext(NonCancellable) {
                 mutex.withLock {
                     try {
-                        if (delivered) {
-                            store.remove(item.id)
-                        } else if (failure != null && isTransientNetworkError(failure)) {
-                            if (store.getAll().any { it.id == item.id }) {
-                                store.put(
-                                    item.copy(
-                                        retryCount = (item.retryCount + 1).coerceAtMost(MAX_RETRIES),
-                                        lastError = failure.message
-                                    )
-                                )
-                            }
-                        }
+                        handleDeliveryOutcomeLocked(item, delivered, failure)
                     } finally {
                         inFlightIds.remove(item.id)
                     }
@@ -213,13 +262,13 @@ class ReplyOutboxManager(
         if (!isNetworkAvailable) return 0
         val candidateIds = mutex.withLock {
             val now = timeProvider()
-            val items = store.getAll().sortedBy { it.createdAt }
+            val items = store.getAllSuspend().sortedBy { it.createdAt }
             val ids = mutableListOf<String>()
             for (item in items) {
                 if (item.id in inFlightIds) continue
                 if (now - item.createdAt > OUTBOX_TTL_MS || item.retryCount >= MAX_RETRIES) {
-                    store.remove(item.id)
-                } else {
+                    store.removeSuspend(item.id)
+                } else if (isEligibleForActiveAccount(item)) {
                     ids.add(item.id)
                 }
             }
@@ -230,10 +279,13 @@ class ReplyOutboxManager(
         for (id in candidateIds) {
             val item = mutex.withLock {
                 if (id in inFlightIds) return@withLock null
-                val current = store.getAll().firstOrNull { it.id == id } ?: return@withLock null
+                val current = store.getAllSuspend().firstOrNull { it.id == id } ?: return@withLock null
                 val now = timeProvider()
                 if (now - current.createdAt > OUTBOX_TTL_MS || current.retryCount >= MAX_RETRIES) {
-                    store.remove(current.id)
+                    store.removeSuspend(current.id)
+                    return@withLock null
+                }
+                if (!isEligibleForActiveAccount(current)) {
                     return@withLock null
                 }
                 inFlightIds.add(current.id)
@@ -253,26 +305,7 @@ class ReplyOutboxManager(
                 withContext(NonCancellable) {
                     mutex.withLock {
                         try {
-                            if (delivered) {
-                                store.remove(item.id)
-                            } else if (failure != null) {
-                                if (isTransientNetworkError(failure)) {
-                                    val nextRetry = item.retryCount + 1
-                                    if (nextRetry >= MAX_RETRIES) {
-                                        store.remove(item.id)
-                                    } else if (store.getAll().any { it.id == item.id }) {
-                                        store.put(
-                                            item.copy(
-                                                retryCount = nextRetry,
-                                                lastError = failure.message
-                                            )
-                                        )
-                                    }
-                                } else {
-                                    // Non-transient business/auth error: drop from retry queue so user draft stays untouched
-                                    store.remove(item.id)
-                                }
-                            }
+                            handleDeliveryOutcomeLocked(item, delivered, failure)
                         } finally {
                             inFlightIds.remove(item.id)
                         }
@@ -292,6 +325,39 @@ class ReplyOutboxManager(
         const val MAX_RETRIES = 3
         const val OUTBOX_TTL_MS = 24L * 60L * 60L * 1000L
 
+        internal val defaultSender: suspend (PendingReplyItem) -> Unit = { item ->
+            val itemUid = item.accountUid?.trim()?.takeIf { it.isNotEmpty() }
+                ?: throw AccountMismatchDeferredException("Pending reply ${item.id} is missing accountUid")
+            val activeAccount = AccountUtil.getLoginInfo()
+            val activeUid = activeAccount?.uid?.trim()?.takeIf { it.isNotEmpty() }
+            if (activeUid == null || itemUid != activeUid) {
+                throw AccountMismatchDeferredException(
+                    "Deferring pending reply ${item.id}: active account UID does not match queued account"
+                )
+            }
+            val resolvedTbs = activeAccount.tbs.takeIf { it.isNotBlank() }
+                ?: item.tbs?.takeIf { it.isNotBlank() }
+                ?: throw AccountMismatchDeferredException(
+                    "Deferring pending reply ${item.id}: active account has no valid tbs"
+                )
+            AddPostRepository.addPost(
+                content = item.content,
+                forumId = item.forumId,
+                forumName = item.forumName,
+                threadId = item.threadId,
+                tbs = resolvedTbs,
+                postId = item.postId,
+                subPostId = item.subPostId,
+                replyUserId = item.replyUserId
+            ).first()
+        }
+
+        fun isMatchingAccountUid(itemAccountUid: String?, activeAccountUid: String?): Boolean {
+            val itemUid = itemAccountUid?.trim()
+            val activeUid = activeAccountUid?.trim()
+            return !itemUid.isNullOrEmpty() && !activeUid.isNullOrEmpty() && itemUid == activeUid
+        }
+
         fun isTransientNetworkError(throwable: Throwable): Boolean {
             var cur: Throwable? = throwable
             var depth = 0
@@ -308,7 +374,9 @@ class ReplyOutboxManager(
 object ReplyOutboxCoordinator {
     private const val TAG = "ReplyOutboxCoordinator"
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val manager = ReplyOutboxManager()
+    private val manager = ReplyOutboxManager(
+        activeAccountUidProvider = { AccountUtil.getUid() }
+    )
 
     suspend fun enqueue(item: PendingReplyItem): Boolean =
         runCatching { manager.enqueue(item) }.getOrDefault(false)

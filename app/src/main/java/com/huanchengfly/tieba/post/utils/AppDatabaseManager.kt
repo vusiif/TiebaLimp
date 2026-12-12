@@ -46,6 +46,11 @@ object AppDatabaseManager {
     private var isInitialized = false
 
     @Volatile
+    private var isWalPrepared = false
+
+    private val pragmaLock = Any()
+
+    @Volatile
     private var pendingCheckpointJob: Job? = null
 
     private inline fun logDebug(message: () -> String) {
@@ -70,9 +75,9 @@ object AppDatabaseManager {
      * All index statements required to optimize SQLite queries across LitePal models.
      */
     val indexStatements: List<String> = listOf(
-        // History: order by timestamp desc, count desc / where type = ? / where data = ? and type = ?
+        // History: order by timestamp desc, count desc / where type = ?
+        // Note: history(data, type) is covered by the unique index idx_history_data_type_unique in ensureUniqueHistoryIndex.
         "CREATE INDEX IF NOT EXISTS idx_history_type_time ON history(type, timestamp DESC, count DESC);",
-        "CREATE INDEX IF NOT EXISTS idx_history_data_type ON history(data, type);",
 
         // Draft: where hash = ?
         "CREATE INDEX IF NOT EXISTS idx_draft_hash ON draft(hash);",
@@ -102,7 +107,28 @@ object AppDatabaseManager {
     )
 
     /**
-     * Asynchronously warm up database, enable WAL, and build secondary indexes.
+     * Synchronously enables WAL mode and connection pragmas before early queries run.
+     * Calling this before [AccountUtil.init] prevents [SQLiteDatabase.enableWriteAheadLogging]
+     * from racing with main-thread queries on cold start.
+     */
+    @JvmStatic
+    fun prepareWal(context: Context) {
+        if (isWalPrepared) return
+        synchronized(pragmaLock) {
+            if (isWalPrepared) return
+            runCatching {
+                val db = LitePal.getDatabase() ?: return
+                if (configurePragmas(db, context)) {
+                    isWalPrepared = true
+                }
+            }.onFailure { e ->
+                logError(e) { "Failed to prepare WAL mode" }
+            }
+        }
+    }
+
+    /**
+     * Asynchronously warm up database, enable WAL (if not already prepared), and build secondary indexes.
      */
     @JvmStatic
     fun initAsync(context: Context) {
@@ -123,11 +149,21 @@ object AppDatabaseManager {
             if (isInitialized) return
             runCatching {
                 val db = LitePal.getDatabase() ?: return
-                configurePragmas(db, context)
-                ensureIndexes(context, db)
+                if (!isWalPrepared) {
+                    synchronized(pragmaLock) {
+                        if (!isWalPrepared && configurePragmas(db, context)) {
+                            isWalPrepared = true
+                        }
+                    }
+                }
+                val indexesOk = ensureIndexes(context, db)
                 optimize(db)
-                isInitialized = true
-                logDebug { "Database optimization and indexing completed successfully." }
+                if (indexesOk) {
+                    isInitialized = true
+                    logDebug { "Database optimization and indexing completed successfully." }
+                } else {
+                    logWarn { "Database indexing completed with failures; will retry on next startup." }
+                }
             }.onFailure { e ->
                 logError(e) { "Failed to optimize database" }
             }
@@ -140,78 +176,92 @@ object AppDatabaseManager {
      */
     @JvmStatic
     @JvmOverloads
-    fun configurePragmas(db: SQLiteDatabase, context: Context? = null) {
-        runCatching {
-            // Enable WAL mode: readers never block writers, writers never block readers
-            if (!db.isWriteAheadLoggingEnabled) {
-                val walEnabled = db.enableWriteAheadLogging()
-                logDebug { "enableWriteAheadLogging result: $walEnabled" }
-            }
+    fun configurePragmas(db: SQLiteDatabase, context: Context? = null): Boolean {
+        return synchronized(pragmaLock) {
+            runCatching {
+                // Enable WAL mode: readers never block writers, writers never block readers
+                if (!db.isWriteAheadLoggingEnabled && !db.inTransaction()) {
+                    val walEnabled = db.enableWriteAheadLogging()
+                    logDebug { "enableWriteAheadLogging result: $walEnabled" }
+                }
 
-            // In WAL mode, synchronous = NORMAL is crash-safe and avoids flushing to disk on every single transaction
-            db.execSQL("PRAGMA synchronous = NORMAL;")
+                // In WAL mode, synchronous = NORMAL is crash-safe and avoids flushing to disk on every single transaction
+                db.execSQL("PRAGMA synchronous = NORMAL;")
 
-            // Store temporary tables and sorting B-trees in memory instead of disk
-            db.execSQL("PRAGMA temp_store = MEMORY;")
+                // Store temporary tables and sorting B-trees in memory instead of disk
+                db.execSQL("PRAGMA temp_store = MEMORY;")
 
-            // 2MB page cache (negative number means KiB in SQLite)
-            db.execSQL("PRAGMA cache_size = -2000;")
+                // 2MB page cache (negative number means KiB in SQLite)
+                db.execSQL("PRAGMA cache_size = -2000;")
 
-            // Avoid transient SQLiteDatabaseLockedException on concurrent background writes
-            db.execSQL("PRAGMA busy_timeout = 3000;")
+                // Avoid transient SQLiteDatabaseLockedException on concurrent background writes
+                db.execSQL("PRAGMA busy_timeout = 3000;")
 
-            // Standardize auto-checkpoint page count
-            db.execSQL("PRAGMA wal_autocheckpoint = 1000;")
+                // Standardize auto-checkpoint page count
+                db.execSQL("PRAGMA wal_autocheckpoint = 1000;")
 
-            // Memory-mapped I/O (up to 64MB on normal devices; disabled on low-RAM devices)
-            val isLowRam = context?.let { ctx ->
-                runCatching {
-                    (ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice
-                }.getOrNull()
-            } == true
-            val mmapSize = if (isLowRam) 0L else 64L * 1024L * 1024L
-            db.execSQL("PRAGMA mmap_size = $mmapSize;")
-        }.onFailure { e ->
-            logError(e) { "Failed to configure database pragmas" }
+                // Memory-mapped I/O (up to 64MB on normal devices; disabled on low-RAM devices)
+                val isLowRam = context?.let { ctx ->
+                    runCatching {
+                        (ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice
+                    }.getOrNull()
+                } == true
+                val mmapSize = if (isLowRam) 0L else 64L * 1024L * 1024L
+                db.execSQL("PRAGMA mmap_size = $mmapSize;")
+                true
+            }.onFailure { e ->
+                logError(e) { "Failed to configure database pragmas" }
+            }.getOrDefault(false)
         }
     }
 
     /**
      * Ensure composite and secondary indexes exist for frequent query patterns.
+     * Persists [KEY_LAST_OPTIMIZED_VERSION] only if every index statement succeeds.
      */
     @JvmStatic
-    fun ensureIndexes(context: Context, db: SQLiteDatabase, force: Boolean = false) {
-        runCatching {
+    fun ensureIndexes(context: Context, db: SQLiteDatabase, force: Boolean = false): Boolean {
+        return runCatching {
             val sp = context.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
             val lastVersion = sp.getInt(KEY_LAST_OPTIMIZED_VERSION, -1)
             if (!force && lastVersion == CURRENT_DB_VERSION) {
                 // Indexes are already verified for this DB version
-                return
+                return true
             }
 
+            var allSucceeded = true
             for (sql in indexStatements) {
                 runCatching {
                     db.execSQL(sql)
                 }.onFailure { e ->
+                    allSucceeded = false
                     logWarn(e) { "Failed to execute index statement: $sql" }
                 }
             }
 
-            ensureUniqueHistoryIndex(db)
+            if (!ensureUniqueHistoryIndex(db)) {
+                allSucceeded = false
+            }
 
-            sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()
-            logDebug { "All secondary indexes created/verified for DB version $CURRENT_DB_VERSION." }
+            if (allSucceeded) {
+                sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()
+                logDebug { "All secondary indexes created/verified for DB version $CURRENT_DB_VERSION." }
+            } else {
+                logWarn { "One or more index statements failed; skipping $KEY_LAST_OPTIMIZED_VERSION persistence." }
+            }
+            allSucceeded
         }.onFailure { e ->
             logError(e) { "Failed to ensure indexes" }
-        }
+        }.getOrDefault(false)
     }
 
     /**
-     * Deduplicates legacy `(data, type)` rows in `history` (retaining the latest entry) and
-     * creates a unique index so future concurrent writes cannot produce duplicate rows.
+     * Deduplicates legacy `(data, type)` rows in `history` (retaining the latest entry),
+     * creates a unique index so future concurrent writes cannot produce duplicate rows,
+     * and drops any legacy duplicate non-unique `idx_history_data_type` index.
      */
-    internal fun ensureUniqueHistoryIndex(db: SQLiteDatabase) {
-        runCatching {
+    internal fun ensureUniqueHistoryIndex(db: SQLiteDatabase): Boolean {
+        return runCatching {
             db.execSQL(
                 """
                 DELETE FROM history
@@ -221,9 +271,13 @@ object AppDatabaseManager {
                 """.trimIndent()
             )
             db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_history_data_type_unique ON history(data, type);")
+            runCatching {
+                db.execSQL("DROP INDEX IF EXISTS idx_history_data_type;")
+            }
+            true
         }.onFailure { e ->
             logWarn(e) { "Failed to enforce unique index on history(data, type)" }
-        }
+        }.getOrDefault(false)
     }
 
     /**

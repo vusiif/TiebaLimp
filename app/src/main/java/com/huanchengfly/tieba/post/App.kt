@@ -53,6 +53,9 @@ import org.litepal.LitePal
 @HiltAndroidApp
 class App : Application(), SketchFactory {
 
+    @Volatile
+    private var isIsolatedProcess: Boolean = false
+
     @RequiresApi(api = 28)
     private fun setWebViewPath(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -84,14 +87,33 @@ class App : Application(), SketchFactory {
     override fun onCreate() {
         val processName = getProcessName(this)
         if (processName != null && processName.endsWith(":crash")) {
+            isIsolatedProcess = true
             INSTANCE = this
             super.onCreate()
+            return
+        }
+        if (processName != null && processName.endsWith(":oksign")) {
+            // Isolated background sign process: initialize only what OKSignService strictly needs.
+            // Do NOT attach single-process DataStore listeners, run DB maintenance, or warm UI/image stacks.
+            isIsolatedProcess = true
+            INSTANCE = this
+            super.onCreate()
+            LitePal.initialize(this)
+            AccountUtil.init(this)
+            Config.init(this)
+            val cachedUa = SharedPreferencesUtil.get(this, SharedPreferencesUtil.SP_WEBVIEW_INFO)
+                .getString("user_agent", null)
+            if (!cachedUa.isNullOrEmpty()) {
+                Config.userAgent = cachedUa
+            }
             return
         }
         AppStartupProfiler.markAppCreateStart()
         INSTANCE = this
         super.onCreate()
         AppCrashManager.init(this)
+        // Start warming DataStore snapshot as early as possible on IO before first synchronous preference read
+        PreferenceSnapshotCoordinator.attach(dataStore, AppCoroutines.ioScope)
         AppStartupProfiler.traceStage("ClientUtils") {
             ClientUtils.init(this)
         }
@@ -100,13 +122,14 @@ class App : Application(), SketchFactory {
         }
         AppStartupProfiler.traceStage("LitePal") {
             LitePal.initialize(this)
-            AppDatabaseManager.initAsync(this)
+            // Enable WAL synchronously before early queries to prevent enableWriteAheadLogging() races
+            AppDatabaseManager.prepareWal(this)
         }
-        // Start warming DataStore snapshot asynchronously before first synchronous preference read
-        PreferenceSnapshotCoordinator.attach(dataStore, AppCoroutines.ioScope)
         AppStartupProfiler.traceStage("AccountUtil") {
             AccountUtil.init(this)
         }
+        // Run heavy index verification and periodic maintenance asynchronously after WAL & account init
+        AppDatabaseManager.initAsync(this)
         AppStartupProfiler.traceStage("Config") {
             Config.init(this)
         }
@@ -145,20 +168,27 @@ class App : Application(), SketchFactory {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        AppMemoryManager.trimMemory(this, level)
+        if (!isIsolatedProcess) {
+            AppMemoryManager.trimMemory(this, level)
+        }
     }
 
     override fun onLowMemory() {
         super.onLowMemory()
-        AppMemoryManager.onLowMemory(this)
+        if (!isIsolatedProcess) {
+            AppMemoryManager.onLowMemory(this)
+        }
     }
 
     @Keep
     fun mzNightModeUseOf(): Int = 2
 
     override fun getResources(): Resources {
-        val fontScale = appPreferences.fontScale
         val resources = super.getResources()
+        if (isIsolatedProcess) {
+            return resources
+        }
+        val fontScale = appPreferences.fontScale
         if (resources.configuration.fontScale != fontScale) {
             val configuration = resources.configuration
             configuration.fontScale = fontScale

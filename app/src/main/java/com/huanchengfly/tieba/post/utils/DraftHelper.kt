@@ -21,7 +21,7 @@ object DraftHelper {
     internal const val OUTBOX_HASH_PREFIX = "outbox_"
 
     private val draftScope = AppCoroutines.createSupervisedScope(Dispatchers.IO)
-    private val draftMutex = Mutex()
+    internal val draftMutex = Mutex()
     private val memoryCache = ConcurrentHashMap<String, DraftModel>()
 
     /**

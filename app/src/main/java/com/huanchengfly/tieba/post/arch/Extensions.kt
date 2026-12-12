@@ -3,13 +3,12 @@ package com.huanchengfly.tieba.post.arch
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.currentComposer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.HiltViewModelFactory
 import androidx.lifecycle.Lifecycle
@@ -23,7 +22,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -63,8 +61,9 @@ inline fun <reified T : UiState, A> Flow<T>.collectPartialAsState(
 inline fun <reified Event : UiEvent> Flow<UiEvent>.onEvent(
     noinline listener: suspend (Event) -> Unit
 ) {
+    val currentListener = rememberUpdatedState(listener)
     val coroutineScope = rememberCoroutineScope()
-    DisposableEffect(key1 = listener, key2 = this) {
+    DisposableEffect(key1 = this) {
         with(coroutineScope) {
             val job = launch {
                 this@onEvent
@@ -73,7 +72,7 @@ inline fun <reified Event : UiEvent> Flow<UiEvent>.onEvent(
                     .flowOn(Dispatchers.IO)
                     .collect {
                         launch {
-                            listener(it)
+                            currentListener.value(it)
                         }
                     }
             }
@@ -83,14 +82,13 @@ inline fun <reified Event : UiEvent> Flow<UiEvent>.onEvent(
     }
 }
 
-@OptIn(InternalComposeApi::class)
 @Composable
 inline fun <reified Event : UiEvent> BaseViewModel<*, *, *, *>.onEvent(
     noinline listener: suspend (Event) -> Unit
 ) {
-    val applyContext = currentComposer.applyCoroutineContext
-    val coroutineScope = remember(applyContext) { CoroutineScope(applyContext) }
-    DisposableEffect(key1 = listener, key2 = this) {
+    val currentListener = rememberUpdatedState(listener)
+    val coroutineScope = rememberCoroutineScope()
+    DisposableEffect(key1 = this) {
         val job = coroutineScope.launch {
             uiEventFlow
                 .filterIsInstance<Event>()
@@ -98,7 +96,7 @@ inline fun <reified Event : UiEvent> BaseViewModel<*, *, *, *>.onEvent(
                 .flowOn(Dispatchers.IO)
                 .collect {
                     coroutineScope.launch {
-                        listener(it)
+                        currentListener.value(it)
                     }
                 }
         }

@@ -142,6 +142,37 @@ class CoreStabilityFixesTest {
         assertNull(data.first_floor_post?.sub_post_list?.sub_post_list?.get(0)?.author)
     }
 
+    @Test
+    fun testPbPageNormalizeResolvesMissingThreadAuthorFromUserListOrFallback() {
+        val resolvedAuthor = User(id = 300L, name = "resolved_op")
+        val responseWithAuthorInUserList = PbPageResponse(
+            data_ = PbPageResponseData(
+                page = Page(current_page = 1, total_page = 1),
+                forum = SimpleForum(id = 10L, name = "test_forum"),
+                anti = Anti(tbs = "tbs_val"),
+                thread = ThreadInfo(id = 600L, authorId = 300L, author = null),
+                user_list = listOf(resolvedAuthor),
+                post_list = listOf(Post(id = 1L, floor = 1, author_id = 300L, author = null))
+            )
+        )
+        val normalizedFromUserList = PbPageRepository.normalizeResponse(responseWithAuthorInUserList)
+        assertEquals(resolvedAuthor, normalizedFromUserList.data_?.thread?.author)
+        assertEquals(resolvedAuthor, normalizedFromUserList.data_?.first_floor_post?.author)
+
+        val responseWithoutAuthorAnywhere = PbPageResponse(
+            data_ = PbPageResponseData(
+                page = Page(current_page = 1, total_page = 1),
+                forum = SimpleForum(id = 10L, name = "test_forum"),
+                anti = Anti(tbs = "tbs_val"),
+                thread = ThreadInfo(id = 601L, authorId = 404L, author = null),
+                user_list = emptyList(),
+                post_list = listOf(Post(id = 2L, floor = 2, author_id = 500L, author = null))
+            )
+        )
+        val normalizedFallback = PbPageRepository.normalizeResponse(responseWithoutAuthorAnywhere)
+        assertEquals(404L, normalizedFallback.data_?.thread?.author?.id)
+    }
+
     // --- OKSigner mSign quota selection tests ---
 
     @Test

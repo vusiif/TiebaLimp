@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import com.huanchengfly.tieba.post.utils.PickMediasRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -56,7 +57,7 @@ sealed interface GlobalEvent : UiEvent {
 }
 
 private val globalEventSharedFlow: MutableSharedFlow<UiEvent> by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
-    MutableSharedFlow(0, 2, BufferOverflow.DROP_OLDEST)
+    MutableSharedFlow(replay = 0, extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 }
 
 val GlobalEventFlow = globalEventSharedFlow.asSharedFlow()
@@ -95,8 +96,13 @@ inline fun <reified Event : UiEvent> onGlobalEvent(
     noinline filter: (Event) -> Boolean = { true },
     noinline listener: suspend (Event) -> Unit,
 ) {
-    DisposableEffect(filter, listener) {
-        val job = coroutineScope.onGlobalEvent(filter, listener)
+    val currentFilter = rememberUpdatedState(filter)
+    val currentListener = rememberUpdatedState(listener)
+    DisposableEffect(coroutineScope) {
+        val job = coroutineScope.onGlobalEvent<Event>(
+            filter = { currentFilter.value(it) },
+            listener = { currentListener.value(it) }
+        )
         onDispose {
             job.cancel()
         }

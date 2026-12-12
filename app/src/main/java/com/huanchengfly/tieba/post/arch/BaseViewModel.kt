@@ -6,19 +6,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 
 internal const val MAX_RAPID_STREAM_RETRIES = 5
 private const val RAPID_RETRY_WINDOW_NANOS = 1_000_000_000L
@@ -37,7 +44,25 @@ internal fun <Intent : UiIntent, PC : PartialChange<State>, State : UiState> bui
     var rapidWindowStartNanos = 0L
 
     val safePartialChanges = flow {
-        emitAll(partialChangeProducer.toPartialChangeFlow(intentFlow))
+        if (intentFlow is SharedFlow<*>) {
+            emitAll(partialChangeProducer.toPartialChangeFlow(intentFlow))
+        } else {
+            coroutineScope {
+                val sharedIntents = MutableSharedFlow<Intent>(extraBufferCapacity = 64)
+                val drainerJob = launch {
+                    sharedIntents.subscriptionCount.first { it > 0 }
+                    yield()
+                    intentFlow.collect { intent ->
+                        sharedIntents.emit(intent)
+                    }
+                }
+                try {
+                    emitAll(partialChangeProducer.toPartialChangeFlow(sharedIntents))
+                } finally {
+                    drainerJob.cancel()
+                }
+            }
+        }
     }
         .onEach { partialChange ->
             rapidFailureCount = 0
@@ -104,11 +129,12 @@ abstract class BaseViewModel<
 
     var initialized = false
 
-    private val _internalUiEventFlow: MutableSharedFlow<UiEvent> = MutableSharedFlow()
+    private val _internalUiEventFlow: MutableSharedFlow<UiEvent> =
+        MutableSharedFlow(extraBufferCapacity = 64)
 
     val uiEventFlow: Flow<UiEvent> = _internalUiEventFlow
 
-    private val _intentFlow = MutableSharedFlow<Intent>()
+    private val _intentChannel = Channel<Intent>(Channel.UNLIMITED)
 
     private val initialState: State by lazy { createInitialState() }
 
@@ -117,8 +143,9 @@ abstract class BaseViewModel<
     protected abstract fun createInitialState(): State
     protected abstract fun createPartialChangeProducer(): PartialChangeProducer<Intent, PC, State>
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val uiState = buildSafeUiStateFlow(
-        intentFlow = _intentFlow,
+        intentFlow = _intentChannel.receiveAsFlow(),
         initialState = initialState,
         partialChangeProducer = partialChangeProducer,
         onPartialChange = { partialChange ->
@@ -129,25 +156,17 @@ abstract class BaseViewModel<
         },
         tag = javaClass.simpleName,
     )
-        .flowOn(Dispatchers.IO)
+        .flowOn(Dispatchers.IO.limitedParallelism(1))
         .stateIn(viewModelScope, SharingStarted.Eagerly, initialState)
 
     protected open fun dispatchEvent(partialChange: PC): UiEvent? = null
 
     fun send(intent: Intent) {
-        viewModelScope.launch {
-            _intentFlow.emit(intent)
-        }
+        _intentChannel.trySend(intent)
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as BaseViewModel<*, *, *, *>
-
-        if (initialized != other.initialized) return false
-
-        return true
+    override fun onCleared() {
+        super.onCleared()
+        _intentChannel.close()
     }
 }

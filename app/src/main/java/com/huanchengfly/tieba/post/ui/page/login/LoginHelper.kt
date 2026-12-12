@@ -12,12 +12,14 @@ import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.AccountUtil.parseCookie
 import com.huanchengfly.tieba.post.utils.ClientUtils
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+
+private val isSavingAccount = AtomicBoolean(false)
 
 fun saveAccountAndFinish(
     context: Context,
@@ -29,54 +31,76 @@ fun saveAccountAndFinish(
     cookieStr: String,
     baiduId: String? = null,
     onSuccess: (() -> Unit)? = null,
-    onFailure: (() -> Unit)? = null,
+    onFailure: ((String) -> Unit)? = null,
 ) {
-    coroutineScope.launch {
-        if (!baiduId.isNullOrEmpty() && ClientUtils.baiduId.isNullOrEmpty()) {
-            ClientUtils.saveBaiduId(context, baiduId)
-        }
-        snackbarHostState.showSnackbar(
-            context.getString(R.string.text_please_wait),
-            duration = SnackbarDuration.Indefinite
-        )
-        AccountUtil.fetchAccountFlow(bduss, sToken, cookieStr)
-            .catch {
-                snackbarHostState.currentSnackbarData?.dismiss()
+    if (!isSavingAccount.compareAndSet(false, true)) {
+        return
+    }
+    val job = try {
+        coroutineScope.launch {
+            if (!baiduId.isNullOrEmpty() && ClientUtils.baiduId.isNullOrEmpty()) {
+                ClientUtils.saveBaiduId(context, baiduId)
+            }
+            val loadingSnackbarJob = launch {
                 snackbarHostState.showSnackbar(
-                    context.getString(
-                        R.string.text_login_failed,
-                        it.getErrorMessage()
-                    ), duration = SnackbarDuration.Short
+                    context.getString(R.string.text_please_wait),
+                    duration = SnackbarDuration.Indefinite
                 )
-                onFailure?.invoke()
             }
-            .flowOn(Dispatchers.Main)
-            .collect { account ->
-                AccountUtil.newAccount(account.uid, account) { success ->
-                    if (success) {
-                        AccountUtil.switchAccount(context, account.id)
-                        onSuccess?.invoke()
-                        coroutineScope.launch {
-                            snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(
-                                context.getString(R.string.text_login_success),
-                                duration = SnackbarDuration.Short
-                            )
-                            delay(1500L)
-                            navigator?.navigateUp()
-                        }
-                    } else {
-                        coroutineScope.launch {
-                            snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(
-                                context.getString(R.string.text_login_failed_default),
-                                duration = SnackbarDuration.Short
-                            )
-                        }
-                        onFailure?.invoke()
-                    }
+
+            fun dismissLoadingSnackbar() {
+                loadingSnackbarJob.cancel()
+                snackbarHostState.currentSnackbarData?.dismiss()
+            }
+
+            val defaultFailMsg = context.getString(R.string.text_login_failed_default)
+            val errorMsg: String? = try {
+                val account = AccountUtil.fetchAccountFlow(
+                    bduss = bduss,
+                    sToken = sToken,
+                    cookie = cookieStr,
+                    persist = false
+                ).firstOrNull()
+                if (account == null) {
+                    defaultFailMsg
+                } else {
+                    val switched = AccountUtil.saveAndSwitchAccount(context, account)
+                    if (switched) null else defaultFailMsg
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                context.getString(R.string.text_login_failed, e.getErrorMessage())
+            } finally {
+                dismissLoadingSnackbar()
             }
+
+            if (errorMsg == null) {
+                onSuccess?.invoke()
+                val successSnackbarJob = launch {
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.text_login_success),
+                        duration = SnackbarDuration.Short
+                    )
+                }
+                try {
+                    delay(800L)
+                } finally {
+                    successSnackbarJob.cancel()
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                }
+                navigator?.navigateUp()
+            } else {
+                onFailure?.invoke(errorMsg)
+                snackbarHostState.showSnackbar(errorMsg, duration = SnackbarDuration.Short)
+            }
+        }
+    } catch (t: Throwable) {
+        isSavingAccount.set(false)
+        throw t
+    }
+    job.invokeOnCompletion {
+        isSavingAccount.set(false)
     }
 }
 

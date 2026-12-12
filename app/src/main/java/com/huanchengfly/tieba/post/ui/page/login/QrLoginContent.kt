@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +45,10 @@ import com.github.panpf.sketch.request.DisplayRequest
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.BaiduQrLoginHelper
 import com.huanchengfly.tieba.post.api.QrLoginState
+import com.huanchengfly.tieba.post.arch.GlobalEvent
+import com.huanchengfly.tieba.post.arch.onGlobalEvent
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
+import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.ImageUtil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -53,15 +57,30 @@ import kotlinx.coroutines.isActive
 fun QrLoginContent(
     modifier: Modifier = Modifier,
     refreshTrigger: Int,
-    onSuccess: (bduss: String, sToken: String, cookieStr: String, baiduId: String?) -> Unit,
+    onSuccess: (bduss: String, sToken: String, cookieStr: String, baiduId: String?, onError: (String) -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
     var qrState by remember { mutableStateOf<QrLoginState>(QrLoginState.Loading) }
     var localRefreshCount by remember { mutableIntStateOf(0) }
+    var currentSessionId by remember { mutableIntStateOf(0) }
+    val currentOnSuccess = rememberUpdatedState(onSuccess)
+
+    onGlobalEvent<GlobalEvent.AccountSwitched> {
+        val state = qrState
+        if (state is QrLoginState.Verifying &&
+            state.sessionId == currentSessionId &&
+            AccountUtil.currentAccount?.bduss == state.bduss
+        ) {
+            qrState = QrLoginState.Success(state.bduss, state.sToken, state.cookieStr)
+        }
+    }
 
     LaunchedEffect(refreshTrigger, localRefreshCount) {
+        val sessionId = currentSessionId + 1
+        currentSessionId = sessionId
         qrState = QrLoginState.Loading
         val fetchRes = BaiduQrLoginHelper.fetchQrCode()
+        if (!isActive || currentSessionId != sessionId) return@LaunchedEffect
         val qrData = fetchRes.getOrNull()
         if (qrData == null) {
             qrState = QrLoginState.Error(fetchRes.exceptionOrNull()?.message ?: context.getString(R.string.title_api_error))
@@ -72,8 +91,9 @@ fun QrLoginContent(
         val startTime = System.currentTimeMillis()
         val timeoutMs = 5 * 60 * 1000L // 5 minutes
         var consecutiveErrors = 0
-        while (isActive && System.currentTimeMillis() - startTime < timeoutMs) {
+        while (isActive && currentSessionId == sessionId && System.currentTimeMillis() - startTime < timeoutMs) {
             val pollRes = BaiduQrLoginHelper.pollStatusOnce(qrData.sign)
+            if (!isActive || currentSessionId != sessionId) return@LaunchedEffect
             if (pollRes.isFailure) {
                 consecutiveErrors++
                 if (consecutiveErrors >= 5) {
@@ -89,10 +109,25 @@ fun QrLoginContent(
                 qrState = QrLoginState.Scanned(qrData.imgUrl)
             } else if (!pollResult.isNullOrEmpty()) {
                 val exchangeRes = BaiduQrLoginHelper.exchangeTokens(pollResult)
+                if (!isActive || currentSessionId != sessionId) return@LaunchedEffect
                 val tokenResult = exchangeRes.getOrNull()
                 if (tokenResult != null) {
-                    qrState = QrLoginState.Success(tokenResult.bduss, tokenResult.sToken, tokenResult.cookieStr)
-                    onSuccess(tokenResult.bduss, tokenResult.sToken, tokenResult.cookieStr, tokenResult.baiduId)
+                    qrState = QrLoginState.Verifying(
+                        sessionId = sessionId,
+                        bduss = tokenResult.bduss,
+                        sToken = tokenResult.sToken,
+                        cookieStr = tokenResult.cookieStr,
+                    )
+                    currentOnSuccess.value(
+                        tokenResult.bduss,
+                        tokenResult.sToken,
+                        tokenResult.cookieStr,
+                        tokenResult.baiduId
+                    ) { errorMessage ->
+                        if (currentSessionId == sessionId) {
+                            qrState = QrLoginState.Error(errorMessage)
+                        }
+                    }
                     break
                 } else {
                     qrState = QrLoginState.Error(exchangeRes.exceptionOrNull()?.message ?: context.getString(R.string.title_api_error))
@@ -101,7 +136,7 @@ fun QrLoginContent(
             }
             delay(1500L)
         }
-        if (qrState is QrLoginState.WaitingForScan || qrState is QrLoginState.Scanned) {
+        if (currentSessionId == sessionId && (qrState is QrLoginState.WaitingForScan || qrState is QrLoginState.Scanned)) {
             qrState = QrLoginState.Expired
         }
     }
@@ -270,6 +305,19 @@ fun QrLoginContent(
                         ) {
                             Text(text = stringResource(R.string.btn_refresh_qrcode))
                         }
+                    }
+
+                    is QrLoginState.Verifying -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(48.dp),
+                            color = ExtendedTheme.colors.primary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.text_please_wait),
+                            style = MaterialTheme.typography.body2,
+                            color = ExtendedTheme.colors.textSecondary
+                        )
                     }
 
                     is QrLoginState.Success -> {

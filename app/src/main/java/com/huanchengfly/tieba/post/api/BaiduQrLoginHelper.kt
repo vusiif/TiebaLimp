@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.api
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -11,6 +12,14 @@ sealed class QrLoginState {
     object Loading : QrLoginState()
     data class WaitingForScan(val imgUrl: String, val sign: String) : QrLoginState()
     data class Scanned(val imgUrl: String) : QrLoginState()
+    data class Verifying(
+        val sessionId: Int,
+        val bduss: String,
+        val sToken: String,
+        val cookieStr: String,
+    ) : QrLoginState() {
+        override fun toString(): String = "Verifying(sessionId=$sessionId, bduss=***, sToken=***, cookieStr=***)"
+    }
     data class Success(val bduss: String, val sToken: String, val cookieStr: String) : QrLoginState() {
         override fun toString(): String = "Success(bduss=***, sToken=***, cookieStr=***)"
     }
@@ -42,10 +51,44 @@ object BaiduQrLoginHelper {
             .build()
     }
 
+    internal fun buildGetQrCodeUrl(timestamp: Long): HttpUrl =
+        HttpUrl.Builder()
+            .scheme("https")
+            .host("passport.baidu.com")
+            .addPathSegments("v2/api/getqrcode")
+            .addQueryParameter("lp", "pc")
+            .addQueryParameter("qrloginfrom", "pc")
+            .addQueryParameter("apiver", "v3")
+            .addQueryParameter("tt", timestamp.toString())
+            .build()
+
+    internal fun buildPollStatusUrl(sign: String, timestamp: Long): HttpUrl =
+        HttpUrl.Builder()
+            .scheme("https")
+            .host("passport.baidu.com")
+            .addPathSegments("channel/unicast")
+            .addQueryParameter("channel_id", sign)
+            .addQueryParameter("tpl", "tb")
+            .addQueryParameter("apiver", "v3")
+            .addQueryParameter("tt", timestamp.toString())
+            .build()
+
+    internal fun buildExchangeTokensUrl(tokenV: String): HttpUrl =
+        HttpUrl.Builder()
+            .scheme("https")
+            .host("passport.baidu.com")
+            .addPathSegments("v3/login/main/qrbdusslogin")
+            .addQueryParameter("alg", "v3")
+            .addQueryParameter("apiver", "v3")
+            .addQueryParameter("bduss", tokenV)
+            .addQueryParameter("loginVersion", "v4")
+            .addQueryParameter("qrcode", "1")
+            .addQueryParameter("tpl", "tb")
+            .build()
+
     suspend fun fetchQrCode(): Result<QrCodeData> = withContext(Dispatchers.IO) {
         runCatching {
-            val timestamp = System.currentTimeMillis()
-            val url = "https://passport.baidu.com/v2/api/getqrcode?lp=pc&qrloginfrom=pc&apiver=v3&tt=$timestamp"
+            val url = buildGetQrCodeUrl(System.currentTimeMillis())
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
@@ -77,8 +120,7 @@ object BaiduQrLoginHelper {
      */
     suspend fun pollStatusOnce(sign: String): Result<String?> = withContext(Dispatchers.IO) {
         runCatching {
-            val timestamp = System.currentTimeMillis()
-            val url = "https://passport.baidu.com/channel/unicast?channel_id=$sign&tpl=tb&apiver=v3&tt=$timestamp"
+            val url = buildPollStatusUrl(sign, System.currentTimeMillis())
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
@@ -120,7 +162,7 @@ object BaiduQrLoginHelper {
 
     suspend fun exchangeTokens(tokenV: String): Result<QrTokenResult> = withContext(Dispatchers.IO) {
         runCatching {
-            val url = "https://passport.baidu.com/v3/login/main/qrbdusslogin?alg=v3&apiver=v3&bduss=$tokenV&loginVersion=v4&qrcode=1&tpl=tb"
+            val url = buildExchangeTokensUrl(tokenV)
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
@@ -145,16 +187,26 @@ object BaiduQrLoginHelper {
                 var bduss = cookieMap["BDUSS"].orEmpty()
                 var sToken = cookieMap["STOKEN"].orEmpty()
 
-                if (bodyString.isNotEmpty()) {
-                    val json = JSONObject(bodyString)
-                    val data = json.optJSONObject("data")
-                    val session = data?.optJSONObject("session")
-                    if (session != null) {
-                        if (bduss.isEmpty()) {
-                            bduss = session.optString("bduss", "")
+                if (bodyString.isNotEmpty() && (bduss.isEmpty() || sToken.isEmpty())) {
+                    runCatching {
+                        val trimmed = bodyString.trim()
+                        val jsonText = if (trimmed.startsWith("{")) {
+                            trimmed
+                        } else {
+                            val start = trimmed.indexOf('{')
+                            val end = trimmed.lastIndexOf('}')
+                            if (start in 0 until end) trimmed.substring(start, end + 1) else trimmed
                         }
-                        if (sToken.isEmpty()) {
-                            sToken = session.optString("stoken", "")
+                        val json = JSONObject(jsonText)
+                        val data = json.optJSONObject("data")
+                        val session = data?.optJSONObject("session")
+                        if (session != null) {
+                            if (bduss.isEmpty()) {
+                                bduss = session.optString("bduss", "")
+                            }
+                            if (sToken.isEmpty()) {
+                                sToken = session.optString("stoken", "")
+                            }
                         }
                     }
                 }

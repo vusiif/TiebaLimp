@@ -12,8 +12,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.zip
-import org.litepal.LitePal
-import org.litepal.extension.findAllAsync
 import java.util.UUID
 
 /**
@@ -33,35 +31,46 @@ object AccountSyncHelper {
         }
     }
 
-    fun fetchAccountFlow(account: Account = AccountUtil.getLoginInfo()!!): Flow<Account> {
-        return fetchAccountFlow(account.bduss, account.sToken, account.cookie)
+    fun fetchAccountFlow(
+        account: Account = AccountUtil.getLoginInfo()!!,
+        persist: Boolean = true,
+    ): Flow<Account> {
+        return fetchAccountFlow(account.bduss, account.sToken, account.cookie, persist)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun fetchAccountFlow(
         bduss: String,
         sToken: String,
-        cookie: String? = null
+        cookie: String? = null,
+        persist: Boolean = true,
     ): Flow<Account> {
+        val initNickNameFlow = TiebaApi.getInstance()
+            .initNickNameFlow(bduss, sToken)
+            .map<Any, Unit> { Unit }
+            .catch { emit(Unit) }
+
         return TiebaApi.getInstance()
             .loginFlow(bduss, sToken)
-            .zip(TiebaApi.getInstance().initNickNameFlow(bduss, sToken)) { loginBean, _ ->
-                AccountUtil.getAccountInfoByUid(loginBean.user.id)?.apply {
-                    this.bduss = bduss
-                    this.sToken = sToken
-                    this.cookie = cookie ?: AccountCookieUtil.getBdussCookie(bduss)
+            .zip(initNickNameFlow) { loginBean, _ ->
+                AccountUtil.getAccountInfoByUid(loginBean.user.id)?.copy(
+                    bduss = bduss,
+                    sToken = sToken,
+                    cookie = cookie ?: AccountCookieUtil.getBdussCookie(bduss),
+                )?.apply {
                     updateAccount(this, loginBean)
                 } ?: Account(
-                    loginBean.user.id,
-                    loginBean.user.name,
-                    bduss,
-                    loginBean.anti.tbs,
-                    loginBean.user.portrait,
-                    sToken,
-                    cookie ?: AccountCookieUtil.getBdussCookie(bduss),
+                    uid = loginBean.user.id,
+                    name = loginBean.user.name,
+                    bduss = bduss,
+                    tbs = loginBean.anti.tbs,
+                    portrait = loginBean.user.portrait,
+                    sToken = sToken,
+                    cookie = cookie ?: AccountCookieUtil.getBdussCookie(bduss),
+                    uuid = UUID.randomUUID().toString(),
                 )
             }
-            .zip(SofireUtils.fetchZid()) { account, zid ->
+            .zip(SofireUtils.fetchZid().catch { emit("") }) { account, zid ->
                 account.apply { this.zid = zid }
             }
             .flatMapConcat { account ->
@@ -79,17 +88,9 @@ object AccountSyncHelper {
                     }
             }
             .onEach { account ->
-                account.toEncryptedCopy().saveOrUpdateAsync("uid = ?", account.uid)
-                    .listen {
-                        LitePal.findAllAsync<Account>()
-                            .listen { list ->
-                                val decrypted = list.map { it.decryptSensitiveFields() }
-                                AccountUtil.updateAllAccounts(decrypted)
-                                if (AccountUtil.currentAccount?.uid == account.uid) {
-                                    AccountUtil.updateCurrentAccount(account)
-                                }
-                            }
-                    }
+                if (persist) {
+                    AccountUtil.persistAccount(account)
+                }
             }
             .flowOn(Dispatchers.IO)
     }

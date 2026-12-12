@@ -21,6 +21,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.litepal.LitePal.findAll
 import org.litepal.LitePal.where
 import org.litepal.extension.findFirst
@@ -49,6 +52,8 @@ object AccountUtil {
     private var mutableCurrentAccountState: MutableState<Account?> = mutableStateOf(null)
 
     private var mutableAllAccountsState: MutableState<List<Account>> = mutableStateOf(emptyList())
+
+    private val accountPersistMutex = Mutex()
 
     internal fun updateAllAccounts(accounts: List<Account>) {
         mutableAllAccountsState.value = accounts
@@ -111,17 +116,62 @@ object AccountUtil {
         return currentAccount?.getter()
     }
 
-    fun newAccount(uid: String, account: Account, callback: (Boolean) -> Unit) {
-        val encrypted = runCatching {
-            account.toEncryptedCopy()
-        }.getOrElse { e ->
-            Log.e(TAG, "Failed to encrypt new account credentials", e)
-            callback(false)
-            return
+    suspend fun persistAccount(account: Account, uid: String = account.uid): Boolean =
+        accountPersistMutex.withLock {
+            val (saved, decryptedAccounts) = withContext(Dispatchers.IO) {
+                val encrypted = runCatching {
+                    account.toEncryptedCopy()
+                }.getOrElse { e ->
+                    Log.e(TAG, "Failed to encrypt account credentials", e)
+                    return@withContext false to emptyList<Account>()
+                }
+                val persisted = runCatching {
+                    encrypted.saveOrUpdate("uid = ?", uid)
+                }.getOrElse { e ->
+                    Log.e(TAG, "Failed to persist account credentials", e)
+                    false
+                }
+                if (!persisted) {
+                    return@withContext false to emptyList<Account>()
+                }
+                val reloaded = runCatching {
+                    findAll(Account::class.java).map { it.decryptSensitiveFields() }
+                }.getOrElse { e ->
+                    Log.e(TAG, "Failed to reload accounts after save", e)
+                    emptyList()
+                }
+                true to reloaded
+            }
+            if (!saved) {
+                return@withLock false
+            }
+            withContext(Dispatchers.Main.immediate) {
+                if (decryptedAccounts.isNotEmpty()) {
+                    mutableAllAccountsState.value = decryptedAccounts
+                }
+                if (currentAccount?.uid == uid) {
+                    mutableCurrentAccountState.value =
+                        decryptedAccounts.firstOrNull { it.uid == uid } ?: account
+                }
+            }
+            true
         }
-        encrypted.saveOrUpdateAsync("uid = ?", uid).listen { success ->
-            mutableAllAccountsState.value = findAll(Account::class.java).map { it.decryptSensitiveFields() }
-            callback(success)
+
+    suspend fun saveAndSwitchAccount(context: Context, account: Account): Boolean {
+        val saved = persistAccount(account, account.uid)
+        if (!saved) return false
+        return withContext(Dispatchers.Main.immediate) {
+            switchAccountByUid(context, account.uid) ||
+                (account.id > 0 && switchAccount(context, account.id))
+        }
+    }
+
+    fun newAccount(uid: String, account: Account, callback: (Boolean) -> Unit) {
+        AppCoroutines.ioScope.launch {
+            val success = persistAccount(account, uid)
+            withContext(Dispatchers.Main.immediate) {
+                callback(success)
+            }
         }
     }
 
@@ -154,6 +204,14 @@ object AccountUtil {
     }
 
     @JvmStatic
+    fun switchAccountByUid(context: Context, uid: String): Boolean {
+        if (uid.isBlank()) return false
+        val account = runCatching { getAccountInfoByUid(uid) }.getOrNull() ?: return false
+        if (account.id <= 0) return false
+        return switchAccount(context, account.id)
+    }
+
+    @JvmStatic
     fun switchAccount(context: Context, id: Int): Boolean {
         val account = runCatching { getAccountInfo(id) }.getOrNull() ?: return false
         if (account.uid.isBlank() && account.bduss.isBlank()) return false
@@ -181,15 +239,18 @@ object AccountUtil {
         return true
     }
 
-    fun fetchAccountFlow(account: Account = getLoginInfo()!!): Flow<Account> =
-        AccountSyncHelper.fetchAccountFlow(account)
+    fun fetchAccountFlow(
+        account: Account = getLoginInfo()!!,
+        persist: Boolean = true,
+    ): Flow<Account> = AccountSyncHelper.fetchAccountFlow(account, persist)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun fetchAccountFlow(
         bduss: String,
         sToken: String,
-        cookie: String? = null
-    ): Flow<Account> = AccountSyncHelper.fetchAccountFlow(bduss, sToken, cookie)
+        cookie: String? = null,
+        persist: Boolean = true,
+    ): Flow<Account> = AccountSyncHelper.fetchAccountFlow(bduss, sToken, cookie, persist)
 
     @JvmStatic
     fun parseCookie(cookie: String): Map<String, String> = AccountCookieUtil.parseCookie(cookie)
@@ -200,6 +261,9 @@ object AccountUtil {
         val sToken = AccountCookieUtil.extractSToken(cookie)
         if (bduss != null && sToken != null) {
             val account = getAccountInfoByBduss(bduss)
+            if (account.id <= 0 || account.uid.isBlank()) {
+                return false
+            }
             val updatedAccount = account.copy(
                 sToken = sToken,
                 cookie = cookie
@@ -210,11 +274,19 @@ object AccountUtil {
                 Log.e(TAG, "Failed to encrypt updated account credentials", e)
                 return false
             }
+            val rowsUpdated = runCatching {
+                encrypted.update(account.id.toLong())
+            }.getOrElse { e ->
+                Log.e(TAG, "Failed to persist updated login info", e)
+                return false
+            }
+            if (rowsUpdated <= 0) {
+                return false
+            }
             account.apply {
                 this.sToken = sToken
                 this.cookie = cookie
             }
-            encrypted.update(account.id.toLong())
             mutableAllAccountsState.value = allAccounts.map { if (it.id == account.id) account else it }
             if (currentAccount?.id == account.id) {
                 mutableCurrentAccountState.value = account

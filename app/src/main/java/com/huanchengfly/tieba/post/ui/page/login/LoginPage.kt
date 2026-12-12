@@ -264,7 +264,7 @@ fun LoginPage(
                 LoginMode.QR_CODE -> {
                     QrLoginContent(
                         refreshTrigger = qrRefreshTrigger,
-                        onSuccess = { bduss, sToken, cookieStr, baiduId ->
+                        onSuccess = { bduss, sToken, cookieStr, baiduId, onError ->
                             saveAccountAndFinish(
                                 context = context,
                                 coroutineScope = coroutineScope,
@@ -273,7 +273,8 @@ fun LoginPage(
                                 bduss = bduss,
                                 sToken = sToken,
                                 cookieStr = cookieStr,
-                                baiduId = baiduId
+                                baiduId = baiduId,
+                                onFailure = onError
                             )
                         }
                     )

@@ -91,6 +91,7 @@ object SofireUtils {
             }
             .catch {
                 it.printStackTrace()
+                emit("")
             }
     }
 }

@@ -140,6 +140,7 @@ open class MyWebViewClient(
         intent: Intent,
         host: String,
     ) {
+        if (intent.action != Intent.ACTION_VIEW) return
         val ownPackageName = context.packageName
         if (intent.`package`?.equals(ownPackageName, ignoreCase = true) == true) return
         val resolves = context.packageManager.queryIntentActivities(intent, 0)
@@ -153,12 +154,17 @@ open class MyWebViewClient(
         } else {
             context.getString(R.string.name_multi_app)
         }
-        val scheme = intent.scheme ?: ""
+        val permissionKey = buildExternalLaunchPermissionKey(
+            host = host,
+            scheme = intent.scheme,
+            targetPackage = intent.`package`,
+            resolvedPackages = externalResolves.mapNotNull { it.activityInfo?.packageName },
+        )
         PermissionDialog(
             context,
             PermissionBean(
                 PermissionDialog.CustomPermission.PERMISSION_START_APP,
-                "${host}_${scheme}",
+                permissionKey,
                 context.getString(R.string.title_start_app_permission, host, appName),
                 R.drawable.ic_round_exit_to_app
             )

@@ -13,6 +13,9 @@
         domain="database"
         path="tblite.db-shm" />
     <exclude
+        domain="root"
+        path="app_webview" />
+    <exclude
         domain="sharedpref"
         path="crash.xml" />
     <exclude
@@ -24,6 +27,12 @@
     <exclude
         domain="sharedpref"
         path="crash_recovery.xml" />
+    <exclude
+        domain="sharedpref"
+        path="permission.xml" />
+    <exclude
+        domain="sharedpref"
+        path="appData.xml" />
     <exclude
         domain="file"
         path="error"

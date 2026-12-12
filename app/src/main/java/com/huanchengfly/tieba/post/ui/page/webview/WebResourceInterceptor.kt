@@ -6,6 +6,7 @@ import android.webkit.WebResourceResponse
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
 import okhttp3.Cache
+import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayInputStream
@@ -58,6 +59,36 @@ object WebResourceInterceptor {
         return getMimeType(url) != null
     }
 
+    internal fun shouldAttachCookies(host: String): Boolean {
+        return isInternalHost(host) || matchesHostOrSubdomain(host, "passport.baidu.com")
+    }
+
+    internal fun filterRequestHeaders(headers: Map<String, String>?): Map<String, String> {
+        if (headers.isNullOrEmpty()) return emptyMap()
+        val filtered = LinkedHashMap<String, String>(headers.size)
+        headers.forEach { (key, value) ->
+            if (!key.equals("Accept-Encoding", ignoreCase = true) &&
+                !key.equals("Cookie", ignoreCase = true)
+            ) {
+                filtered[key] = value
+            }
+        }
+        return filtered
+    }
+
+    internal fun filterResponseHeaders(headers: Headers): Map<String, String> {
+        val responseHeaders = LinkedHashMap<String, String>(headers.size)
+        for (i in 0 until headers.size) {
+            val name = headers.name(i)
+            if (!name.equals("Content-Encoding", ignoreCase = true) &&
+                !name.equals("Content-Length", ignoreCase = true)
+            ) {
+                responseHeaders[name] = headers.value(i)
+            }
+        }
+        return responseHeaders
+    }
+
     private var okHttpCache: Cache? = null
 
     val webOkHttpClient: OkHttpClient by lazy {
@@ -68,6 +99,8 @@ object WebResourceInterceptor {
             .cache(cache)
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
             .build()
     }
 
@@ -104,13 +137,15 @@ object WebResourceInterceptor {
 
         return runCatching {
             val reqBuilder = Request.Builder().url(url).get()
-            request.requestHeaders?.forEach { (k, v) ->
+            filterRequestHeaders(request.requestHeaders).forEach { (k, v) ->
                 reqBuilder.header(k, v)
             }
-            runCatching {
-                val cookie = CookieManager.getInstance().getCookie(url)
-                if (!cookie.isNullOrBlank()) {
-                    reqBuilder.header("Cookie", cookie)
+            if (shouldAttachCookies(host)) {
+                runCatching {
+                    val cookie = CookieManager.getInstance().getCookie(url)
+                    if (!cookie.isNullOrBlank()) {
+                        reqBuilder.header("Cookie", cookie)
+                    }
                 }
             }
 
@@ -119,10 +154,7 @@ object WebResourceInterceptor {
                 val body = response.body
                 val stream = body?.byteStream()
                 if (stream != null) {
-                    val responseHeaders = mutableMapOf<String, String>()
-                    for (i in 0 until response.headers.size) {
-                        responseHeaders[response.headers.name(i)] = response.headers.value(i)
-                    }
+                    val responseHeaders = filterResponseHeaders(response.headers)
                     val encoding = body.contentType()?.charset()?.name() ?: "utf-8"
                     return WebResourceResponse(
                         mimeType,

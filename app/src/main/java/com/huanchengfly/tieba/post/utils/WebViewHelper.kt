@@ -43,12 +43,20 @@ object WebViewHelper {
         return (fontScale * 100).toInt().coerceIn(50, 200)
     }
 
+    internal fun resolveMixedContentMode(allowMixedContent: Boolean = true): Int {
+        return if (allowMixedContent) {
+            WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        } else {
+            WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     fun applyDefaultSettings(
         webView: WebView,
         context: Context,
         enableZoom: Boolean = true,
-        allowMixedContent: Boolean = false
+        allowMixedContent: Boolean = true
     ) {
         // Prevent white screen flash on dark / translucent theme
         webView.setBackgroundColor(Color.TRANSPARENT)
@@ -82,11 +90,7 @@ object WebViewHelper {
             }
 
             // Mixed content & modern offline-resilient cache strategy
-            mixedContentMode = if (allowMixedContent) {
-                WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            } else {
-                WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            }
+            mixedContentMode = resolveMixedContentMode(allowMixedContent)
             val isConnected = NetworkUtil.isNetworkConnected(context)
             cacheMode = if (isConnected) WebSettings.LOAD_DEFAULT else WebSettings.LOAD_CACHE_ELSE_NETWORK
 

@@ -42,7 +42,17 @@ open class ConnectivityInterceptor(
             }
 
             return when {
-                (exception is SocketTimeoutException || exception is SocketException || exception is SSLHandshakeException) && connected -> {
+                exception is SSLHandshakeException -> {
+                    val detail = exception.message?.takeIf { it.isNotBlank() }
+                    val sslMsg = if (detail != null) {
+                        "SSL/TLS handshake failed: $detail"
+                    } else {
+                        "SSL/TLS handshake failed"
+                    }
+                    throw SSLHandshakeException(sslMsg).apply { initCause(exception) }
+                }
+
+                (exception is SocketTimeoutException || exception is SocketException) && connected -> {
                     val timeoutMsg = runCatching { App.INSTANCE.getString(R.string.connectivity_timeout) }
                         .getOrDefault("Connection timed out")
                     throw NoConnectivityException(timeoutMsg)

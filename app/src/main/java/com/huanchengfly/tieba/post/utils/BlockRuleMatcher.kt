@@ -79,7 +79,7 @@ object BlockRuleMatcher {
                     if (!pattern.isNullOrBlank()) {
                         val regex = getOrCompileRegex(pattern)
                         val boundedContent = if (content.length > 4000) content.subSequence(0, 4000) else content
-                        if (regex != null && regex.containsMatchIn(boundedContent)) {
+                        if (regex != null && BlockFilterUtil.safeContainsMatchIn(regex, boundedContent)) {
                             return FilterResult.Allowed
                         }
                     }
@@ -109,7 +109,7 @@ object BlockRuleMatcher {
                     if (!pattern.isNullOrBlank()) {
                         val regex = getOrCompileRegex(pattern)
                         val boundedContent = if (content.length > 4000) content.subSequence(0, 4000) else content
-                        if (regex != null && regex.containsMatchIn(boundedContent)) {
+                        if (regex != null && BlockFilterUtil.safeContainsMatchIn(regex, boundedContent)) {
                             val forumTag = if (!block.forum.isNullOrBlank()) " (${block.forum}吧)" else ""
                             return FilterResult.Blocked(
                                 type = Block.TYPE_REGEX,
@@ -314,7 +314,7 @@ object BlockRuleMatcher {
                         val pattern = block.pattern
                         if (!pattern.isNullOrBlank()) {
                             val regex = getOrCompileRegex(pattern)
-                            regex != null && regex.containsMatchIn(boundedContent)
+                            regex != null && BlockFilterUtil.safeContainsMatchIn(regex, boundedContent)
                         } else false
                     }
                     else -> false

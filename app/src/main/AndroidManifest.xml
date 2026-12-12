@@ -233,7 +233,7 @@
         <activity
             android:name=".activities.OKSignActivity"
             android:excludeFromRecents="true"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="com.huanchengfly.tieba.post.action.OKSIGN" />
             </intent-filter>

@@ -81,11 +81,41 @@ internal fun isExternalPackageAllowed(
     return resolvedPackages.any { !it.equals(ownPackageName, ignoreCase = true) }
 }
 
+internal fun isAllowedExternalIntentAction(action: String?): Boolean {
+    return action.isNullOrBlank() || action == Intent.ACTION_VIEW
+}
+
+internal fun buildExternalLaunchPermissionKey(
+    host: String,
+    scheme: String?,
+    targetPackage: String?,
+    resolvedPackages: Collection<String>,
+): String {
+    val normalizedHost = normalizeHost(host)
+    val normalizedScheme = scheme?.trim()?.lowercase(Locale.ROOT).orEmpty()
+    val normalizedTarget = targetPackage?.trim()?.lowercase(Locale.ROOT).orEmpty()
+    val packageScope = if (normalizedTarget.isNotEmpty()) {
+        normalizedTarget
+    } else {
+        resolvedPackages
+            .mapNotNull { it.trim().lowercase(Locale.ROOT).takeIf(String::isNotEmpty) }
+            .distinct()
+            .sorted()
+            .joinToString(",")
+            .ifEmpty { "unknown" }
+    }
+    return "${normalizedHost}_${normalizedScheme}_${packageScope}"
+}
+
 fun sanitizeExternalIntent(uri: String, ownPackageName: String): Intent? {
     val intent = runCatching {
         Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
     }.getOrNull() ?: return null
 
+    if (!isAllowedExternalIntentAction(intent.action)) {
+        return null
+    }
+    intent.action = Intent.ACTION_VIEW
     intent.component = null
     intent.selector = null
     intent.flags = stripDangerousIntentFlags(intent.flags)

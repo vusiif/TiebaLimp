@@ -37,8 +37,11 @@ import com.huanchengfly.tieba.post.ui.page.destinations.ThreadPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.WebViewPageDestination
 import com.huanchengfly.tieba.post.ui.page.webview.isInternalHost
 import com.huanchengfly.tieba.post.ui.page.webview.isSafeHttpScheme
+import com.huanchengfly.tieba.post.ui.page.webview.matchesHostOrSubdomain
 import com.huanchengfly.tieba.post.utils.Util.createSnackbar
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import java.net.URI
+import java.net.URLDecoder
 
 @JvmOverloads
 fun getItemBackgroundDrawable(
@@ -150,43 +153,101 @@ fun getIntermixedColorBackground(
     )
 }
 
+internal const val MAX_LAUNCH_URL_REDIRECT_DEPTH = 5
+
+internal fun isTrustedCheckUrlHost(host: String?): Boolean {
+    return matchesHostOrSubdomain(host, "baidu.com") ||
+        matchesHostOrSubdomain(host, "tieba.com")
+}
+
+private fun parseQueryParameter(rawQuery: String?, key: String): String? {
+    if (rawQuery.isNullOrEmpty()) return null
+    for (segment in rawQuery.split('&')) {
+        if (segment.isEmpty()) continue
+        val eqIdx = segment.indexOf('=')
+        val rawName = if (eqIdx >= 0) segment.substring(0, eqIdx) else segment
+        val name = runCatching { URLDecoder.decode(rawName, "UTF-8") }.getOrDefault(rawName)
+        if (name == key) {
+            if (eqIdx < 0) return ""
+            val rawValue = segment.substring(eqIdx + 1)
+            return runCatching { URLDecoder.decode(rawValue, "UTF-8") }.getOrDefault(rawValue)
+        }
+    }
+    return null
+}
+
+internal fun unwrapLaunchUrl(
+    url: String,
+    maxDepth: Int = MAX_LAUNCH_URL_REDIRECT_DEPTH,
+): String? {
+    var current = url.trim()
+    if (current.isEmpty()) return null
+    val visited = HashSet<String>()
+    var depth = 0
+    while (true) {
+        val withoutFragment = current.substringBefore('#')
+        val basePart = withoutFragment.substringBefore('?')
+        val rawQuery = withoutFragment.substringAfter('?', "")
+        val parsed = runCatching { URI(basePart) }.getOrNull()
+            ?: return if (depth == 0) current else null
+        val scheme = parsed.scheme?.lowercase() ?: return null
+        val host = parsed.host
+        val path = parsed.path
+
+        if (scheme == "tiebaclient") {
+            if (host.isNullOrEmpty() || path == null) return null
+            val action = parseQueryParameter(rawQuery, "action")
+            if (action != "preview_file") {
+                return current
+            }
+            if (depth >= maxDepth || !visited.add(current)) {
+                return null
+            }
+            val realUrl = parseQueryParameter(rawQuery, "url")?.trim()
+            if (realUrl.isNullOrEmpty()) return null
+            current = realUrl
+            depth++
+            continue
+        }
+
+        if (isSafeHttpScheme(scheme) &&
+            path == "/mo/q/checkurl" &&
+            isTrustedCheckUrlHost(host)
+        ) {
+            if (depth >= maxDepth || !visited.add(current)) {
+                return null
+            }
+            val realUrl = parseQueryParameter(rawQuery, "url")
+                ?.replace("http://https://", "https://")
+                ?.trim()
+            if (realUrl.isNullOrEmpty()) return null
+            current = realUrl
+            depth++
+            continue
+        }
+
+        return current
+    }
+}
+
 fun launchUrl(
     context: Context,
     navigator: DestinationsNavigator,
     url: String,
 ) {
-    val uri = Uri.parse(url)
+    val resolvedUrl = unwrapLaunchUrl(url) ?: return
+    val uri = Uri.parse(resolvedUrl)
     val host = uri.host
     val path = uri.path
     val scheme = uri.scheme
     if (host == null || scheme == null || path == null) {
         return
     }
-    if (scheme == "tiebaclient") {
-        when (uri.getQueryParameter("action")) {
-            "preview_file" -> {
-                val realUrl = uri.getQueryParameter("url")
-                if (realUrl.isNullOrEmpty()) {
-                    return
-                }
-                launchUrl(context, navigator, realUrl)
-            }
-
-            else -> {
-                context.toastShort(R.string.toast_feature_unavailable)
-            }
-        }
+    if (scheme.equals("tiebaclient", ignoreCase = true)) {
+        context.toastShort(R.string.toast_feature_unavailable)
         return
     }
     if (!path.contains("android_asset")) {
-        if (path == "/mo/q/checkurl") {
-            launchUrl(
-                context,
-                navigator,
-                uri.getQueryParameter("url")?.replace("http://https://", "https://").orEmpty()
-            )
-            return
-        }
         if (!isSafeHttpScheme(scheme)) {
             return
         }
@@ -202,7 +263,7 @@ fun launchUrl(
         val isTiebaLink = isInternalHost(host)
         if (isTiebaLink || context.appPreferences.useWebView) {
             navigator.navigate(
-                WebViewPageDestination(url)
+                WebViewPageDestination(resolvedUrl)
             )
         } else {
             if (context.appPreferences.useCustomTabs) {

@@ -7,6 +7,63 @@ object BlockFilterUtil {
     private const val MAX_GROUP_NESTING_DEPTH = 10
     private const val MAX_QUANTIFIER_BOUND = 100
     private const val MAX_UNBOUNDED_WILDCARDS_PER_BRANCH = 2
+    private const val DEFAULT_REGEX_MAX_CHAR_ACCESS = 200_000
+    private const val DEFAULT_REGEX_TIMEOUT_MS = 50L
+
+    private class RegexStepBudgetExceededException : RuntimeException()
+
+    internal class BoundedCharSequence(
+        private val delegate: CharSequence,
+        private val maxCharAccess: Int = DEFAULT_REGEX_MAX_CHAR_ACCESS,
+        private val deadlineNanos: Long = System.nanoTime() + DEFAULT_REGEX_TIMEOUT_MS * 1_000_000L,
+    ) : CharSequence {
+        private var accessCount: Int = 0
+
+        override val length: Int
+            get() = delegate.length
+
+        override fun get(index: Int): Char {
+            val count = ++accessCount
+            if (count > maxCharAccess) {
+                throw RegexStepBudgetExceededException()
+            }
+            if ((count and 0x3FF) == 0 && System.nanoTime() > deadlineNanos) {
+                throw RegexStepBudgetExceededException()
+            }
+            return delegate[index]
+        }
+
+        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence {
+            return BoundedCharSequence(
+                delegate = delegate.subSequence(startIndex, endIndex),
+                maxCharAccess = (maxCharAccess - accessCount).coerceAtLeast(1),
+                deadlineNanos = deadlineNanos,
+            )
+        }
+
+        override fun toString(): String = delegate.toString()
+    }
+
+    fun safeContainsMatchIn(
+        regex: Regex,
+        input: CharSequence,
+        maxCharAccess: Int = DEFAULT_REGEX_MAX_CHAR_ACCESS,
+        timeoutMs: Long = DEFAULT_REGEX_TIMEOUT_MS,
+    ): Boolean {
+        val deadlineNanos = System.nanoTime() + timeoutMs.coerceAtLeast(1L) * 1_000_000L
+        val bounded = BoundedCharSequence(
+            delegate = input,
+            maxCharAccess = maxCharAccess.coerceAtLeast(1),
+            deadlineNanos = deadlineNanos,
+        )
+        return try {
+            regex.containsMatchIn(bounded)
+        } catch (_: RegexStepBudgetExceededException) {
+            false
+        } catch (_: StackOverflowError) {
+            false
+        }
+    }
 
     sealed interface RuleValidationResult {
         data object Valid : RuleValidationResult
@@ -29,7 +86,7 @@ object BlockFilterUtil {
         val alternatives: MutableList<StringBuilder> = mutableListOf(StringBuilder())
         var currentBranchWildcards: Int = 0
         var maxBranchWildcards: Int = 0
-        var prevAtomWasUnboundedWildcard: Boolean = false
+        var prevUnboundedFirstCharSet: FirstCharSet? = null
         var atomCountInCurrentBranch: Int = 0
 
         fun finishBranch() {
@@ -38,16 +95,25 @@ object BlockFilterUtil {
             }
         }
 
-        fun isSingleCatchAllWildcard(): Boolean =
-            alternatives.size == 1 && atomCountInCurrentBranch == 1 && prevAtomWasUnboundedWildcard
+        fun singleUnboundedWildcardFirstCharSet(): FirstCharSet? =
+            if (alternatives.size == 1 && atomCountInCurrentBranch == 1) prevUnboundedFirstCharSet else null
     }
 
     private data class FirstCharSet(
         val chars: Set<Char> = emptySet(),
         val matchesAny: Boolean = false,
+        val matchesNonAscii: Boolean = false,
     ) {
+        private fun hasNonAsciiChar(): Boolean =
+            matchesNonAscii || chars.any { it.code < 32 || it.code > 126 }
+
         fun intersects(other: FirstCharSet): Boolean {
             if (matchesAny || other.matchesAny) return true
+            if ((matchesNonAscii && other.hasNonAsciiChar()) ||
+                (other.matchesNonAscii && hasNonAsciiChar())
+            ) {
+                return true
+            }
             return chars.any { it in other.chars }
         }
     }
@@ -75,6 +141,32 @@ object BlockFilterUtil {
                     val esc = pattern[i + 1]
                     val tokenStart = i
                     i += 2
+                    when (esc) {
+                        'Q' -> {
+                            val endQuote = pattern.indexOf("\\E", i)
+                            i = if (endQuote >= 0) endQuote + 2 else n
+                        }
+                        'p', 'P' -> {
+                            if (i < n && pattern[i] == '{') {
+                                val closeBrace = pattern.indexOf('}', i + 1)
+                                if (closeBrace > i) i = closeBrace + 1
+                            }
+                        }
+                        'x' -> {
+                            if (i < n && pattern[i] == '{') {
+                                val closeBrace = pattern.indexOf('}', i + 1)
+                                if (closeBrace > i) i = closeBrace + 1
+                            } else if (i + 2 <= n) {
+                                i += 2
+                            }
+                        }
+                        'u' -> {
+                            if (i + 4 <= n) {
+                                i += 4
+                            }
+                        }
+                    }
+                    val tokenEndBeforeQuantifier = i
                     val isBackref = esc in '1'..'9'
                     if (isBackref) {
                         frame.hasBackref = true
@@ -88,11 +180,23 @@ object BlockFilterUtil {
                             frame.hasVariableOrRepeatingQuantifier = true
                         }
                         i = q.nextIndex
+                        if (isBroadEscapeClass(esc) && q.isUnbounded) {
+                            val atomFirstSet = computeFirstCharSet(
+                                pattern.substring(tokenStart, tokenEndBeforeQuantifier)
+                            )
+                            if (frame.prevUnboundedFirstCharSet?.intersects(atomFirstSet) == true) return true
+                            frame.currentBranchWildcards++
+                            if (frame.currentBranchWildcards > MAX_UNBOUNDED_WILDCARDS_PER_BRANCH) return true
+                            frame.prevUnboundedFirstCharSet = atomFirstSet
+                        } else {
+                            frame.prevUnboundedFirstCharSet = null
+                        }
+                    } else {
+                        frame.prevUnboundedFirstCharSet = null
                     }
 
                     frame.alternatives.last().append(pattern, tokenStart, i)
                     frame.atomCountInCurrentBranch++
-                    frame.prevAtomWasUnboundedWildcard = false
                 }
 
                 '[' -> {
@@ -102,9 +206,8 @@ object BlockFilterUtil {
                         // Unclosed character class; let Regex compiler report syntax error
                         return false
                     }
-                    val classBody = pattern.substring(i + 1, closeIdx)
-                    val isCatchAllClass = isCatchAllCharClass(classBody)
-                    i = closeIdx + 1
+                    val tokenEndBeforeQuantifier = closeIdx + 1
+                    i = tokenEndBeforeQuantifier
 
                     val q = parseQuantifier(pattern, i)
                     if (q != null) {
@@ -113,16 +216,19 @@ object BlockFilterUtil {
                             frame.hasVariableOrRepeatingQuantifier = true
                         }
                         i = q.nextIndex
-                        if (isCatchAllClass && q.isUnbounded) {
-                            if (frame.prevAtomWasUnboundedWildcard) return true
+                        if (q.isUnbounded) {
+                            val atomFirstSet = computeFirstCharSet(
+                                pattern.substring(tokenStart, tokenEndBeforeQuantifier)
+                            )
+                            if (frame.prevUnboundedFirstCharSet?.intersects(atomFirstSet) == true) return true
                             frame.currentBranchWildcards++
                             if (frame.currentBranchWildcards > MAX_UNBOUNDED_WILDCARDS_PER_BRANCH) return true
-                            frame.prevAtomWasUnboundedWildcard = true
+                            frame.prevUnboundedFirstCharSet = atomFirstSet
                         } else {
-                            frame.prevAtomWasUnboundedWildcard = false
+                            frame.prevUnboundedFirstCharSet = null
                         }
                     } else {
-                        frame.prevAtomWasUnboundedWildcard = false
+                        frame.prevUnboundedFirstCharSet = null
                     }
 
                     frame.alternatives.last().append(pattern, tokenStart, i)
@@ -147,7 +253,7 @@ object BlockFilterUtil {
                     frame.finishBranch()
                     frame.alternatives.add(StringBuilder())
                     frame.currentBranchWildcards = 0
-                    frame.prevAtomWasUnboundedWildcard = false
+                    frame.prevUnboundedFirstCharSet = null
                     frame.atomCountInCurrentBranch = 0
                     i++
                 }
@@ -187,8 +293,10 @@ object BlockFilterUtil {
                     }
 
                     if (!closed.isLookaround) {
-                        val isWildcardGroup = closed.isSingleCatchAllWildcard()
-                        if (isWildcardGroup && parent.prevAtomWasUnboundedWildcard) {
+                        val wildcardGroupSet = closed.singleUnboundedWildcardFirstCharSet()
+                        if (wildcardGroupSet != null &&
+                            parent.prevUnboundedFirstCharSet?.intersects(wildcardGroupSet) == true
+                        ) {
                             return true
                         }
                         if (closed.maxBranchWildcards > 0) {
@@ -196,8 +304,13 @@ object BlockFilterUtil {
                             if (parent.currentBranchWildcards > MAX_UNBOUNDED_WILDCARDS_PER_BRANCH) {
                                 return true
                             }
+                        } else if (q != null && q.isUnbounded) {
+                            parent.currentBranchWildcards++
+                            if (parent.currentBranchWildcards > MAX_UNBOUNDED_WILDCARDS_PER_BRANCH) {
+                                return true
+                            }
                         }
-                        parent.prevAtomWasUnboundedWildcard = isWildcardGroup
+                        parent.prevUnboundedFirstCharSet = wildcardGroupSet
                     }
 
                     val parentAlt = parent.alternatives.last()
@@ -231,15 +344,16 @@ object BlockFilterUtil {
                         }
                         i = q.nextIndex
                         if (isDot && q.isUnbounded) {
-                            if (frame.prevAtomWasUnboundedWildcard) return true
+                            val atomFirstSet = FirstCharSet(matchesAny = true)
+                            if (frame.prevUnboundedFirstCharSet?.intersects(atomFirstSet) == true) return true
                             frame.currentBranchWildcards++
                             if (frame.currentBranchWildcards > MAX_UNBOUNDED_WILDCARDS_PER_BRANCH) return true
-                            frame.prevAtomWasUnboundedWildcard = true
+                            frame.prevUnboundedFirstCharSet = atomFirstSet
                         } else {
-                            frame.prevAtomWasUnboundedWildcard = false
+                            frame.prevUnboundedFirstCharSet = null
                         }
                     } else {
-                        frame.prevAtomWasUnboundedWildcard = false
+                        frame.prevUnboundedFirstCharSet = null
                     }
 
                     frame.alternatives.last().append(pattern, tokenStart, i)
@@ -384,11 +498,28 @@ object BlockFilterUtil {
         return -1
     }
 
-    private fun isCatchAllCharClass(body: String): Boolean {
-        return body == "\\s\\S" || body == "\\S\\s" ||
-            body == "\\w\\W" || body == "\\W\\w" ||
-            body == "\\d\\D" || body == "\\D\\d" ||
-            body == "^\\n" || body == "^\\r\\n"
+    private fun isBroadEscapeClass(esc: Char): Boolean {
+        return esc in "wdsWDSpPhHvV"
+    }
+
+    private fun hasOpaqueOrUnicodeEscape(classBody: String): Boolean {
+        var idx = 0
+        val len = classBody.length
+        while (idx < len) {
+            when (classBody[idx]) {
+                '\\' -> {
+                    if (idx + 1 >= len) return true
+                    val esc = classBody[idx + 1]
+                    if (esc in "xuQpPNcDWSVH" || esc in '0'..'7') {
+                        return true
+                    }
+                    idx += 2
+                }
+                '[' -> return true
+                else -> idx++
+            }
+        }
+        return false
     }
 
     private fun trySkipStandaloneInlineFlags(pattern: String, openParen: Int): Int {
@@ -480,17 +611,30 @@ object BlockFilterUtil {
                     't' -> FirstCharSet(setOf('\t'))
                     'n' -> FirstCharSet(setOf('\n'))
                     'r' -> FirstCharSet(setOf('\r'))
-                    'D', 'W', 'S' -> FirstCharSet(matchesAny = true)
+                    'D', 'W', 'S',
+                    'x', 'u', 'Q', 'E', 'p', 'P', 'N', 'R', 'X', 'h', 'H', 'v', 'V', 'c',
+                    in '0'..'9', 'k', 'b', 'B', 'A', 'G', 'Z', 'z' -> FirstCharSet(matchesAny = true)
                     else -> FirstCharSet(setOf(esc.lowercaseChar(), esc.uppercaseChar()))
                 }
             }
             '[' -> {
                 val end = findCharClassEnd(branch, 0)
                 if (end < 0) return FirstCharSet(matchesAny = true)
+                val classBody = branch.substring(1, end)
+                if (hasOpaqueOrUnicodeEscape(classBody)) {
+                    return FirstCharSet(matchesAny = true)
+                }
+                val hasNonAscii = classBody.startsWith("^") ||
+                    classBody.any { it.code < 32 || it.code > 126 }
                 val token = branch.substring(0, end + 1)
                 val regex = runCatching { Regex(token, RegexOption.IGNORE_CASE) }.getOrNull()
                     ?: return FirstCharSet(matchesAny = true)
                 val matched = mutableSetOf<Char>()
+                for (c in listOf('\t', '\n', '\r')) {
+                    if (regex.matches(c.toString())) {
+                        matched.add(c)
+                    }
+                }
                 for (code in 32..126) {
                     val c = code.toChar()
                     if (regex.matches(c.toString())) {
@@ -498,7 +642,11 @@ object BlockFilterUtil {
                         matched.add(c.uppercaseChar())
                     }
                 }
-                if (matched.isEmpty()) FirstCharSet(matchesAny = true) else FirstCharSet(matched)
+                if (matched.isEmpty()) {
+                    FirstCharSet(matchesAny = true)
+                } else {
+                    FirstCharSet(chars = matched, matchesNonAscii = hasNonAscii)
+                }
             }
             '(' -> FirstCharSet(matchesAny = true)
             else -> FirstCharSet(setOf(ch.lowercaseChar(), ch.uppercaseChar()))

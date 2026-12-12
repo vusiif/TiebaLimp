@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- By default, enforce strict HTTPS across the entire application -->
+    <!-- By default, enforce strict HTTPS across all API, login, and Tieba domains
+         (including tieba.baidu.com, c.tieba.baidu.com, tiebac.baidu.com, wappass.baidu.com,
+          imgsrc.baidu.com, and tiebapic.baidu.com) using system CAs only. -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
 
-    <!-- Specific legacy Baidu media CDN endpoints where older image assets may still use HTTP -->
+    <!-- Read-only legacy Baidu image/static CDN allowlist for historical posts and embedded
+         web images that may still reference HTTP URLs. No auth cookies or write APIs use these hosts. -->
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">tb.himg.baidu.com</domain>
-        <domain includeSubdomains="true">c.hiphotos.baidu.com</domain>
-        <domain includeSubdomains="true">imgsa.baidu.com</domain>
+        <domain includeSubdomains="false">tb.himg.baidu.com</domain>
+        <domain includeSubdomains="false">c.hiphotos.baidu.com</domain>
+        <domain includeSubdomains="false">imgsa.baidu.com</domain>
         <domain includeSubdomains="true">bdimg.com</domain>
     </domain-config>
 </network-security-config>

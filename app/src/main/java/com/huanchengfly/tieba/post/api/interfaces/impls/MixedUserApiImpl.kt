@@ -237,7 +237,8 @@ internal object MixedUserApiImpl : IUserApi {
                     )
                 ),
                 clientVersion = ClientVersion.TIEBA_V12,
-                needSToken = true
+                needSToken = true,
+                stoken = sToken
             )
         )
     }

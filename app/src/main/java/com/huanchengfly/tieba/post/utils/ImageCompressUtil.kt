@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.util.Base64
+import androidx.core.graphics.createBitmap
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -32,23 +33,21 @@ object ImageCompressUtil {
         initialQuality: Int = 100
     ): File {
         val baos = ByteArrayOutputStream()
-        var quality = initialQuality
+        var quality = initialQuality.coerceIn(0, 100)
         bitmap.compress(CompressFormat.JPEG, quality, baos)
-        while (baos.toByteArray().size / 1024 > maxSizeKb && quality > 0) {
+        while (baos.size() / 1024 > maxSizeKb && quality > 0) {
             baos.reset()
-            quality -= 5
+            quality = (quality - 5).coerceAtLeast(0)
             bitmap.compress(CompressFormat.JPEG, quality, baos)
         }
         try {
-            val fos = FileOutputStream(output)
-            try {
+            FileOutputStream(output).use { fos ->
                 fos.write(baos.toByteArray())
                 fos.flush()
-                fos.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
             }
         } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        } catch (e: IOException) {
             e.printStackTrace()
         }
         return output
@@ -63,27 +62,35 @@ object ImageCompressUtil {
         val baos = ByteArrayOutputStream()
         bitmap.compress(format, 100, baos)
         try {
-            val fos = FileOutputStream(output)
-            try {
+            FileOutputStream(output).use { fos ->
                 fos.write(baos.toByteArray())
                 fos.flush()
-                fos.close()
-            } catch (e: IOException) {
-                e.printStackTrace()
             }
         } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        } catch (e: IOException) {
             e.printStackTrace()
         }
         return output
     }
 
     fun drawableToBitmap(drawable: Drawable): Bitmap {
-        val bitmap = Bitmap.createBitmap(
-            drawable.intrinsicWidth, drawable.intrinsicHeight,
+        val width = drawable.intrinsicWidth
+        val height = drawable.intrinsicHeight
+        if (width <= 0 || height <= 0) {
+            val fallback = createBitmap(1, 1)
+            val canvas = Canvas(fallback)
+            drawable.setBounds(0, 0, 1, 1)
+            drawable.draw(canvas)
+            return fallback
+        }
+        val bitmap = createBitmap(
+            width,
+            height,
             if (drawable.opacity != PixelFormat.OPAQUE) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
         )
         val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, drawable.intrinsicWidth, drawable.intrinsicHeight)
+        drawable.setBounds(0, 0, width, height)
         drawable.draw(canvas)
         return bitmap
     }

@@ -1,6 +1,8 @@
 package com.huanchengfly.tieba.post.utils
 
+import com.google.gson.reflect.TypeToken
 import com.huanchengfly.tieba.post.models.database.Block
+import java.util.concurrent.atomic.AtomicInteger
 
 object BlockFilterUtil {
     const val MAX_REGEX_LENGTH = 200
@@ -16,14 +18,13 @@ object BlockFilterUtil {
         private val delegate: CharSequence,
         private val maxCharAccess: Int = DEFAULT_REGEX_MAX_CHAR_ACCESS,
         private val deadlineNanos: Long = System.nanoTime() + DEFAULT_REGEX_TIMEOUT_MS * 1_000_000L,
+        private val sharedAccessCount: AtomicInteger = AtomicInteger(0),
     ) : CharSequence {
-        private var accessCount: Int = 0
-
         override val length: Int
             get() = delegate.length
 
         override fun get(index: Int): Char {
-            val count = ++accessCount
+            val count = sharedAccessCount.incrementAndGet()
             if (count > maxCharAccess) {
                 throw RegexStepBudgetExceededException()
             }
@@ -36,8 +37,9 @@ object BlockFilterUtil {
         override fun subSequence(startIndex: Int, endIndex: Int): CharSequence {
             return BoundedCharSequence(
                 delegate = delegate.subSequence(startIndex, endIndex),
-                maxCharAccess = (maxCharAccess - accessCount).coerceAtLeast(1),
+                maxCharAccess = maxCharAccess,
                 deadlineNanos = deadlineNanos,
+                sharedAccessCount = sharedAccessCount,
             )
         }
 
@@ -692,10 +694,19 @@ object BlockFilterUtil {
         }
         return when (block.type) {
             Block.TYPE_KEYWORD -> {
-                if (block.keywords.isNullOrBlank() || block.keywords == "[]") {
+                val rawKeywords = block.keywords
+                if (rawKeywords.isNullOrBlank() || rawKeywords == "[]") {
                     RuleValidationResult.Invalid("关键词不能为空")
                 } else {
-                    RuleValidationResult.Valid
+                    val listType = object : TypeToken<List<String?>>() {}.type
+                    val parsed = runCatching {
+                        GsonUtil.getGson().fromJson<List<String?>>(rawKeywords, listType)
+                    }.getOrNull()
+                    if (parsed == null || parsed.isEmpty() || parsed.any { it.isNullOrBlank() }) {
+                        RuleValidationResult.Invalid("关键词不能为空")
+                    } else {
+                        RuleValidationResult.Valid
+                    }
                 }
             }
             Block.TYPE_USER -> {

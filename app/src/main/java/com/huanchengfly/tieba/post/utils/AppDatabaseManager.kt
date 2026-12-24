@@ -82,9 +82,9 @@ object AppDatabaseManager {
         // Draft: where hash = ?
         "CREATE INDEX IF NOT EXISTS idx_draft_hash ON draft(hash);",
 
-        // FloorBookmark: where threadId = ? order by floor asc / where threadId = ? and postId = ?
+        // FloorBookmark: where threadId = ? order by floor asc
+        // Note: floorbookmark(threadId, postId) is covered by idx_floor_bookmark_thread_post_unique.
         "CREATE INDEX IF NOT EXISTS idx_floor_bookmark_thread ON floorbookmark(threadId, floor ASC);",
-        "CREATE INDEX IF NOT EXISTS idx_floor_bookmark_thread_post ON floorbookmark(threadId, postId);",
 
         // ThreadSnapshot: where threadId = ? / order by updateTime desc
         "CREATE INDEX IF NOT EXISTS idx_thread_snapshot_thread ON threadsnapshot(threadId);",
@@ -242,6 +242,9 @@ object AppDatabaseManager {
             if (!ensureUniqueHistoryIndex(db)) {
                 allSucceeded = false
             }
+            if (!ensureUniqueFloorBookmarkIndex(db)) {
+                allSucceeded = false
+            }
 
             if (allSucceeded) {
                 sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()
@@ -277,6 +280,33 @@ object AppDatabaseManager {
             true
         }.onFailure { e ->
             logWarn(e) { "Failed to enforce unique index on history(data, type)" }
+        }.getOrDefault(false)
+    }
+
+    /**
+     * Deduplicates legacy `(threadId, postId)` rows in `floorbookmark` (retaining the latest entry),
+     * creates a unique index so concurrent upserts cannot produce duplicate bookmarks,
+     * and drops any legacy non-unique `idx_floor_bookmark_thread_post` index.
+     */
+    internal fun ensureUniqueFloorBookmarkIndex(db: SQLiteDatabase): Boolean {
+        return runCatching {
+            db.execSQL(
+                """
+                DELETE FROM floorbookmark
+                WHERE id NOT IN (
+                    SELECT MAX(id) FROM floorbookmark GROUP BY threadId, postId
+                );
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_floor_bookmark_thread_post_unique ON floorbookmark(threadId, postId);"
+            )
+            runCatching {
+                db.execSQL("DROP INDEX IF EXISTS idx_floor_bookmark_thread_post;")
+            }
+            true
+        }.onFailure { e ->
+            logWarn(e) { "Failed to enforce unique index on floorbookmark(threadId, postId)" }
         }.getOrDefault(false)
     }
 

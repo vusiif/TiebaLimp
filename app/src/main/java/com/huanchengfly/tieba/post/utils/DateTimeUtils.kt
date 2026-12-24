@@ -23,13 +23,27 @@ object DateTimeUtils {
     private val FORMATTER_MONTH_DAY = threadLocalFormatter("MM-dd HH:mm")
     private val FORMATTER_YEAR_MONTH_DAY = threadLocalFormatter("yyyy-MM-dd HH:mm")
 
-    private val RELATIVE_TIME_CACHE: MutableMap<Long, String> = Collections.synchronizedMap(
-        object : LinkedHashMap<Long, String>(512, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, String>?): Boolean {
+    internal data class RelativeTimeCacheKey(
+        val fixedTime: Long,
+        val currentYear: Int,
+        val currentDayOfYear: Int,
+    )
+
+    private val RELATIVE_TIME_CACHE: MutableMap<RelativeTimeCacheKey, String> = Collections.synchronizedMap(
+        object : LinkedHashMap<RelativeTimeCacheKey, String>(512, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<RelativeTimeCacheKey, String>?): Boolean {
                 return size > 512
             }
         }
     )
+
+    internal fun buildRelativeTimeCacheKey(fixedTime: Long, currentCalendar: Calendar): RelativeTimeCacheKey {
+        return RelativeTimeCacheKey(
+            fixedTime = fixedTime,
+            currentYear = currentCalendar.get(Calendar.YEAR),
+            currentDayOfYear = currentCalendar.get(Calendar.DAY_OF_YEAR),
+        )
+    }
 
     fun clearCache() {
         RELATIVE_TIME_CACHE.clear()
@@ -52,15 +66,21 @@ object DateTimeUtils {
         val now = System.currentTimeMillis()
         val diff = now - fixedTime
 
-        // Only cache formatted times that are older than 1 hour and won't change minute-by-minute
-        if (diff > 3600_000L) {
-            RELATIVE_TIME_CACHE[fixedTime]?.let { return it }
+        val currentCalendar = Calendar.getInstance()
+        val cacheKey = if (diff > 3600_000L) {
+            buildRelativeTimeCacheKey(fixedTime, currentCalendar)
+        } else {
+            null
+        }
+
+        // Only cache formatted times that are older than 1 hour and keyed by current calendar day
+        if (cacheKey != null) {
+            RELATIVE_TIME_CACHE[cacheKey]?.let { return it }
         }
 
         val calendar = Calendar.getInstance().apply {
             timeInMillis = fixedTime
         }
-        val currentCalendar = Calendar.getInstance()
         val result = if (currentCalendar.after(calendar)) {
             if (calendar.get(Calendar.YEAR) == currentCalendar.get(Calendar.YEAR)) {
                 if (calendar.get(Calendar.DAY_OF_MONTH) == currentCalendar.get(Calendar.DAY_OF_MONTH) &&
@@ -99,8 +119,8 @@ object DateTimeUtils {
             context.getString(R.string.relative_date_after)
         }
 
-        if (diff > 3600_000L) {
-            RELATIVE_TIME_CACHE[fixedTime] = result
+        if (cacheKey != null) {
+            RELATIVE_TIME_CACHE[cacheKey] = result
         }
 
         return result

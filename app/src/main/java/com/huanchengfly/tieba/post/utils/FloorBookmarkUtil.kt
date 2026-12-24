@@ -30,24 +30,55 @@ object FloorBookmarkUtil {
         contentSnippet: String,
         note: String = ""
     ): Boolean = withContext(Dispatchers.IO) {
-        runCatching {
-            LitePal.deleteAll(
-                FloorBookmark::class.java,
-                "threadId = ? and postId = ?",
-                threadId.toString(),
-                postId.toString()
-            )
-            FloorBookmark(
-                threadId = threadId.toString(),
-                threadTitle = threadTitle,
-                postId = postId.toString(),
-                floor = floor,
-                authorName = authorName,
-                contentSnippet = contentSnippet.take(120),
-                note = note.trim(),
-                timestamp = System.currentTimeMillis()
-            ).save()
-        }.getOrDefault(false)
+        val db = runCatching { LitePal.getDatabase() }.getOrNull()
+        if (db != null) {
+            db.beginTransaction()
+            try {
+                LitePal.deleteAll(
+                    FloorBookmark::class.java,
+                    "threadId = ? and postId = ?",
+                    threadId.toString(),
+                    postId.toString()
+                )
+                val saved = FloorBookmark(
+                    threadId = threadId.toString(),
+                    threadTitle = threadTitle,
+                    postId = postId.toString(),
+                    floor = floor,
+                    authorName = authorName,
+                    contentSnippet = contentSnippet.take(120),
+                    note = note.trim(),
+                    timestamp = System.currentTimeMillis()
+                ).save()
+                if (saved) {
+                    db.setTransactionSuccessful()
+                }
+                saved
+            } catch (_: Throwable) {
+                false
+            } finally {
+                runCatching { db.endTransaction() }
+            }
+        } else {
+            runCatching {
+                LitePal.deleteAll(
+                    FloorBookmark::class.java,
+                    "threadId = ? and postId = ?",
+                    threadId.toString(),
+                    postId.toString()
+                )
+                FloorBookmark(
+                    threadId = threadId.toString(),
+                    threadTitle = threadTitle,
+                    postId = postId.toString(),
+                    floor = floor,
+                    authorName = authorName,
+                    contentSnippet = contentSnippet.take(120),
+                    note = note.trim(),
+                    timestamp = System.currentTimeMillis()
+                ).save()
+            }.getOrDefault(false)
+        }
     }
 
     suspend fun deleteBookmark(threadId: Long, postId: Long): Boolean = withContext(Dispatchers.IO) {

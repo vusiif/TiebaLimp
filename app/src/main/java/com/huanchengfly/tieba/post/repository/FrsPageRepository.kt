@@ -5,6 +5,7 @@ import com.huanchengfly.tieba.post.api.TiebaApi
 import com.huanchengfly.tieba.post.api.models.protos.frsPage.FrsPageResponse
 import com.huanchengfly.tieba.post.api.models.protos.threadList.ThreadListResponse
 import com.huanchengfly.tieba.post.api.retrofit.exception.TiebaUnknownException
+import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.SwrCacheManager
 import com.huanchengfly.tieba.post.utils.appPreferences
 import kotlinx.coroutines.flow.Flow
@@ -12,8 +13,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 
 object FrsPageRepository {
+    @Volatile
     var lastHash: String = ""
+
+    @Volatile
     var lastResponse: FrsPageResponse? = null
+
+    fun clearLastResponse() {
+        lastHash = ""
+        lastResponse = null
+    }
 
     fun frsPage(
         forumName: String,
@@ -26,23 +35,19 @@ object FrsPageRepository {
         val hash = "${forumName}_${page}_${loadType}_${sortType}_${goodClassifyId}"
         val baseFlow = TiebaApi.getInstance().frsPage(forumName, page, loadType, sortType, goodClassifyId)
             .map { response ->
-                if (response.data_ == null) throw TiebaUnknownException
-                val userList = response.data_.user_list
-                val threadList = response.data_.thread_list
+                val data = response.data_ ?: throw TiebaUnknownException
+                val userMap = data.user_list.associateBy { it.id }
+                val threadList = data.thread_list
                     .map { threadInfo ->
-                        threadInfo.copy(author = userList.find { it.id == threadInfo.authorId })
+                        threadInfo.copy(author = userMap[threadInfo.authorId])
                     }
-                    .filter { !App.INSTANCE.appPreferences.blockVideo || it.videoInfo == null }
                     .filter { it.ala_info == null } // 去他妈的直播
-                response.copy(data_ = response.data_.copy(thread_list = threadList))
-            }
-            .onEach {
-                lastHash = hash
-                lastResponse = it
+                response.copy(data_ = data.copy(thread_list = threadList))
             }
 
-        return if (page == 1) {
-            val key = "frs_${forumName}_${sortType}_${goodClassifyId ?: 0}"
+        val responseFlow = if (page == 1) {
+            val uid = AccountUtil.getUid()?.takeIf { it.isNotBlank() } ?: "guest"
+            val key = "${uid}_frs_${forumName}_${sortType}_${goodClassifyId ?: 0}"
             SwrCacheManager.flowWithSwr(
                 key = key,
                 fetcher = { baseFlow },
@@ -55,6 +60,24 @@ object FrsPageRepository {
         } else {
             baseFlow
         }
+
+        return responseFlow
+            .map { response ->
+                val data = response.data_ ?: return@map response
+                if (!App.INSTANCE.appPreferences.blockVideo) {
+                    response
+                } else {
+                    response.copy(
+                        data_ = data.copy(
+                            thread_list = data.thread_list.filter { it.videoInfo == null }
+                        )
+                    )
+                }
+            }
+            .onEach {
+                lastHash = hash
+                lastResponse = it
+            }
     }
 
     fun threadList(
@@ -67,14 +90,15 @@ object FrsPageRepository {
         TiebaApi.getInstance()
             .threadList(forumId, forumName, page, sortType, threadIds)
             .map { response ->
-                if (response.data_ == null) throw TiebaUnknownException
-                val userList = response.data_.user_list
-                val threadList = response.data_.thread_list
+                val data = response.data_ ?: throw TiebaUnknownException
+                val userMap = data.user_list.associateBy { it.id }
+                val blockVideo = App.INSTANCE.appPreferences.blockVideo
+                val threadList = data.thread_list
                     .map { threadInfo ->
-                        threadInfo.copy(author = userList.find { it.id == threadInfo.authorId })
+                        threadInfo.copy(author = userMap[threadInfo.authorId])
                     }
-                    .filter { !App.INSTANCE.appPreferences.blockVideo || it.videoInfo == null }
+                    .filter { !blockVideo || it.videoInfo == null }
                     .filter { it.ala_info == null } // 去他妈的直播
-                response.copy(data_ = response.data_.copy(thread_list = threadList))
+                response.copy(data_ = data.copy(thread_list = threadList))
             }
 }

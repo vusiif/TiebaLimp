@@ -17,7 +17,6 @@ import androidx.annotation.ColorRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.huanchengfly.tieba.post.utils.GsonUtil
 import com.huanchengfly.tieba.post.utils.MD5Util
@@ -72,10 +71,10 @@ inline fun <reified Data> String.fromJson(): Data {
 
 inline fun <reified Data> File.fromJson(): Data {
     val type = object : TypeToken<Data>() {}.type
-    return GsonUtil.getGson().fromJson(reader(), type)
+    return reader().use { GsonUtil.getGson().fromJson(it, type) }
 }
 
-fun Any.toJson(): String = Gson().toJson(this)
+fun Any.toJson(): String = GsonUtil.getGson().toJson(this)
 
 fun String.toMD5(): String = MD5Util.toMd5(this)
 

@@ -157,12 +157,15 @@ object EmoticonUtil {
                     val end = matcher.end()
                     val emoticonName = matcher.group(1)
                     if (emoticonName != null) {
-                        addStringAnnotation(
-                            INLINE_CONTENT_TAG,
-                            "Emoticon#${EmoticonManager.getEmoticonIdByName(emoticonName)}",
-                            start,
-                            end,
-                        )
+                        val emoticonId = EmoticonManager.getEmoticonIdByName(emoticonName)
+                        if (emoticonId != null) {
+                            addStringAnnotation(
+                                INLINE_CONTENT_TAG,
+                                "Emoticon#$emoticonId",
+                                start,
+                                end,
+                            )
+                        }
                     }
                 }
             }
@@ -199,12 +202,15 @@ object EmoticonUtil {
                     val end = matcher.end()
                     val emoticonName = matcher.group(1)
                     if (emoticonName != null) {
-                        addStringAnnotation(
-                            INLINE_CONTENT_TAG,
-                            "Emoticon#${EmoticonManager.getEmoticonIdByName(emoticonName)}",
-                            start,
-                            end,
-                        )
+                        val emoticonId = EmoticonManager.getEmoticonIdByName(emoticonName)
+                        if (emoticonId != null) {
+                            addStringAnnotation(
+                                INLINE_CONTENT_TAG,
+                                "Emoticon#$emoticonId",
+                                start,
+                                end,
+                            )
+                        }
                     }
                 }
             }

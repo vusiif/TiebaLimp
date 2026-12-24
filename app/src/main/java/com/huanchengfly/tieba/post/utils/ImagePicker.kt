@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
+import com.huanchengfly.tieba.post.findActivity
 import com.zhihu.matisse.Matisse
 import com.zhihu.matisse.MimeType
 import com.huanchengfly.tieba.post.components.SketchImageEngine
@@ -122,7 +123,15 @@ object PickMediasContract : ActivityResultContract<PickMediasRequest, PickMedias
             is PickMediasRequest.SingleMimeType -> setOf(MimeType.valueOf(mediaType.mimeType))
             is PickMediasRequest.ImageAndVideo -> MimeType.ofAll()
         }
-        Matisse.from(context as Activity)
+        val activity = context.findActivity()
+            ?: return Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = PickMediasRequest.getMimeType(input.mediaType)
+                addCategory(Intent.CATEGORY_OPENABLE)
+                if (input.maxItems > 1) {
+                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                }
+            }
+        Matisse.from(activity)
             .choose(mimeType)
             .theme(if (ThemeUtil.isNightMode()) R.style.Matisse_Dracula else R.style.Matisse_Zhihu)
             .countable(input.maxItems > 1)

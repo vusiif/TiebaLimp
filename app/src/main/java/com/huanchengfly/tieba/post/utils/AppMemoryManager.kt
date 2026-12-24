@@ -5,8 +5,10 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.util.Log
 import com.github.panpf.sketch.sketch
+import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.AppThemeDelegate
 import com.huanchengfly.tieba.post.api.retrofit.TiebaDns
+import com.huanchengfly.tieba.post.repository.FrsPageRepository
 import com.huanchengfly.tieba.post.ui.common.theme.compose.clearThemeColorsCache
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadScrollAnchorRegistry
 import com.huanchengfly.tieba.post.ui.page.webview.WebResourceInterceptor
@@ -148,6 +150,7 @@ object AppMemoryManager {
         runCatching { DateTimeUtils.clearCache() }
         runCatching { PollVoteStore.clearCache() }
         runCatching { SwrCacheManager.clearMemoryCache() }
+        runCatching { DraftHelper.clearMemoryCache() }
         runCatching { ImagePreloader.clearCache() }
     }
 
@@ -158,6 +161,8 @@ object AppMemoryManager {
         runCatching { MediaPlaybackCoordinator.releaseAll() }
         runCatching { AppThemeDelegate.clearCache() }
         runCatching { clearThemeColorsCache() }
+        runCatching { App.translucentBackground = null }
+        runCatching { FrsPageRepository.clearLastResponse() }
         runCatching { TiebaDns.clear() }
         runCatching {
             AppDatabaseManager.scheduleCheckpoint(

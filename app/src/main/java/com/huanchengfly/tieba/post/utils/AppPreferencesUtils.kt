@@ -1,17 +1,26 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.dataStore
 import com.huanchengfly.tieba.post.utils.ThemeUtil.TRANSLUCENT_THEME_LIGHT
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import java.lang.ref.WeakReference
 
 open class AppPreferencesUtils private constructor(ctx: Context) : DataStorePreferenceOwner {
     companion object {
+        private const val FONT_SCALE_CACHE_SP = "font_scale_cache"
+        private const val KEY_CACHED_FONT_SCALE = "font_scale"
+
+        @Volatile
+        private var cachedFontScale: Float? = null
+
         @Volatile
         private var instance: AppPreferencesUtils? = null
 
@@ -23,17 +32,42 @@ open class AppPreferencesUtils private constructor(ctx: Context) : DataStorePref
                 }
             }
         }
+
+        @JvmStatic
+        fun getCachedFontScaleSync(context: Context): Float {
+            cachedFontScale?.let { return it }
+            val appContext = context.applicationContext ?: context
+            val value = runCatching {
+                appContext.getSharedPreferences(FONT_SCALE_CACHE_SP, Context.MODE_PRIVATE)
+                    .getFloat(KEY_CACHED_FONT_SCALE, 1.0f)
+            }.getOrDefault(1.0f)
+            cachedFontScale = value
+            return value
+        }
+
+        internal fun updateCachedFontScale(context: Context?, value: Float) {
+            cachedFontScale = value
+            val appContext = context?.applicationContext ?: context ?: return
+            runCatching {
+                appContext.getSharedPreferences(FONT_SCALE_CACHE_SP, Context.MODE_PRIVATE).edit {
+                    putFloat(KEY_CACHED_FONT_SCALE, value)
+                }
+            }
+        }
     }
 
     private val contextWeakReference: WeakReference<Context> = WeakReference(ctx)
 
     private val context: Context
-        get() = contextWeakReference.get()!!
+        get() = contextWeakReference.get() ?: App.INSTANCE
 
     override val preferencesDataStore: DataStore<Preferences>
         get() = context.dataStore
 
-    override val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val coroutineScope: CoroutineScope = AppCoroutines.createSupervisedScope(
+        Dispatchers.IO.limitedParallelism(1)
+    )
 
     var userLikeLastRequestUnix by DataStoreDelegates.long(defaultValue = 0L)
 
@@ -97,7 +131,18 @@ open class AppPreferencesUtils private constructor(ctx: Context) : DataStorePref
         key = "follow_system_night"
     )
 
-    var fontScale by DataStoreDelegates.float(defaultValue = 1.0f)
+    private var fontScalePref by DataStoreDelegates.float(defaultValue = 1.0f, key = "fontScale")
+
+    var fontScale: Float
+        get() = fontScalePref.also { value ->
+            if (cachedFontScale != value) {
+                updateCachedFontScale(contextWeakReference.get(), value)
+            }
+        }
+        set(value) {
+            fontScalePref = value
+            updateCachedFontScale(contextWeakReference.get(), value)
+        }
 
     var forumFabFunction by DataStoreDelegates.string(defaultValue = "post")
 

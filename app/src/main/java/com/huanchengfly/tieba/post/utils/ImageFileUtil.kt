@@ -6,7 +6,7 @@ import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.nio.channels.FileChannel
+import java.nio.charset.StandardCharsets
 
 object ImageFileUtil {
     fun isGifFile(file: File?): Boolean {
@@ -22,37 +22,41 @@ object ImageFileUtil {
     fun isGifFile(inputStream: InputStream?): Boolean {
         if (inputStream == null) return false
         val bytes = ByteArray(4)
-        try {
-            inputStream.read(bytes)
-            val str = String(bytes)
-            return str.equals("GIF8", ignoreCase = true)
+        return try {
+            val read = inputStream.read(bytes)
+            if (read < 4) return false
+            String(bytes, 0, 4, StandardCharsets.US_ASCII).equals("GIF8", ignoreCase = true)
         } catch (e: IOException) {
             e.printStackTrace()
+            false
         }
-        return false
     }
 
     fun copyFile(src: FileInputStream?, dest: FileOutputStream?): Boolean {
         if (src == null || dest == null) {
             return false
         }
-        val srcChannel: FileChannel?
-        val dstChannel: FileChannel?
-        try {
-            srcChannel = src.channel
-            dstChannel = dest.channel
-            srcChannel.transferTo(0, srcChannel.size(), dstChannel)
+        return try {
+            src.use { srcStream ->
+                dest.use { destStream ->
+                    srcStream.channel.use { srcChannel ->
+                        destStream.channel.use { dstChannel ->
+                            val size = srcChannel.size()
+                            var position = 0L
+                            while (position < size) {
+                                val transferred = srcChannel.transferTo(position, size - position, dstChannel)
+                                if (transferred <= 0L) break
+                                position += transferred
+                            }
+                        }
+                    }
+                }
+            }
+            true
         } catch (e: IOException) {
             e.printStackTrace()
-            return false
+            false
         }
-        try {
-            srcChannel.close()
-            dstChannel.close()
-        } catch (e: IOException) {
-            e.printStackTrace()
-        }
-        return true
     }
 
     fun copyFile(src: File?, dest: File?): Boolean {
@@ -67,23 +71,16 @@ object ImageFileUtil {
         } catch (e: IOException) {
             e.printStackTrace()
         }
-        val srcChannel: FileChannel?
-        val dstChannel: FileChannel?
-        try {
-            srcChannel = FileInputStream(src).channel
-            dstChannel = FileOutputStream(dest).channel
-            srcChannel.transferTo(0, srcChannel.size(), dstChannel)
+        return try {
+            FileInputStream(src).use { fis ->
+                FileOutputStream(dest).use { fos ->
+                    copyFile(fis, fos)
+                }
+            }
         } catch (e: IOException) {
             e.printStackTrace()
-            return false
+            false
         }
-        try {
-            srcChannel.close()
-            dstChannel.close()
-        } catch (e: IOException) {
-            e.printStackTrace()
-        }
-        return true
     }
 
     fun checkGifFile(file: File) {

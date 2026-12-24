@@ -9,7 +9,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.text.TextUtils
+import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.utils.PermissionUtils.PermissionData
@@ -32,17 +34,10 @@ object FileUtil {
         if (files != null) for (f in files) {
             if (f.isDirectory) { // 判断是否为文件夹
                 deleteAllFiles(f)
-                try {
-                    f.delete()
-                } catch (e: Exception) {
-                }
+                runCatching { f.delete() }
             } else {
                 if (f.exists()) { // 判断是否存在
-                    deleteAllFiles(f)
-                    try {
-                        f.delete()
-                    } catch (e: Exception) {
-                    }
+                    runCatching { f.delete() }
                 }
             }
         }
@@ -54,18 +49,78 @@ object FileUtil {
      * @return
      */
     fun getFilePath(context: Context, dir: String): String {
-        var directoryPath = ""
-        //判断SD卡是否可用
-        directoryPath = if (Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()) {
-            context.getExternalFilesDir(dir)!!.absolutePath
+        val externalDir = if (Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()) {
+            context.getExternalFilesDir(dir)
         } else {
-            context.filesDir.toString() + File.separator + dir
+            null
         }
+        val directoryPath = externalDir?.absolutePath
+            ?: (context.filesDir.toString() + File.separator + dir)
         val file = File(directoryPath)
         if (!file.exists()) {
             file.mkdirs()
         }
         return directoryPath
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun copyUriToTempFile(context: Context, uri: Uri, prefix: String = "upload_"): File? {
+        return runCatching {
+            val contentResolver = context.contentResolver
+            val extension = resolveUriExtension(context, uri)
+            val tempDir = File(context.cacheDir, "upload_temp").apply {
+                if (!exists()) mkdirs()
+            }
+            val safePrefix = if (prefix.length >= 3) prefix else "${prefix}tmp"
+            val tempFile = File.createTempFile(safePrefix, ".$extension", tempDir)
+            val copied = contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(tempFile).use { output ->
+                    input.copyTo(output)
+                }
+                true
+            } ?: false
+            if (copied && tempFile.length() >= 0L) {
+                tempFile
+            } else {
+                runCatching { tempFile.delete() }
+                null
+            }
+        }.getOrNull()
+    }
+
+    private fun resolveUriExtension(context: Context, uri: Uri): String {
+        val mimeExt = runCatching {
+            val mimeType = context.contentResolver.getType(uri)
+            if (!mimeType.isNullOrBlank()) {
+                MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)
+            } else {
+                null
+            }
+        }.getOrNull()
+        if (!mimeExt.isNullOrBlank()) {
+            return mimeExt.filter { it.isLetterOrDigit() }.lowercase().ifEmpty { "jpg" }
+        }
+        val displayName = runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) cursor.getString(idx) else null
+                } else {
+                    null
+                }
+            }
+        }.getOrNull() ?: uri.lastPathSegment
+        val nameExt = displayName?.substringAfterLast('.', "")
+            ?.filter { it.isLetterOrDigit() }
+            ?.lowercase()
+        return nameExt?.takeIf { it.isNotEmpty() && it.length <= 10 } ?: "jpg"
     }
 
     fun getFilePathByUri(context: Context, uri: Uri): String? {
@@ -80,16 +135,19 @@ object FileUtil {
                     val docId = DocumentsContract.getDocumentId(uri)
                     val split =
                         docId.split(":".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
-                    val type = split[0]
-                    if ("primary".equals(type, ignoreCase = true)) {
+                    if (split.size >= 2 && "primary".equals(split[0], ignoreCase = true)) {
                         path = Environment.getExternalStorageDirectory().toString() + "/" + split[1]
                         return path
                     }
                 } else if (isDownloadsDocument(uri)) {
                     val id = DocumentsContract.getDocumentId(uri)
+                    if (id.startsWith("raw:")) {
+                        return id.removePrefix("raw:")
+                    }
+                    val numericId = id.toLongOrNull() ?: return null
                     val contentUri = ContentUris.withAppendedId(
                         Uri.parse("content://downloads/public_downloads"),
-                        java.lang.Long.valueOf(id)
+                        numericId
                     )
                     path = getDataColumn(context, contentUri, null, null)
                     return path
@@ -97,6 +155,7 @@ object FileUtil {
                     val docId = DocumentsContract.getDocumentId(uri)
                     val split =
                         docId.split(":".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                    if (split.size < 2) return null
                     val type = split[0]
                     var contentUri: Uri? = null
                     if ("image" == type) {
@@ -122,16 +181,20 @@ object FileUtil {
         selection: String?,
         selectionArgs: Array<String>?,
     ): String? {
+        if (uri == null) return null
         val column = "_data"
         val projection = arrayOf(column)
-        context.contentResolver.query(uri!!, projection, selection, selectionArgs, null)
-            .use { cursor ->
-                if (cursor != null && cursor.moveToFirst()) {
-                    val column_index = cursor.getColumnIndexOrThrow(column)
-                    return cursor.getString(column_index)
+        return runCatching {
+            context.contentResolver.query(uri, projection, selection, selectionArgs, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val columnIndex = cursor.getColumnIndex(column)
+                        if (columnIndex >= 0) cursor.getString(columnIndex) else null
+                    } else {
+                        null
+                    }
                 }
-            }
-        return null
+        }.getOrNull()
     }
 
     private fun isExternalStorageDocument(uri: Uri): Boolean {
@@ -148,15 +211,21 @@ object FileUtil {
 
     @JvmStatic
     fun getRealPathFromUri(context: Context, contentUri: Uri?): String {
-        val proj = arrayOf(MediaStore.Images.Media.DATA)
-        context.contentResolver.query(contentUri!!, proj, null, null, null).use { cursor ->
-            if (cursor != null) {
-                val column_index = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA)
-                cursor.moveToFirst()
-                return cursor.getString(column_index)
-            }
+        if (contentUri == null) return ""
+        if (ContentResolver.SCHEME_FILE == contentUri.scheme) {
+            return contentUri.path.orEmpty()
         }
-        return ""
+        val proj = arrayOf(MediaStore.Images.Media.DATA)
+        return runCatching {
+            context.contentResolver.query(contentUri, proj, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val columnIndex = cursor.getColumnIndex(MediaStore.Images.Media.DATA)
+                    if (columnIndex >= 0) cursor.getString(columnIndex).orEmpty() else ""
+                } else {
+                    ""
+                }
+            }.orEmpty()
+        }.getOrDefault("")
     }
 
     fun downloadBySystem(context: Context, fileType: Int, url: String?) {
@@ -222,16 +291,14 @@ object FileUtil {
         if (file == null || !file.exists() || !file.canRead()) {
             return null
         }
-        try {
-            val `is`: InputStream = FileInputStream(file)
-            val length = `is`.available()
-            val buffer = ByteArray(length)
-            `is`.read(buffer)
-            return String(buffer, StandardCharsets.UTF_8)
+        return try {
+            FileInputStream(file).use { input ->
+                String(input.readBytes(), StandardCharsets.UTF_8)
+            }
         } catch (e: IOException) {
             e.printStackTrace()
+            null
         }
-        return null
     }
 
     @JvmStatic
@@ -239,37 +306,34 @@ object FileUtil {
         if (file == null || !file.exists() || !file.canWrite()) {
             return false
         }
-        try {
-            val fos = FileOutputStream(file)
-            fos.write(content.toByteArray())
-            fos.flush()
-            fos.close()
-            return true
+        return try {
+            FileOutputStream(file, append).use { fos ->
+                fos.write(content.toByteArray(StandardCharsets.UTF_8))
+                fos.flush()
+            }
+            true
         } catch (e: IOException) {
             e.printStackTrace()
+            false
         }
-        return false
     }
 
     fun writeFile(file: File, inputStream: InputStream): Boolean {
         if (!file.exists() || !file.canWrite()) {
             return false
         }
-        try {
-            val fos = FileOutputStream(file)
-            val buffer = ByteArray(1024)
-            var byteCount: Int
-            while (inputStream.read(buffer).also { byteCount = it } != -1) {
-                fos.write(buffer, 0, byteCount)
+        return try {
+            inputStream.use { input ->
+                FileOutputStream(file).use { fos ->
+                    input.copyTo(fos)
+                    fos.flush()
+                }
             }
-            fos.flush()
-            fos.close()
-            inputStream.close()
-            return true
+            true
         } catch (e: IOException) {
             e.printStackTrace()
+            false
         }
-        return false
     }
 
     //修改文件扩展名

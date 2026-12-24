@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -51,8 +52,10 @@ object DataStoreDelegates {
                 it[prefKey] = value
             }
             thisRef.coroutineScope.launch {
-                thisRef.preferencesDataStore.edit {
-                    it[prefKey] = value
+                PreferenceSnapshotCoordinator.getWriteMutex(thisRef.preferencesDataStore).withLock {
+                    thisRef.preferencesDataStore.edit {
+                        it[prefKey] = value
+                    }
                 }
             }
         }
@@ -87,11 +90,13 @@ object DataStoreDelegates {
                 }
             }
             thisRef.coroutineScope.launch {
-                thisRef.preferencesDataStore.edit {
-                    if (value == null) {
-                        it.remove(prefKey)
-                    } else {
-                        it[prefKey] = value
+                PreferenceSnapshotCoordinator.getWriteMutex(thisRef.preferencesDataStore).withLock {
+                    thisRef.preferencesDataStore.edit {
+                        if (value == null) {
+                            it.remove(prefKey)
+                        } else {
+                            it[prefKey] = value
+                        }
                     }
                 }
             }
@@ -123,8 +128,10 @@ object DataStoreDelegates {
                 it[prefKey] = value
             }
             thisRef.coroutineScope.launch {
-                thisRef.preferencesDataStore.edit {
-                    it[prefKey] = value
+                PreferenceSnapshotCoordinator.getWriteMutex(thisRef.preferencesDataStore).withLock {
+                    thisRef.preferencesDataStore.edit {
+                        it[prefKey] = value
+                    }
                 }
             }
         }
@@ -155,8 +162,10 @@ object DataStoreDelegates {
                 it[prefKey] = value
             }
             thisRef.coroutineScope.launch {
-                thisRef.preferencesDataStore.edit {
-                    it[prefKey] = value
+                PreferenceSnapshotCoordinator.getWriteMutex(thisRef.preferencesDataStore).withLock {
+                    thisRef.preferencesDataStore.edit {
+                        it[prefKey] = value
+                    }
                 }
             }
         }
@@ -187,8 +196,10 @@ object DataStoreDelegates {
                 it[prefKey] = value
             }
             thisRef.coroutineScope.launch {
-                thisRef.preferencesDataStore.edit {
-                    it[prefKey] = value
+                PreferenceSnapshotCoordinator.getWriteMutex(thisRef.preferencesDataStore).withLock {
+                    thisRef.preferencesDataStore.edit {
+                        it[prefKey] = value
+                    }
                 }
             }
         }

@@ -8,6 +8,7 @@ import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.SubPostList
 import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
 import com.huanchengfly.tieba.post.models.database.Block
+import kotlinx.coroutines.launch
 import org.litepal.LitePal
 import org.litepal.extension.delete
 import org.litepal.extension.findAllAsync
@@ -48,6 +49,7 @@ object BlockManager {
 
     private val lock = Any()
     private val blockList: MutableList<Block> = CopyOnWriteArrayList()
+    private var localMutationGeneration: Long = 0L
 
     val blackList: List<Block>
         get() = blockList.filter { it.category == Block.CATEGORY_BLACK_LIST }
@@ -86,6 +88,7 @@ object BlockManager {
         if (normalized.type == Block.TYPE_REGEX && !normalized.pattern.isNullOrBlank()) {
             BlockRuleMatcher.evictPattern(normalized.pattern)
         }
+        localMutationGeneration++
         rulesVersion++
         Result.success(normalized)
     }
@@ -98,33 +101,10 @@ object BlockManager {
         block: Block,
         callback: ((Boolean) -> Unit)? = null,
     ) {
-        val (normalized, validation) = validateAndNormalize(block)
-        if (validation is BlockFilterUtil.RuleValidationResult.Invalid) {
-            callback?.invoke(false)
-            return
+        AppCoroutines.ioScope.launch {
+            val result = addBlockValidated(block)
+            callback?.invoke(result.isSuccess)
         }
-        val alreadyExists = synchronized(lock) {
-            BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)
-        }
-        if (alreadyExists) {
-            callback?.invoke(false)
-            return
-        }
-        normalized.saveAsync()
-            .listen { success ->
-                if (success) {
-                    synchronized(lock) {
-                        if (!BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)) {
-                            blockList.add(normalized)
-                            if (normalized.type == Block.TYPE_REGEX && !normalized.pattern.isNullOrBlank()) {
-                                BlockRuleMatcher.evictPattern(normalized.pattern)
-                            }
-                            rulesVersion++
-                        }
-                    }
-                }
-                callback?.invoke(success)
-            }
     }
 
     fun removeBlock(id: Long) = synchronized(lock) {
@@ -134,6 +114,7 @@ object BlockManager {
         if (removed?.type == Block.TYPE_REGEX && !removed.pattern.isNullOrBlank()) {
             BlockRuleMatcher.evictPattern(removed.pattern)
         }
+        localMutationGeneration++
         rulesVersion++
     }
 
@@ -146,12 +127,15 @@ object BlockManager {
             blockList.removeAll { it.category == category }
         }
         BlockRuleMatcher.clearCache()
+        localMutationGeneration++
         rulesVersion++
     }
 
     fun init() {
-        LitePal.findAllAsync<Block>().listen { blocks ->
+        AppCoroutines.ioScope.launch {
             synchronized(lock) {
+                val blocks = runCatching { LitePal.findAll(Block::class.java) }.getOrNull()
+                    ?: return@synchronized
                 blockList.clear()
                 blockList.addAll(blocks)
                 BlockRuleMatcher.clearCache()
@@ -227,6 +211,7 @@ object BlockManager {
 
         blockList.addAll(blocksToSave)
         BlockRuleMatcher.clearCache()
+        localMutationGeneration++
         rulesVersion++
         blocksToSave.size
     }

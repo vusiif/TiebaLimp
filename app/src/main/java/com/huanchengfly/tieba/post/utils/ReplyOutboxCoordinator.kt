@@ -74,11 +74,21 @@ class LitePalDraftOutboxStore : OutboxStore {
     private fun getAllLocked(): List<PendingReplyItem> {
         val rows = LitePal.where("hash like ?", "${DraftHelper.OUTBOX_HASH_PREFIX}%")
             .find(Draft::class.java) ?: return emptyList()
-        return rows.mapNotNull { row ->
-            runCatching {
+        val items = mutableListOf<PendingReplyItem>()
+        for (row in rows) {
+            val parsed = runCatching {
                 GsonUtil.getGson().fromJson(row.content, PendingReplyItem::class.java)
             }.getOrNull()
+            if (parsed != null && !parsed.id.isNullOrBlank()) {
+                items.add(parsed)
+            } else {
+                // Purge corrupted outbox rows so they do not linger permanently
+                runCatching {
+                    LitePal.deleteAll(Draft::class.java, "hash = ?", row.hash)
+                }
+            }
         }
+        return items
     }
 
     private fun putLocked(item: PendingReplyItem) {

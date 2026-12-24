@@ -3,9 +3,10 @@ package com.huanchengfly.tieba.post.utils
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.drawable.toDrawable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
@@ -93,7 +94,6 @@ object EmoticonManager {
         "乖" to "image_emoticon28",
         "睡觉" to "image_emoticon29",
         "惊哭" to "image_emoticon30",
-        "生气" to "image_emoticon31",
         "惊讶" to "image_emoticon32",
         "喷" to "image_emoticon33",
         "爱心" to "image_emoticon34",
@@ -124,13 +124,18 @@ object EmoticonManager {
         "三道杠" to "image_emoticon84",
     )
 
+    private val dataLock = Any()
     private lateinit var contextRef: WeakReference<Context>
-    private val emoticonIds: MutableList<String> = mutableListOf()
-    private val emoticonMapping: MutableMap<String, String> = mutableMapOf()
+
+    @Volatile
+    private var emoticonIds: List<String> = emptyList()
+
+    @Volatile
+    private var emoticonMapping: Map<String, String> = DEFAULT_EMOTICON_MAPPING
     private val idToNameMapping: MutableMap<String, String> = ConcurrentHashMap()
     private val resIdCache: MutableMap<String, Int> = ConcurrentHashMap()
     private val inlineContentCache: MutableMap<Int, Map<String, InlineTextContent>> = ConcurrentHashMap()
-    private val drawableCache: MutableMap<String, Drawable> = mutableMapOf()
+    private val drawableCache: MutableMap<String, Drawable> = ConcurrentHashMap()
     private val coroutineScope: CoroutineScope = AppCoroutines.createSupervisedScope(Dispatchers.IO)
 
     fun getEmoticonInlineContent(
@@ -166,25 +171,31 @@ object EmoticonManager {
     fun init(context: Context) {
         contextRef = WeakReference(context)
         val emoticonCache = getEmoticonDataCache()
-        if (emoticonCache.ids.isEmpty()) {
-            for (i in 1..50) {
-                emoticonIds.add("image_emoticon$i")
+        synchronized(dataLock) {
+            val loadedIds = if (emoticonCache.ids.isEmpty()) {
+                buildList {
+                    for (i in 1..50) {
+                        add("image_emoticon$i")
+                    }
+                    for (i in 61..101) {
+                        add("image_emoticon$i")
+                    }
+                    for (i in 125..137) {
+                        add("image_emoticon$i")
+                    }
+                }
+            } else {
+                emoticonCache.ids.toList()
             }
-            for (i in 61..101) {
-                emoticonIds.add("image_emoticon$i")
+            val loadedMapping = if (emoticonCache.mapping.isEmpty()) {
+                DEFAULT_EMOTICON_MAPPING
+            } else {
+                emoticonCache.mapping.toMap()
             }
-            for (i in 125..137) {
-                emoticonIds.add("image_emoticon$i")
-            }
-        } else {
-            emoticonIds.addAll(emoticonCache.ids)
+            emoticonIds = loadedIds
+            emoticonMapping = loadedMapping
+            loadedMapping.forEach { (name, id) -> idToNameMapping[id] = name }
         }
-        if (emoticonCache.mapping.isEmpty()) {
-            emoticonMapping.putAll(DEFAULT_EMOTICON_MAPPING)
-        } else {
-            emoticonMapping.putAll(emoticonCache.mapping)
-        }
-        emoticonMapping.forEach { (name, id) -> idToNameMapping[id] = name }
         updateCache()
         coroutineScope.launch {
             withContext(Dispatchers.IO) {
@@ -280,10 +291,10 @@ object EmoticonManager {
         if (!emoticonFile.exists()) {
             return null
         }
-        val drawable = BitmapDrawable(
-            getContext().resources,
-            emoticonFile.inputStream()
-        )
+        val bitmap = runCatching {
+            emoticonFile.inputStream().use { BitmapFactory.decodeStream(it) }
+        }.getOrNull() ?: return null
+        val drawable = bitmap.toDrawable(getContext().resources)
         drawableCache[id] = drawable
         return drawable.constantState?.newDrawable()?.mutate() ?: drawable
     }
@@ -337,14 +348,16 @@ object EmoticonManager {
     fun registerEmoticon(id: String, name: String) {
         val realId = if (id == "image_emoticon") "image_emoticon1" else id
         var changed = false
-        if (!emoticonIds.contains(realId)) {
-            emoticonIds.add(realId)
-            changed = true
-        }
-        if (!emoticonMapping.containsKey(name)) {
-            emoticonMapping[name] = realId
-            idToNameMapping[realId] = name
-            changed = true
+        synchronized(dataLock) {
+            if (!emoticonIds.contains(realId)) {
+                emoticonIds = emoticonIds + realId
+                changed = true
+            }
+            if (!emoticonMapping.containsKey(name)) {
+                emoticonMapping = emoticonMapping + (name to realId)
+                idToNameMapping[realId] = name
+                changed = true
+            }
         }
         if (changed) {
             inlineContentCache.clear()
@@ -357,8 +370,6 @@ object EmoticonManager {
     fun clearCache() {
         resIdCache.clear()
         inlineContentCache.clear()
-        synchronized(drawableCache) {
-            drawableCache.clear()
-        }
+        drawableCache.clear()
     }
 }

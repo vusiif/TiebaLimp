@@ -11,7 +11,11 @@ object BlockRuleJsonHelper {
             BlockRuleDto(
                 category = block.category,
                 type = block.type,
-                keywords = if (block.type == Block.TYPE_KEYWORD) block.getKeywords() else null,
+                keywords = if (block.type == Block.TYPE_KEYWORD) {
+                    runCatching { block.getKeywords() }.getOrDefault(emptyList())
+                } else {
+                    null
+                },
                 username = block.username,
                 uid = block.uid,
                 pattern = block.pattern,
@@ -69,6 +73,15 @@ object BlockRuleJsonHelper {
             val category = dto.category.takeIf { it == Block.CATEGORY_BLACK_LIST || it == Block.CATEGORY_WHITE_LIST } ?: continue
             val ruleType = dto.type.takeIf { it in Block.TYPE_KEYWORD..Block.TYPE_IP_REGION } ?: continue
 
+            val cleanedKeywords = if (ruleType == Block.TYPE_KEYWORD) {
+                @Suppress("UNCHECKED_CAST")
+                val rawList = dto.keywords as? List<Any?> ?: continue
+                rawList.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }
+                    .takeIf { it.isNotEmpty() } ?: continue
+            } else {
+                null
+            }
+
             if (ruleType == Block.TYPE_REGEX) {
                 val p = dto.pattern?.trim()
                 if (p.isNullOrBlank() || p.length > 200 || BlockFilterUtil.isDangerousRegexPattern(p) || runCatching { Regex(p) }.isFailure) {
@@ -76,18 +89,21 @@ object BlockRuleJsonHelper {
                 }
             }
 
-            val block = Block(
-                category = category,
-                type = ruleType,
-                keywords = dto.keywords?.let { gson.toJson(it) },
-                username = dto.username?.trim(),
-                uid = dto.uid?.trim(),
-                pattern = dto.pattern?.trim(),
-                minLevel = dto.minLevel ?: 0,
-                ipRegion = dto.ipRegion?.trim(),
-                forum = dto.forum?.trim(),
+            val block = BlockFilterUtil.normalizeBlock(
+                Block(
+                    category = category,
+                    type = ruleType,
+                    keywords = cleanedKeywords?.let { gson.toJson(it) },
+                    username = dto.username,
+                    uid = dto.uid,
+                    pattern = dto.pattern,
+                    minLevel = dto.minLevel ?: 0,
+                    ipRegion = dto.ipRegion,
+                    forum = dto.forum,
+                )
             )
 
+            if (BlockFilterUtil.validateBlockRule(block) is BlockFilterUtil.RuleValidationResult.Invalid) continue
             if (isDuplicateRule(existingList, block) || blocksToSave.any { isDuplicateBetween(it, block) }) continue
 
             blocksToSave.add(block)

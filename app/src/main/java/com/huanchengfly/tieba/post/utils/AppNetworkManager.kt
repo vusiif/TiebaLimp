@@ -3,6 +3,7 @@ package com.huanchengfly.tieba.post.utils
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.util.Log
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
@@ -54,6 +55,23 @@ object AppNetworkManager {
 
                     override fun onLost(network: Network) {
                         Log.d(TAG, "Network lost: $network")
+                        val stillConnected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            runCatching {
+                                val active = cm.activeNetwork
+                                if (active != null && active != network) {
+                                    val caps = cm.getNetworkCapabilities(active)
+                                    caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                                } else {
+                                    false
+                                }
+                            }.getOrDefault(false)
+                        } else {
+                            false
+                        }
+                        if (stillConnected) {
+                            Log.d(TAG, "Active backup network still connected; skipping disconnect state.")
+                            return
+                        }
                         isConnected = false
                         scope.launch {
                             // Purge stale DNS and broken TCP sockets

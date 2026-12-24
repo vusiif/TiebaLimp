@@ -31,7 +31,10 @@ object BlockRuleMatcher {
     private fun getOrParseKeywords(raw: String?): List<String> {
         if (raw.isNullOrBlank()) return emptyList()
         parsedKeywordsCache[raw]?.let { return it }
-        val parsed = runCatching { raw.fromJson<List<String>>() }.getOrNull() ?: emptyList()
+        val parsed = runCatching {
+            val rawList = raw.fromJson<List<String?>>()
+            rawList.mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }
+        }.getOrNull() ?: emptyList()
         return parsedKeywordsCache.putIfAbsent(raw, parsed) ?: parsed
     }
 
@@ -165,7 +168,7 @@ object BlockRuleMatcher {
             if (block.category == Block.CATEGORY_WHITE_LIST && block.type == Block.TYPE_IP_REGION) {
                 if (!BlockFilterUtil.matchesForumScope(block.forum, forumName)) continue
                 val target = block.ipRegion?.trim().orEmpty()
-                if (target.isNotEmpty() && (cleanIp.contains(target, ignoreCase = true) || target.contains(cleanIp, ignoreCase = true))) {
+                if (target.isNotEmpty() && cleanIp.contains(target, ignoreCase = true)) {
                     return FilterResult.Allowed
                 }
             }
@@ -176,7 +179,7 @@ object BlockRuleMatcher {
             if (block.category == Block.CATEGORY_BLACK_LIST && block.type == Block.TYPE_IP_REGION) {
                 if (!BlockFilterUtil.matchesForumScope(block.forum, forumName)) continue
                 val target = block.ipRegion?.trim().orEmpty()
-                if (target.isNotEmpty() && (cleanIp.contains(target, ignoreCase = true) || target.contains(cleanIp, ignoreCase = true))) {
+                if (target.isNotEmpty() && cleanIp.contains(target, ignoreCase = true)) {
                     val forumTag = if (!block.forum.isNullOrBlank()) " (${block.forum}吧)" else ""
                     return FilterResult.Blocked(
                         type = Block.TYPE_IP_REGION,
@@ -277,7 +280,7 @@ object BlockRuleMatcher {
                 it.category == Block.CATEGORY_WHITE_LIST && it.type == Block.TYPE_IP_REGION &&
                         BlockFilterUtil.matchesForumScope(it.forum, trimmedForum) &&
                         !it.ipRegion.isNullOrBlank() &&
-                        (cleanIp.contains(it.ipRegion.trim(), ignoreCase = true) || it.ipRegion.trim().contains(cleanIp, ignoreCase = true))
+                        cleanIp.contains(it.ipRegion.trim(), ignoreCase = true)
             }
             if (ipWhitelistRule != null) {
                 isIpWhitelisted = true

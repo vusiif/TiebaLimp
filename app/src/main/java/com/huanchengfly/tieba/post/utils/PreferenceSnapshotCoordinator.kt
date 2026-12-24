@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Collections
@@ -28,9 +29,16 @@ object PreferenceSnapshotCoordinator {
 
     private val dataStoreSnapshots = ConcurrentHashMap<DataStore<Preferences>, AtomicReference<Preferences>>()
     private val initialLoads = ConcurrentHashMap<DataStore<Preferences>, CompletableDeferred<Preferences>>()
+    private val writeMutexes = ConcurrentHashMap<DataStore<Preferences>, Mutex>()
     private val listeningDataStores = Collections.synchronizedSet(
         Collections.newSetFromMap(WeakHashMap<DataStore<Preferences>, Boolean>())
     )
+
+    internal fun getWriteMutex(dataStore: DataStore<Preferences>): Mutex {
+        writeMutexes[dataStore]?.let { return it }
+        val created = Mutex()
+        return writeMutexes.putIfAbsent(dataStore, created) ?: created
+    }
 
     private fun getOrCreateRef(dataStore: DataStore<Preferences>): AtomicReference<Preferences> {
         dataStoreSnapshots[dataStore]?.let { return it }
@@ -149,5 +157,6 @@ object PreferenceSnapshotCoordinator {
         listeningDataStores.clear()
         initialLoads.values.forEach { it.cancel() }
         initialLoads.clear()
+        writeMutexes.clear()
     }
 }

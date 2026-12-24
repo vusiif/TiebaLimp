@@ -4,8 +4,10 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.huanchengfly.tieba.post.App
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -106,15 +108,25 @@ object SwrCacheManager {
         timestamp: Long = System.currentTimeMillis()
     ) {
         val entry = CacheEntry(data, timestamp, ttlMillis)
-        memoryCache[key] = entry
-
-        val file = getCacheFile(key) ?: return
+        val file = getCacheFile(key)
+        if (file == null) {
+            memoryCache[key] = entry
+            return
+        }
+        val lock = lockForFile(file)
+        synchronized(lock) {
+            memoryCache[key] = entry
+            runCatching {
+                val bytes = serializer(data)
+                writeToDiskLocked(file, bytes, timestamp, ttlMillis)
+            }.onFailure {
+                Log.w(TAG, "Failed to persist SWR cache entry to disk for key: $key", it)
+            }
+        }
         runCatching {
-            val bytes = serializer(data)
-            writeToDisk(file, bytes, timestamp, ttlMillis)
             maybeEnforceDiskCacheQuota(file.parentFile, System.currentTimeMillis())
         }.onFailure {
-            Log.w(TAG, "Failed to persist SWR cache entry to disk for key: $key", it)
+            Log.w(TAG, "Failed to enforce SWR disk cache quota", it)
         }
     }
 
@@ -146,6 +158,11 @@ object SwrCacheManager {
             val entry = CacheEntry(data, diskPayload.timestamp, diskPayload.ttlMillis)
             memoryCache[key] = entry
             entry
+        }.onFailure {
+            Log.w(TAG, "Failed to deserialize SWR cache entry for key: $key, deleting corrupt file", it)
+            synchronized(lockForFile(file)) {
+                runCatching { file.delete() }
+            }
         }.getOrNull()
     }
 
@@ -271,62 +288,69 @@ object SwrCacheManager {
         }.getOrNull()
     }
 
-    private fun writeToDisk(file: File, bytes: ByteArray, timestamp: Long, ttlMillis: Long) {
-        synchronized(lockForFile(file)) {
-            val parent = file.parentFile ?: return
-            if (!parent.exists()) parent.mkdirs()
-            val tempFile = File(parent, "${file.name}.${Thread.currentThread().id}.${System.nanoTime()}.tmp")
-            var renamed = false
-            try {
-                FileOutputStream(tempFile).use { fos ->
-                    DataOutputStream(fos).use { dos ->
-                        dos.writeInt(MAGIC_HEADER)
-                        dos.writeLong(timestamp)
-                        dos.writeLong(ttlMillis)
-                        dos.write(bytes)
-                        dos.flush()
-                    }
+    private fun writeToDiskLocked(file: File, bytes: ByteArray, timestamp: Long, ttlMillis: Long) {
+        val parent = file.parentFile ?: return
+        if (!parent.exists()) parent.mkdirs()
+        val tempFile = File(parent, "${file.name}.${Thread.currentThread().id}.${System.nanoTime()}.tmp")
+        var renamed = false
+        try {
+            FileOutputStream(tempFile).use { fos ->
+                DataOutputStream(fos).use { dos ->
+                    dos.writeInt(MAGIC_HEADER)
+                    dos.writeLong(timestamp)
+                    dos.writeLong(ttlMillis)
+                    dos.write(bytes)
+                    dos.flush()
+                }
+            }
+            renamed = tempFile.renameTo(file)
+            if (!renamed) {
+                if (file.exists()) {
+                    file.delete()
                 }
                 renamed = tempFile.renameTo(file)
-                if (!renamed) {
-                    if (file.exists()) {
-                        file.delete()
-                    }
-                    renamed = tempFile.renameTo(file)
-                }
-                if (!renamed) {
-                    throw IOException("Failed to rename temp SWR cache file ${tempFile.name} to ${file.name}")
-                }
-            } finally {
-                if (!renamed && tempFile.exists()) {
-                    runCatching { tempFile.delete() }
-                }
+            }
+            if (!renamed) {
+                throw IOException("Failed to rename temp SWR cache file ${tempFile.name} to ${file.name}")
+            }
+        } finally {
+            if (!renamed && tempFile.exists()) {
+                runCatching { tempFile.delete() }
             }
         }
     }
 
     private fun readFromDisk(file: File, staleTolerateMillis: Long): DiskPayload? {
         return synchronized(lockForFile(file)) {
-            if (!file.exists() || !file.isFile || file.length() < 20) return@synchronized null
-            var shouldDeleteExpired = false
+            if (!file.exists() || !file.isFile) return@synchronized null
+            if (file.length() < 20) {
+                runCatching { file.delete() }
+                return@synchronized null
+            }
+            var shouldDelete = false
             val payload = runCatching {
                 FileInputStream(file).use { fis ->
                     DataInputStream(fis).use { dis ->
                         val magic = dis.readInt()
-                        if (magic != MAGIC_HEADER) return@runCatching null
+                        if (magic != MAGIC_HEADER) {
+                            shouldDelete = true
+                            return@runCatching null
+                        }
                         val timestamp = dis.readLong()
                         val ttlMillis = dis.readLong()
                         val age = System.currentTimeMillis() - timestamp
                         if (age > staleTolerateMillis) {
-                            shouldDeleteExpired = true
+                            shouldDelete = true
                             return@runCatching null
                         }
                         val payloadBytes = dis.readBytes()
                         DiskPayload(payloadBytes, timestamp, ttlMillis)
                     }
                 }
+            }.onFailure {
+                shouldDelete = true
             }.getOrNull()
-            if (shouldDeleteExpired) {
+            if (shouldDelete) {
                 runCatching { file.delete() }
             }
             payload
@@ -352,7 +376,9 @@ object SwrCacheManager {
         emitStaleFirst: Boolean = true,
         onRevalidationError: ((Throwable) -> Unit)? = null,
     ): Flow<T> = flow {
-        val cached = get(key, deserializer, staleTolerateMillis)
+        val cached = withContext(Dispatchers.IO) {
+            get(key, deserializer, staleTolerateMillis)
+        }
         var hasEmittedCached = false
 
         if (cached != null && emitStaleFirst) {
@@ -365,7 +391,9 @@ object SwrCacheManager {
 
         try {
             fetcher().collect { freshData ->
-                put(key, freshData, serializer, ttlMillis)
+                withContext(Dispatchers.IO) {
+                    put(key, freshData, serializer, ttlMillis)
+                }
                 emit(freshData)
             }
         } catch (e: Throwable) {

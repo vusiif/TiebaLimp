@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.repository
 
 import com.huanchengfly.tieba.post.api.TiebaApi
 import com.huanchengfly.tieba.post.api.models.protos.personalized.PersonalizedResponse
+import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.SwrCacheManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,23 +21,26 @@ object PersonalizedRepository {
             .personalizedProtoFlow(loadType, page)
             .map { response ->
                 val liveThreadIds =
-                    response.data_?.thread_list?.filter { it.ala_info != null }?.map { it.id }
-                        ?: emptyList()
+                    response.data_?.thread_list?.asSequence()
+                        ?.filter { it.ala_info != null }
+                        ?.map { it.id }
+                        ?.toSet()
+                        ?: emptySet()
                 response.copy(
                     data_ = response.data_?.copy(
-                        thread_list = response.data_.thread_list.filter { !liveThreadIds.contains(it.id) },
+                        thread_list = response.data_.thread_list.filter { it.id !in liveThreadIds },
                         thread_personalized = response.data_.thread_personalized.filter {
-                            !liveThreadIds.contains(
-                                it.tid
-                            )
+                            it.tid !in liveThreadIds
                         }
                     )
                 )
             }
 
         return if (loadType == 1 && page == 1) {
+            val uid = AccountUtil.getUid()?.takeIf { it.isNotBlank() } ?: "guest"
+            val key = "${uid}_$KEY_PERSONALIZED_FEED"
             SwrCacheManager.flowWithSwr(
-                key = KEY_PERSONALIZED_FEED,
+                key = key,
                 fetcher = { baseFlow },
                 serializer = { it.encode() },
                 deserializer = { PersonalizedResponse.ADAPTER.decode(it) },

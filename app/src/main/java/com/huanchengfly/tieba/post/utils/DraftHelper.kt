@@ -257,4 +257,8 @@ object DraftHelper {
             }
         }
     }
+
+    fun clearMemoryCache() {
+        memoryCache.clear()
+    }
 }

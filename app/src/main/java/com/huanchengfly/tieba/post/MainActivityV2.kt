@@ -166,13 +166,11 @@ class MainActivityV2 : BaseComposeActivity() {
         return false
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent?.let {
-            setIntent(it)
-            if (!checkIntent(it)) {
-                myNavController?.handleDeepLink(it)
-            }
+        setIntent(intent)
+        if (!checkIntent(intent)) {
+            myNavController?.handleDeepLink(intent)
         }
     }
 

@@ -327,7 +327,7 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
                     HorizontalPager(
                         state = pagerState,
                         key = { "${items[it].picId}_${items[it].postId}" },
-                        beyondBoundsPageCount = 1,
+                        beyondViewportPageCount = 1,
                     ) {
                         val item = items[it]
                         ViewPhoto(

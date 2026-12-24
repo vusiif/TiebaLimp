@@ -4,7 +4,6 @@ plugins {
     autowire(libs.plugins.com.android.application)
     autowire(libs.plugins.kotlin.android)
     autowire(libs.plugins.kotlin.compose)
-    autowire(libs.plugins.kotlin.kapt)
     autowire(libs.plugins.kotlin.serialization)
     autowire(libs.plugins.kotlin.parcelize)
     autowire(libs.plugins.hilt.android)
@@ -111,9 +110,6 @@ android {
     }
     lint {
         baseline = file("lint-baseline.xml")
-        // Work around upstream UAST NullPointerException in Compose 1.6 lint detector under AGP 8.13+
-        // (ComposableUtilsKt.isComposable: null cannot be cast to org.jetbrains.uast.UParameter).
-        disable += "CoroutineCreationDuringComposition"
     }
     namespace = "com.huanchengfly.tieba.post"
     applicationVariants.configureEach {
@@ -160,9 +156,9 @@ dependencies {
     api(wire.runtime)
 
     implementation(hilt.android)
-    kapt(hilt.compiler)
+    ksp(hilt.compiler)
     implementation(androidx.hilt.navigation.compose)
-    kapt(androidx.hilt.compiler)
+    ksp(androidx.hilt.compiler)
 
     implementation(accompanist.drawablepainter)
 

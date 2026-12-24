@@ -49,6 +49,52 @@ object TiebaUtil {
         }
     }
 
+    @JvmStatic
+    fun currentSignDayKey(calendar: Calendar = Calendar.getInstance()): Int {
+        return calendar.get(Calendar.YEAR) * 1000 + calendar.get(Calendar.DAY_OF_YEAR)
+    }
+
+    private fun scheduleAlarmSafe(
+        alarmManager: AlarmManager,
+        triggerAtMillis: Long,
+        pendingIntent: PendingIntent
+    ) {
+        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        if (canExact) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.setExact(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                }
+                return
+            } catch (e: SecurityException) {
+                Log.w("TiebaUtil", "Exact alarm permission revoked, falling back to inexact alarm", e)
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent
+            )
+        } else {
+            alarmManager.set(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent
+            )
+        }
+    }
+
     fun initAutoSign(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val autoSign = context.appPreferences.autoSign
@@ -56,7 +102,7 @@ object TiebaUtil {
             context,
             0,
             Intent(context, AutoSignAlarm::class.java),
-            pendingIntentFlagImmutable()
+            PendingIntent.FLAG_UPDATE_CURRENT or pendingIntentFlagImmutable()
         )
         if (autoSign) {
             val autoSignTimeStr = context.appPreferences.autoSignTime ?: "09:00"
@@ -72,19 +118,7 @@ object TiebaUtil {
             if (calendar.timeInMillis <= System.currentTimeMillis()) {
                 calendar.add(Calendar.DAY_OF_YEAR, 1)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            } else {
-                alarmManager.setExact(
-                    AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            }
+            scheduleAlarmSafe(alarmManager, calendar.timeInMillis, pendingIntent)
         } else {
             alarmManager.cancel(pendingIntent)
         }
@@ -92,23 +126,22 @@ object TiebaUtil {
 
     @JvmStatic
     fun startSign(context: Context): Boolean {
-        context.appPreferences.signDay = Calendar.getInstance()[Calendar.DAY_OF_MONTH]
+        val prefs = context.appPreferences
+        prefs.signDay = currentSignDayKey()
         val intent = Intent()
             .setClassName(
                 context.packageName,
                 "${context.packageName}.services.OKSignService"
             )
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .setAction(OKSignService.ACTION_START_SIGN)
+            .putExtra(OKSignService.EXTRA_USE_OFFICIAL_OKSIGN, prefs.oksignUseOfficialOksign)
+            .putExtra(OKSignService.EXTRA_SLOW_MODE, prefs.oksignSlowMode)
         return runCatching {
             ContextCompat.startForegroundService(context, intent)
             true
         }.getOrElse { e ->
             Log.e("TiebaUtil", "startForegroundService failed: ${e.message}", e)
-            runCatching {
-                context.startService(intent)
-                true
-            }.getOrDefault(false)
+            false
         }
     }
 
@@ -141,17 +174,19 @@ object TiebaUtil {
         postId: String,
     ) {
         val dialog = LoadingDialog(context).apply { show() }
-        TiebaApi.getInstance()
-            .checkReportPostAsync(postId)
-            .doIfSuccess {
-                dialog.dismiss()
-                navigator.navigate(
-                    WebViewPageDestination(it.data.url)
-                )
-            }
-            .doIfFailure {
-                dialog.dismiss()
-                context.toastShort(R.string.toast_load_failed)
-            }
+        try {
+            TiebaApi.getInstance()
+                .checkReportPostAsync(postId)
+                .doIfSuccess {
+                    navigator.navigate(
+                        WebViewPageDestination(it.data.url)
+                    )
+                }
+                .doIfFailure {
+                    context.toastShort(R.string.toast_load_failed)
+                }
+        } finally {
+            dialog.dismiss()
+        }
     }
 }

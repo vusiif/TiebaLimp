@@ -80,6 +80,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivityV2 : BaseComposeActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val newMessageReceiver: BroadcastReceiver = NewMessageReceiver()
+    private var isNewMessageReceiverRegistered = false
 
     private val notificationCountFlow: MutableSharedFlow<Int> =
         MutableSharedFlow(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -152,6 +153,10 @@ class MainActivityV2 : BaseComposeActivity() {
 
     private fun checkIntent(intent: Intent): Boolean {
         if (MainActivityIntentDispatcher.isTiebaDispatchIntent(intent)) {
+            val data = intent.data
+            if (data?.path.equals("/frs", ignoreCase = true) && data?.getQueryParameter("kw").isNullOrBlank()) {
+                return false
+            }
             val resolvedDirection = MainActivityIntentDispatcher.resolveDirection(intent)
             if (resolvedDirection != null) {
                 navigate(resolvedDirection)
@@ -164,6 +169,7 @@ class MainActivityV2 : BaseComposeActivity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         intent?.let {
+            setIntent(it)
             if (!checkIntent(it)) {
                 myNavController?.handleDeepLink(it)
             }
@@ -204,12 +210,15 @@ class MainActivityV2 : BaseComposeActivity() {
     override fun onStart() {
         super.onStart()
         runCatching {
-            ContextCompat.registerReceiver(
-                this,
-                newMessageReceiver,
-                newIntentFilter(NotifyJobService.ACTION_NEW_MESSAGE),
-                ContextCompat.RECEIVER_NOT_EXPORTED
-            )
+            if (!isNewMessageReceiverRegistered) {
+                ContextCompat.registerReceiver(
+                    this,
+                    newMessageReceiver,
+                    newIntentFilter(NotifyJobService.ACTION_NEW_MESSAGE),
+                    ContextCompat.RECEIVER_NOT_EXPORTED
+                )
+                isNewMessageReceiverRegistered = true
+            }
             lifecycleScope.launch(Dispatchers.IO) {
                 JobServiceUtil.scheduleNotifyJob(this@MainActivityV2)
             }
@@ -217,6 +226,16 @@ class MainActivityV2 : BaseComposeActivity() {
         handler.postDelayed({
             requestNotificationPermission()
         }, 100)
+    }
+
+    override fun onStop() {
+        if (isNewMessageReceiverRegistered) {
+            runCatching {
+                unregisterReceiver(newMessageReceiver)
+            }
+            isNewMessageReceiverRegistered = false
+        }
+        super.onStop()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

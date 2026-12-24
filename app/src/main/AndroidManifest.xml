@@ -24,6 +24,7 @@
     <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT" />
     <uses-permission android:name="com.android.launcher.permission.READ_SETTINGS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <supports-screens
@@ -82,8 +83,6 @@
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <category android:name="android.intent.category.LAUNCHER" />
-
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
@@ -280,7 +279,9 @@
             android:process=":crash"
             android:theme="@style/Theme.NewAppTheme" />
 
-        <receiver android:name=".receivers.AutoSignAlarm" />
+        <receiver
+            android:name=".receivers.AutoSignAlarm"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

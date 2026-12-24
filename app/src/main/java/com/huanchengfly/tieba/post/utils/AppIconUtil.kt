@@ -72,10 +72,10 @@ object AppIconUtil {
             return
         }
 
+        // Enable target icon FIRST so launcher never sees zero enabled LAUNCHER components
+        context.packageManager.enableComponent(ComponentName(context, newIcon))
         LauncherIcons.ICONS.forEach {
-            if (it == newIcon) {
-                context.packageManager.enableComponent(ComponentName(context, it))
-            } else {
+            if (it != newIcon) {
                 context.packageManager.disableComponent(ComponentName(context, it))
             }
         }

@@ -47,6 +47,8 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
 
     private var signJob: Job? = null
     private var lastSignData: SignDataBean? = null
+    @Volatile
+    private var latestStartId: Int = -1
 
     private val notificationManager: NotificationManagerCompat by lazy {
         NotificationManagerCompat.from(this)
@@ -56,11 +58,14 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.i(TAG, "onStartCommand")
+        latestStartId = startId
         if (intent?.action == ACTION_START_SIGN) {
             if (signJob?.isActive == true) {
                 Log.i(TAG, "Signing already in progress, ignoring duplicate start request")
                 return START_NOT_STICKY
             }
+            val useOfficialOksign = intent.getBooleanExtra(EXTRA_USE_OFFICIAL_OKSIGN, true)
+            val slowMode = intent.getBooleanExtra(EXTRA_SLOW_MODE, true)
             val notification = buildNotification(
                 getString(R.string.title_loading_data),
                 getString(R.string.text_please_wait)
@@ -82,7 +87,7 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                 false
             }
             if (!started) {
-                stopSelf(startId)
+                stopSelf()
                 return START_NOT_STICKY
             }
 
@@ -93,7 +98,9 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                     try {
                         SingleAccountSigner(
                             this@OKSignService,
-                            loginInfo
+                            loginInfo,
+                            useOfficialOksign = useOfficialOksign,
+                            slowMode = slowMode
                         )
                             .apply {
                                 setProgressListener(this@OKSignService)
@@ -116,24 +123,25 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                         )
                     } finally {
                         signJob = null
-                        stopSelf(startId)
+                        stopSelf(latestStartId)
                     }
                 }
             } else {
                 updateNotification(
                     getString(R.string.title_oksign_fail),
-                    getString(R.string.text_login_first)
+                    getString(R.string.text_login_first),
+                    isOngoing = false
                 )
                 runCatching {
                     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
                 }
-                stopSelf(startId)
+                stopSelf(latestStartId)
             }
         } else {
             runCatching {
                 ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             }
-            stopSelf(startId)
+            stopSelf(latestStartId)
         }
         return START_NOT_STICKY
     }
@@ -204,7 +212,7 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                                     this@OKSignService,
                                     0,
                                     intent,
-                                    pendingIntentFlagImmutable()
+                                    PendingIntent.FLAG_UPDATE_CURRENT or pendingIntentFlagImmutable()
                                 )
                             )
                         }
@@ -223,12 +231,6 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                 }
                 notification
             }
-        }
-    }
-
-    private fun clearNotification() {
-        runCatching {
-            notificationManager.cancel(NOTIFICATION_ID)
         }
     }
 
@@ -332,5 +334,7 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
         const val ACTION_SIGN_SUCCESS_ALL =
             "com.huanchengfly.tieba.post.service.action.SIGN_SUCCESS_ALL"
         const val ACTION_START_SIGN = "com.huanchengfly.tieba.post.service.action.ACTION_SIGN_START"
+        const val EXTRA_USE_OFFICIAL_OKSIGN = "extra_use_official_oksign"
+        const val EXTRA_SLOW_MODE = "extra_slow_mode"
     }
 }

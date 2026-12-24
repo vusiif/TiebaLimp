@@ -9,6 +9,7 @@ import android.os.Process
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,12 +60,17 @@ class CrashRecoveryActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_CRASH_REPORT = "extra_crash_report"
+        const val EXTRA_CRASH_FILE_PATH = "extra_crash_file_path"
         const val EXTRA_IS_CRASH_LOOP = "extra_is_crash_loop"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val report = intent.getStringExtra(EXTRA_CRASH_REPORT) ?: "No crash report available"
+        val report = AppCrashManager.readCrashReportFromPath(
+            filePath = intent.getStringExtra(EXTRA_CRASH_FILE_PATH),
+            fallback = intent.getStringExtra(EXTRA_CRASH_REPORT)
+        )
         val isCrashLoop = intent.getBooleanExtra(EXTRA_IS_CRASH_LOOP, false)
 
         setContent {
@@ -144,6 +151,7 @@ fun CrashRecoveryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .systemBarsPadding()
             .padding(16.dp)
     ) {
         // Scrollable content area

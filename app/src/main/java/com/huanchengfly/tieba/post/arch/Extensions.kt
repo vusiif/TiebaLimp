@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.hilt.navigation.HiltViewModelFactory
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -62,23 +63,20 @@ inline fun <reified Event : UiEvent> Flow<UiEvent>.onEvent(
     noinline listener: suspend (Event) -> Unit
 ) {
     val currentListener = rememberUpdatedState(listener)
+    val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
-    DisposableEffect(key1 = this) {
-        with(coroutineScope) {
-            val job = launch {
-                this@onEvent
-                    .filterIsInstance<Event>()
-                    .cancellable()
-                    .flowOn(Dispatchers.IO)
-                    .collect {
-                        launch {
-                            currentListener.value(it)
-                        }
-                    }
-            }
-
-            onDispose { job.cancel() }
+    DisposableEffect(key1 = this, key2 = lifecycleOwner) {
+        val job = coroutineScope.launch {
+            this@onEvent
+                .filterIsInstance<Event>()
+                .cancellable()
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+                .collect {
+                    currentListener.value(it)
+                }
         }
+
+        onDispose { job.cancel() }
     }
 }
 
@@ -87,17 +85,16 @@ inline fun <reified Event : UiEvent> BaseViewModel<*, *, *, *>.onEvent(
     noinline listener: suspend (Event) -> Unit
 ) {
     val currentListener = rememberUpdatedState(listener)
+    val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
-    DisposableEffect(key1 = this) {
+    DisposableEffect(key1 = this, key2 = lifecycleOwner) {
         val job = coroutineScope.launch {
             uiEventFlow
                 .filterIsInstance<Event>()
                 .cancellable()
-                .flowOn(Dispatchers.IO)
+                .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
                 .collect {
-                    coroutineScope.launch {
-                        currentListener.value(it)
-                    }
+                    currentListener.value(it)
                 }
         }
 

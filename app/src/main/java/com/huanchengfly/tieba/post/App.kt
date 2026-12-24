@@ -33,6 +33,7 @@ import com.huanchengfly.tieba.post.utils.AppDatabaseManager
 import com.huanchengfly.tieba.post.utils.AppIconUtil
 import com.huanchengfly.tieba.post.utils.AppMemoryManager
 import com.huanchengfly.tieba.post.utils.AppNetworkManager
+import com.huanchengfly.tieba.post.utils.AppPreferencesUtils
 import com.huanchengfly.tieba.post.utils.AppStartupProfiler
 import com.huanchengfly.tieba.post.utils.BlockManager
 import com.huanchengfly.tieba.post.utils.BlockRuleMatcher
@@ -99,6 +100,7 @@ class App : Application(), SketchFactory {
             INSTANCE = this
             super.onCreate()
             LitePal.initialize(this)
+            AppDatabaseManager.prepareWal(this)
             AccountUtil.init(this)
             Config.init(this)
             val cachedUa = SharedPreferencesUtil.get(this, SharedPreferencesUtil.SP_WEBVIEW_INFO)
@@ -188,7 +190,7 @@ class App : Application(), SketchFactory {
         if (isIsolatedProcess) {
             return resources
         }
-        val fontScale = appPreferences.fontScale
+        val fontScale = AppPreferencesUtils.getCachedFontScaleSync(this)
         if (resources.configuration.fontScale != fontScale) {
             val configuration = resources.configuration
             configuration.fontScale = fontScale

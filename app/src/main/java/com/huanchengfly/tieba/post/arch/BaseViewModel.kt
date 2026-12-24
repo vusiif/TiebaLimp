@@ -127,6 +127,7 @@ abstract class BaseViewModel<
         > :
     ViewModel() {
 
+    @Volatile
     var initialized = false
 
     private val _internalUiEventFlow: MutableSharedFlow<UiEvent> =

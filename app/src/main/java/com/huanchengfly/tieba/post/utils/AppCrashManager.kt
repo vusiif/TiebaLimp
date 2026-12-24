@@ -25,9 +25,11 @@ import kotlin.system.exitProcess
 object AppCrashManager : Thread.UncaughtExceptionHandler {
     private const val TAG = "AppCrashManager"
     const val SP_NAME = "crash_recovery"
+    const val RESET_FLAG_FILE_NAME = "crash_recovery_reset.flag"
     const val KEY_LAST_CRASH_TIME = "last_crash_time"
     const val KEY_CRASH_COUNT = "crash_count"
     const val KEY_IS_CRASH_LOOP = "is_crash_loop"
+    private const val MAX_FALLBACK_REPORT_CHARS = 2048
 
     // Continuous crash window: 60 seconds
     const val CRASH_LOOP_WINDOW_MS = 60_000L
@@ -45,10 +47,76 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
         Thread.setDefaultUncaughtExceptionHandler(this)
     }
 
+    internal fun markResetRequestedInDir(filesDir: File) {
+        runCatching {
+            val flagFile = File(filesDir, RESET_FLAG_FILE_NAME)
+            flagFile.writeText(System.currentTimeMillis().toString())
+        }
+    }
+
+    internal fun consumeResetFlagInDir(filesDir: File): Boolean {
+        return runCatching {
+            val flagFile = File(filesDir, RESET_FLAG_FILE_NAME)
+            if (flagFile.exists()) {
+                flagFile.delete()
+                true
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+    }
+
+    internal fun trimHistoricalCrashLogs(dir: File, maxKeep: Int = 5) {
+        val files = dir.listFiles()
+            ?.filter { it.isFile && it.name != "latest_crash.txt" }
+            ?.sortedByDescending { it.lastModified() }
+        if (files != null && files.size > maxKeep) {
+            files.drop(maxKeep).forEach { runCatching { it.delete() } }
+        }
+    }
+
+    /**
+     * Writes a cross-process flag file requesting the main process to reset crash-loop state
+     * on next startup (avoids writing MODE_PRIVATE SharedPreferences from ':crash').
+     */
+    fun markResetRequested(context: Context) {
+        markResetRequestedInDir(context.filesDir)
+    }
+
+    /**
+     * Consumes the cross-process reset flag file if present and clears SP state in the caller process.
+     */
+    fun consumeResetFlag(context: Context): Boolean {
+        val consumed = runCatching { consumeResetFlagInDir(context.filesDir) }.getOrDefault(false)
+        if (consumed) {
+            markAppStartedSuccessfully(context)
+        }
+        return consumed
+    }
+
+    /**
+     * Reads a crash report from disk path, falling back to a provided inline string if unavailable.
+     */
+    fun readCrashReportFromPath(filePath: String?, fallback: String? = null): String {
+        if (!filePath.isNullOrBlank()) {
+            val fromFile = runCatching {
+                val file = File(filePath)
+                if (file.exists() && file.isFile) file.readText() else null
+            }.getOrNull()
+            if (!fromFile.isNullOrBlank()) {
+                return fromFile
+            }
+        }
+        return fallback?.takeIf { it.isNotBlank() } ?: "No crash report available"
+    }
+
     /**
      * Resets crash count once the app runs stably for an initial grace period.
      */
     fun markAppStartedSuccessfully(context: Context) {
+        runCatching {
+            File(context.filesDir, RESET_FLAG_FILE_NAME).delete()
+        }
         runCatching {
             val sp = context.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
             sp.edit()
@@ -90,6 +158,7 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
      */
     fun recordCrashAndCheckLoop(context: Context, now: Long = System.currentTimeMillis()): Boolean {
         return runCatching {
+            consumeResetFlag(context)
             val sp = context.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
             val lastCrashTime = sp.getLong(KEY_LAST_CRASH_TIME, 0L)
             val prevCount = sp.getInt(KEY_CRASH_COUNT, 0)
@@ -154,11 +223,8 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
             val dir = File(context.filesDir, "crash_logs")
             if (!dir.exists()) dir.mkdirs()
 
-            // Keep at most 5 historical logs
-            val files = dir.listFiles()?.sortedByDescending { it.lastModified() }
-            if (files != null && files.size > 5) {
-                files.drop(5).forEach { runCatching { it.delete() } }
-            }
+            // Keep at most 5 historical crash logs (excluding latest_crash.txt)
+            trimHistoricalCrashLogs(dir, maxKeep = 5)
 
             val file = File(dir, "crash_${System.currentTimeMillis()}.txt")
             file.writeText(report)
@@ -197,8 +263,8 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
             }
         }
         runCatching {
-            // 4. Reset crash count
-            markAppStartedSuccessfully(context)
+            // 4. Signal main process to reset crash-loop counter via flag file
+            markResetRequested(context)
         }
     }
 
@@ -213,11 +279,15 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
             val app = App.INSTANCE
             val isLoop = recordCrashAndCheckLoop(app)
             val report = buildCrashReport(app, e, isLoop)
-            saveCrashReportToDisk(app, report)
+            val savedFile = saveCrashReportToDisk(app, report)
 
-            // Launch CrashRecoveryActivity in :crash process
+            // Launch CrashRecoveryActivity in :crash process; pass file path to avoid Binder size limit
             val intent = Intent(app, CrashRecoveryActivity::class.java).apply {
-                putExtra(CrashRecoveryActivity.EXTRA_CRASH_REPORT, report)
+                if (savedFile != null) {
+                    putExtra(CrashRecoveryActivity.EXTRA_CRASH_FILE_PATH, savedFile.absolutePath)
+                } else {
+                    putExtra(CrashRecoveryActivity.EXTRA_CRASH_REPORT, report.take(MAX_FALLBACK_REPORT_CHARS))
+                }
                 putExtra(CrashRecoveryActivity.EXTRA_IS_CRASH_LOOP, isLoop)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             }

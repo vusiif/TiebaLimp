@@ -20,12 +20,13 @@ import java.util.concurrent.ThreadLocalRandom
 import kotlin.properties.Delegates
 
 abstract class IOKSigner(
-    context: Context
+    context: Context,
+    private val slowMode: Boolean = true,
 ) {
     private val contextWeakReference: WeakReference<Context> = WeakReference(context)
 
-    val context: Context
-        get() = contextWeakReference.get()!!
+    val context: Context?
+        get() = contextWeakReference.get()
 
     abstract suspend fun start(): Boolean
 
@@ -35,7 +36,7 @@ abstract class IOKSigner(
     }
 
     fun getSignDelay(): Long {
-        return if (context.appPreferences.oksignSlowMode) {
+        return if (slowMode) {
             ThreadLocalRandom.current().nextInt(3500, 8000).toLong()
         } else {
             2000
@@ -89,8 +90,10 @@ class MultiAccountSigner(
 
 class SingleAccountSigner(
     context: Context,
-    private val account: Account
-) : IOKSigner(context) {
+    private val account: Account,
+    private val useOfficialOksign: Boolean = true,
+    slowMode: Boolean = true,
+) : IOKSigner(context, slowMode) {
     companion object {
         const val TAG = "SingleAccountSigner"
 
@@ -157,7 +160,7 @@ class SingleAccountSigner(
             .zip(
                 TiebaApi.getInstance().forumRecommendFlow()
             ) { getForumListBean, forumRecommendBean ->
-                val useMSign = context.appPreferences.oksignUseOfficialOksign
+                val useMSign = useOfficialOksign
                 val mSignLevel = getForumListBean.level.toIntOrNull() ?: 0
                 val mSignMax = getForumListBean.msignStepNum.toIntOrNull() ?: 0
                 signData.addAll(
@@ -215,7 +218,21 @@ class SingleAccountSigner(
                     .onEmpty {
                         result = true
                     }
-                    .flatMapConcat { signFlow(it) }
+                    .flatMapConcat { item ->
+                        signFlow(item)
+                            .catch { e ->
+                                if (e is kotlinx.coroutines.CancellationException) throw e
+                                withContext(Dispatchers.Main) {
+                                    mProgressListener?.onFailure(
+                                        position,
+                                        totalCount,
+                                        e.getErrorCode(),
+                                        e.getErrorMessage()
+                                    )
+                                }
+                                delay(getSignDelay())
+                            }
+                    }
             }
             .catch { e ->
                 result = false

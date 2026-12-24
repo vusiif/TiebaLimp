@@ -62,9 +62,19 @@ class ImageUploader(
             .filter { it.size == filePaths.size }
     }
 
+    private fun calculateInSampleSize(width: Int, height: Int, maxDim: Int): Int {
+        var inSampleSize = 1
+        while (width / inSampleSize > maxDim * 2 || height / inSampleSize > maxDim * 2) {
+            inSampleSize *= 2
+        }
+        return inSampleSize
+    }
+
     private suspend fun compressImage(
         filePath: String,
-        isOriginImage: Boolean
+        isOriginImage: Boolean,
+        outWidth: Int,
+        outHeight: Int,
     ): File {
         val originFile = File(filePath)
         val fileLength = originFile.length()
@@ -72,33 +82,53 @@ class ImageUploader(
         val tempFile = withContext(Dispatchers.IO) {
             File.createTempFile("temp", ".tmp")
         }
-        withContext<Unit>(Dispatchers.IO) {
-            if (isOriginImage && fileLength <= maxSize) {
-                originFile.copyTo(tempFile, true)
-                ExifUtil.sanitizeExif(tempFile)
-            } else {
-                val bitmap = BitmapFactory.decodeFile(filePath)
-                val firstCompressResult = ImageUtil.compressImage(bitmap, quality = 95)
-                tempFile.writeBytes(firstCompressResult)
-                if (firstCompressResult.size > maxSize) {
-                    // 压缩尺寸至 1080P
-                    val width = bitmap.width
-                    val height = bitmap.height
-                    val scale = if (width > height) {
-                        1080f / width
-                    } else {
-                        1080f / height
+        try {
+            withContext<Unit>(Dispatchers.IO) {
+                if (isOriginImage && fileLength <= maxSize) {
+                    originFile.copyTo(tempFile, true)
+                    ExifUtil.sanitizeExif(tempFile)
+                } else {
+                    val targetMaxDim = if (isOriginImage) 2160 else 1080
+                    val decodeOptions = BitmapFactory.Options().apply {
+                        inSampleSize = calculateInSampleSize(outWidth, outHeight, targetMaxDim)
                     }
-                    if (scale < 1) {
-                        val newWidth = (width * scale).toInt()
-                        val newHeight = (height * scale).toInt()
-                        val newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
-                        tempFile.writeBytes(ImageUtil.compressImage(newBitmap, quality = 95))
+                    val bitmap = BitmapFactory.decodeFile(filePath, decodeOptions)
+                        ?: throw IllegalStateException("无法解码图片")
+                    var newBitmap: Bitmap? = null
+                    try {
+                        val firstCompressResult = ImageUtil.compressImage(bitmap, quality = 95)
+                        tempFile.writeBytes(firstCompressResult)
+                        if (firstCompressResult.size > maxSize) {
+                            // 压缩尺寸至 1080P
+                            val width = bitmap.width
+                            val height = bitmap.height
+                            val scale = if (width > height) {
+                                1080f / width
+                            } else {
+                                1080f / height
+                            }
+                            if (scale < 1f) {
+                                val newWidth = (width * scale).toInt().coerceAtLeast(1)
+                                val newHeight = (height * scale).toInt().coerceAtLeast(1)
+                                newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
+                                tempFile.writeBytes(ImageUtil.compressImage(newBitmap, quality = 95))
+                            }
+                        }
+                    } finally {
+                        if (newBitmap != null && newBitmap !== bitmap) {
+                            newBitmap.recycle()
+                        }
+                        bitmap.recycle()
                     }
                 }
             }
+            return tempFile
+        } catch (t: Throwable) {
+            withContext(Dispatchers.IO) {
+                tempFile.delete()
+            }
+            throw t
         }
-        return tempFile
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -113,62 +143,63 @@ class ImageUploader(
         val width = option.outWidth
         val height = option.outHeight
         check(width > 0 && height > 0) { "图片宽高不正确" }
-        val file = compressImage(filePath, isOriginImage)
-        val fileLength = file.length()
-        val maxSize = if (isOriginImage) ORIGIN_IMAGE_MAX_SIZE else IMAGE_MAX_SIZE
-        check(fileLength <= maxSize) { "图片大小超过限制" }
-        val fileMd5 = MD5Util.toMd5(file)
-        val isMultipleChunkSize = fileLength % chunkSize == 0L
-        val totalChunkNum = fileLength / chunkSize + if (isMultipleChunkSize) 0 else 1
-        val picWatermarkType =
-            App.INSTANCE.appPreferences.picWatermarkType ?: PIC_WATER_TYPE_FORUM_NAME
-        val requestBodies = (0 until totalChunkNum).map { chunk ->
-            val isFinish = chunk == totalChunkNum - 1
-            val curChunkSize = if (isFinish) {
-                if (isMultipleChunkSize) {
-                    chunkSize
-                } else {
-                    fileLength % chunkSize
+        val file = compressImage(filePath, isOriginImage, width, height)
+        try {
+            val fileLength = file.length()
+            val maxSize = if (isOriginImage) ORIGIN_IMAGE_MAX_SIZE else IMAGE_MAX_SIZE
+            check(fileLength <= maxSize) { "图片大小超过限制" }
+            val fileMd5 = MD5Util.toMd5(file)
+            val isMultipleChunkSize = fileLength % chunkSize == 0L
+            val totalChunkNum = fileLength / chunkSize + if (isMultipleChunkSize) 0 else 1
+            val picWatermarkType =
+                App.INSTANCE.appPreferences.picWatermarkType ?: PIC_WATER_TYPE_FORUM_NAME
+            return (0 until totalChunkNum).asFlow()
+                .flatMapConcat { chunk ->
+                    val isFinish = chunk == totalChunkNum - 1
+                    val curChunkSize = if (isFinish) {
+                        if (isMultipleChunkSize) {
+                            chunkSize
+                        } else {
+                            fileLength % chunkSize
+                        }
+                    } else {
+                        chunkSize
+                    }.toInt()
+                    val chunkBytes = ByteArray(curChunkSize)
+                    withContext(Dispatchers.IO) {
+                        RandomAccessFile(file, "r").use {
+                            it.seek(chunk * chunkSize.toLong())
+                            it.readFully(chunkBytes)
+                        }
+                    }
+                    val body = buildMultipartBody(BOUNDARY) {
+                        setType(MyMultipartBody.FORM)
+                        addFormDataPart("alt", "json")
+                        addFormDataPart("chunkNo", "${chunk + 1}")
+                        if (forumName.isNotEmpty()) addFormDataPart("forum_name", forumName)
+                        addFormDataPart("groupId", "1")
+                        addFormDataPart("height", "$height")
+                        addFormDataPart("isFinish", isFinish.booleanToString())
+                        addFormDataPart("is_bjh", "0")
+                        addFormDataPart("pic_water_type", picWatermarkType)
+                        addFormDataPart("resourceId", "$fileMd5$chunkSize")
+                        addFormDataPart("saveOrigin", isOriginImage.booleanToString())
+                        addFormDataPart("size", "$fileLength")
+                        if (forumName.isNotEmpty()) addFormDataPart("small_flow_fname", forumName)
+                        addFormDataPart("width", "$width")
+                        addFormDataPart("chunk", "file", chunkBytes.toRequestBody())
+                    }
+                    RetrofitTiebaApi.OFFICIAL_TIEBA_API.uploadPicture(body)
                 }
-            } else {
-                chunkSize
-            }.toInt()
-            val chunkBytes = ByteArray(curChunkSize)
+                .catch {
+                    throw UploadPictureFailedException(it.getErrorCode(), it.getErrorMessage())
+                }
+                .last()
+        } finally {
             withContext(Dispatchers.IO) {
-                RandomAccessFile(file, "r").use {
-                    it.seek(chunk * chunkSize.toLong())
-                    it.read(chunkBytes)
-                }
-            }
-            buildMultipartBody(BOUNDARY) {
-                setType(MyMultipartBody.FORM)
-                addFormDataPart("alt", "json")
-                addFormDataPart("chunkNo", "${chunk + 1}")
-                if (forumName.isNotEmpty()) addFormDataPart("forum_name", forumName)
-                addFormDataPart("groupId", "1")
-                addFormDataPart("height", "$height")
-                addFormDataPart("isFinish", isFinish.booleanToString())
-                addFormDataPart("is_bjh", "0")
-                addFormDataPart("pic_water_type", picWatermarkType)
-                addFormDataPart("resourceId", "$fileMd5$chunkSize")
-                addFormDataPart("saveOrigin", isOriginImage.booleanToString())
-                addFormDataPart("size", "$fileLength")
-                if (forumName.isNotEmpty()) addFormDataPart("small_flow_fname", forumName)
-                addFormDataPart("width", "$width")
-                addFormDataPart("chunk", "file", chunkBytes.toRequestBody())
+                file.delete()
             }
         }
-        return requestBodies.asFlow()
-            .flatMapConcat { RetrofitTiebaApi.OFFICIAL_TIEBA_API.uploadPicture(it) }
-            .catch {
-                throw UploadPictureFailedException(it.getErrorCode(), it.getErrorMessage())
-            }
-            .onCompletion {
-                withContext(Dispatchers.IO) {
-                    file.delete()
-                }
-            }
-            .last()
     }
 }
 

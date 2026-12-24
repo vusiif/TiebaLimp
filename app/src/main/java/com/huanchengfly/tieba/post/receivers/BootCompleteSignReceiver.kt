@@ -1,53 +1,44 @@
 package com.huanchengfly.tieba.post.receivers
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.huanchengfly.tieba.post.pendingIntentFlagImmutable
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.TiebaUtil
 import com.huanchengfly.tieba.post.utils.Util
 import com.huanchengfly.tieba.post.utils.appPreferences
-import java.util.Calendar
+import kotlinx.coroutines.launch
 
 class BootCompleteSignReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        runCatching {
-            if (Intent.ACTION_BOOT_COMPLETED == intent.action) {
-                val autoSign = context.appPreferences.autoSign
-                if (autoSign) {
-                    val autoSignTimeStr = context.appPreferences.autoSignTime ?: "09:00"
-                    if (Util.getTimeInMillis(autoSignTimeStr) > System.currentTimeMillis()) {
-                        TiebaUtil.initAutoSign(context)
-                    } else {
-                        val signDay = context.appPreferences.signDay
-                        if (signDay != Calendar.getInstance()[Calendar.DAY_OF_MONTH]) {
-                            TiebaUtil.startSign(context)
+        if (Intent.ACTION_BOOT_COMPLETED != intent.action) {
+            return
+        }
+        val appContext = context.applicationContext ?: context
+        val pendingResult = goAsync()
+        AppCoroutines.ioScope.launch {
+            try {
+                runCatching {
+                    val autoSign = appContext.appPreferences.autoSign
+                    if (autoSign) {
+                        val autoSignTimeStr = appContext.appPreferences.autoSignTime ?: "09:00"
+                        if (Util.getTimeInMillis(autoSignTimeStr) > System.currentTimeMillis()) {
+                            TiebaUtil.initAutoSign(appContext)
+                        } else {
+                            val signDay = appContext.appPreferences.signDay
+                            if (signDay != TiebaUtil.currentSignDayKey()) {
+                                TiebaUtil.startSign(appContext)
+                            }
+                            TiebaUtil.initAutoSign(appContext)
                         }
-                        val alarmManager =
-                            context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
-                        val time = Util.time2Calendar(autoSignTimeStr).apply {
-                            add(Calendar.DAY_OF_MONTH, 1)
-                        }.timeInMillis
-                        val pendingIntent = PendingIntent.getBroadcast(
-                            context,
-                            0,
-                            Intent(context, AutoSignAlarm::class.java),
-                            pendingIntentFlagImmutable()
-                        )
-                        alarmManager?.setRepeating(
-                            AlarmManager.RTC_WAKEUP,
-                            time,
-                            AlarmManager.INTERVAL_DAY,
-                            pendingIntent
-                        )
                     }
+                }.onFailure { e ->
+                    Log.e(TAG, "BootCompleteSignReceiver execution failed", e)
                 }
+            } finally {
+                pendingResult.finish()
             }
-        }.onFailure { e ->
-            Log.e(TAG, "BootCompleteSignReceiver execution failed", e)
         }
     }
 

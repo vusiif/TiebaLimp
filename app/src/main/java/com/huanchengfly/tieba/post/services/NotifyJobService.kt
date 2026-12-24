@@ -140,7 +140,7 @@ class NotifyJobService : JobService() {
                             Intent(ACTION_NEW_MESSAGE)
                                 .setPackage(packageName)
                                 .putExtra("channel", CHANNEL_AT)
-                                .putExtra("count", atMe)
+                                .putExtra("count", atCount)
                         )
                         if (canNotify) {
                             updateNotification(
@@ -203,7 +203,7 @@ class NotifyJobService : JobService() {
                         this,
                         0,
                         intent,
-                        pendingIntentFlagImmutable()
+                        PendingIntent.FLAG_UPDATE_CURRENT or pendingIntentFlagImmutable()
                     )
                 )
                 .setColor(color)

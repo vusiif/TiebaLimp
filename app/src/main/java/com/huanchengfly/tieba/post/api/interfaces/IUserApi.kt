@@ -4,80 +4,10 @@ import com.huanchengfly.tieba.post.api.models.*
 import com.huanchengfly.tieba.post.api.models.protos.getUserInfo.GetUserInfoResponse
 import com.huanchengfly.tieba.post.api.models.protos.profile.ProfileResponse
 import com.huanchengfly.tieba.post.api.models.protos.userPost.UserPostResponse
-import com.huanchengfly.tieba.post.api.retrofit.ApiResult
-import com.huanchengfly.tieba.post.models.MyInfoBean
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
-import retrofit2.Call
 import java.io.File
 
 interface IUserApi {
-    /**
-     * 查看用户关注的吧列表
-     *
-     * @param uid 用户 ID
-     * @param page 分页页码（从 1 开始）
-     */
-    fun userLikeForum(
-        uid: String,
-        page: Int = 1
-    ): Call<UserLikeForumBean>
-    /**
-     * 查看用户的所有主题贴/回复
-     *
-     * @param uid 用户 ID
-     * @param page 分页页码（从 1 开始）
-     * @param isThread 是否查看主题贴
-     */
-    fun userPost(
-        uid: String,
-        page: Int = 1,
-        isThread: Boolean = true
-    ): Call<UserPostBean>
-    /**
-     * 用户信息
-     *
-     * @param uid 用户 ID
-     */
-    fun profile(
-        uid: String
-    ): Call<ProfileBean>
-    /**
-     * 用户信息（Flow）
-     *
-     * @param uid 用户 ID
-     */
-    fun profileFlow(
-        uid: String
-    ): Flow<Profile>
-    /**
-     * 用户信息（异步）
-     */
-    fun myProfileAsync(): Deferred<ApiResult<com.huanchengfly.tieba.post.api.models.web.Profile>>
-    /**
-     * 关注用户（web 接口）
-     *
-     * **需登录**
-     *
-     * @param portrait 头像
-     * @param tbs tbs
-     */
-    fun follow(
-        portrait: String,
-        tbs: String
-    ): Call<CommonResponse>
-    /**
-     * 取关用户（web 接口）
-     *
-     * **需登录**
-     *
-     * @param portrait 头像
-     * @param tbs tbs
-     */
-    fun unfollow(
-        portrait: String,
-        tbs: String
-    ): Call<CommonResponse>
     /**
      * 关注用户（客户端接口）
      *
@@ -102,30 +32,6 @@ interface IUserApi {
         portrait: String,
         tbs: String
     ): Flow<CommonResponse>
-    /**
-     * 登录用户信息
-     *
-     * @param cookie 登录 Cookie 信息
-     */
-    fun myInfo(
-        cookie: String
-    ): Call<MyInfoBean>
-    /**
-     * 登录用户信息
-     *
-     * @param cookie 登录 Cookie 信息
-     */
-    fun myInfoAsync(
-        cookie: String
-    ): Deferred<ApiResult<MyInfoBean>>
-    /**
-     * 登录用户信息
-     *
-     * @param cookie 登录 Cookie 信息
-     */
-    fun myInfoFlow(
-        cookie: String
-    ): Flow<MyInfoBean>
     /**
      * 获得当前用户昵称（需登录）
      */

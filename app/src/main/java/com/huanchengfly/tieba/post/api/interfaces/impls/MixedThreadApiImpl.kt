@@ -10,11 +10,9 @@ import com.huanchengfly.tieba.post.api.getScreenWidth
 import com.huanchengfly.tieba.post.api.interfaces.IThreadApi
 import com.huanchengfly.tieba.post.api.models.AgreeBean
 import com.huanchengfly.tieba.post.api.models.CheckReportBean
-import com.huanchengfly.tieba.post.api.models.CollectDataBean
 import com.huanchengfly.tieba.post.api.models.CommonResponse
 import com.huanchengfly.tieba.post.api.models.NewCollectDataBean
 import com.huanchengfly.tieba.post.api.models.PicPageBean
-import com.huanchengfly.tieba.post.api.models.SubFloorListBean
 import com.huanchengfly.tieba.post.api.models.ThreadContentBean
 import com.huanchengfly.tieba.post.api.models.ThreadStoreBean
 import com.huanchengfly.tieba.post.api.models.protos.addPost.AddPostRequest
@@ -39,19 +37,6 @@ import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
 
 internal object MixedThreadApiImpl : IThreadApi {
-    override fun opAgree(
-        threadId: String,
-        postId: String,
-        opType: Int
-    ): Call<AgreeBean> =
-        RetrofitTiebaApi.MINI_TIEBA_API.agree(postId, threadId, op_type = opType)
-
-    override fun disagree(
-        threadId: String,
-        postId: String,
-        opType: Int
-    ): Call<AgreeBean> = RetrofitTiebaApi.MINI_TIEBA_API.disagree(postId, threadId, op_type = opType)
-
     override fun opAgreeFlow(
         threadId: String,
         postId: String,
@@ -67,12 +52,6 @@ internal object MixedThreadApiImpl : IThreadApi {
             agreeType = agreeType
         )
 
-    override fun disagreeFlow(
-        threadId: String,
-        postId: String,
-        opType: Int
-    ): Flow<AgreeBean> = RetrofitTiebaApi.MINI_TIEBA_API.disagreeFlow(postId, threadId, op_type = opType)
-
     override fun addPollPostFlow(
         threadId: String,
         forumId: String,
@@ -81,32 +60,6 @@ internal object MixedThreadApiImpl : IThreadApi {
         threadId = threadId,
         forumId = forumId,
         options = options,
-    )
-
-    override fun floor(
-        threadId: String, page: Int, postId: String?, subPostId: String?
-    ): Call<SubFloorListBean> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.floor(threadId, page, postId, subPostId)
-
-    override fun picPage(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        seeLz: Boolean,
-        picId: String,
-        picIndex: String,
-        objType: String,
-        prev: Boolean
-    ): Call<PicPageBean> = RetrofitTiebaApi.MINI_TIEBA_API.picPage(
-        forumId,
-        forumName,
-        threadId,
-        picId,
-        picIndex,
-        objType,
-        prev = if (prev) 10 else 0,
-        next = if (prev) 0 else 10,
-        not_see_lz = if (seeLz) 0 else 1
     )
 
     override fun picPageFlow(
@@ -130,14 +83,6 @@ internal object MixedThreadApiImpl : IThreadApi {
         not_see_lz = if (seeLz) 0 else 1
     )
 
-    override fun delThread(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String
-    ): Call<CommonResponse> =
-        RetrofitTiebaApi.MINI_TIEBA_API.delThread(forumId, forumName, threadId, tbs)
-
     override fun delThreadFlow(
         forumId: Long,
         forumName: String,
@@ -155,27 +100,6 @@ internal object MixedThreadApiImpl : IThreadApi {
                 deleteMyThread = if (delMyThread) 1 else 0,
                 isFrsMask = if (isHide) 1 else 0
             )
-
-    override fun delPost(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        postId: String,
-        tbs: String,
-        isFloor: Boolean,
-        delMyPost: Boolean
-    ): Call<CommonResponse> =
-        RetrofitTiebaApi.MINI_TIEBA_API.delPost(
-            forumId,
-            forumName,
-            threadId,
-            postId,
-            tbs,
-            is_floor = if (isFloor) 1 else 0,
-            src = if (isFloor) 3 else 1,
-            is_vip_del = if (delMyPost) 0 else 1,
-            delete_my_post = if (delMyPost) 1 else 0
-        )
 
     override fun delPostFlow(
         forumId: Long,
@@ -199,21 +123,11 @@ internal object MixedThreadApiImpl : IThreadApi {
                 tbs = tbs
             )
 
-    override fun threadStore(page: Int, pageSize: Int): Call<ThreadStoreBean> =
-        RetrofitTiebaApi.NEW_TIEBA_API.threadStore(
-            pageSize,
-            pageSize * page,
-            AccountUtil.getUid()
-        )
-
     override fun threadStoreFlow(page: Int, pageSize: Int): Flow<ThreadStoreBean> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.threadStoreFlow(
             pageSize,
             pageSize * page
         )
-
-    override fun removeStore(threadId: String, tbs: String): Call<CommonResponse> =
-        RetrofitTiebaApi.NEW_TIEBA_API.removeStore(threadId, tbs)
 
     override fun removeStoreFlow(
         threadId: Long,
@@ -223,35 +137,11 @@ internal object MixedThreadApiImpl : IThreadApi {
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.removeStoreFlow(
             threadId.toString(),
             forumId.toString(),
-            tbs ?: AccountUtil.getLoginInfo()!!.tbs
+            tbs ?: AccountUtil.getLoginInfo()?.tbs.orEmpty()
         )
 
     override fun removeStoreFlow(threadId: String): Flow<CommonResponse> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.removeStoreFlow(threadId)
-
-    override fun addStore(threadId: String, postId: String, tbs: String): Call<CommonResponse> =
-        RetrofitTiebaApi.NEW_TIEBA_API.addStore(
-            listOf(
-                CollectDataBean(
-                    threadId,
-                    postId,
-                    "0",
-                    "0"
-                )
-            ).toJson(),
-            tbs
-        )
-
-    override fun addStoreAsync(threadId: Long, postId: Long): Deferred<ApiResult<CommonResponse>> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.addStoreAsync(
-            listOf(
-                NewCollectDataBean(
-                    threadId.toString(),
-                    postId.toString(),
-                    status = 1
-                )
-            ).toJson()
-        )
 
     override fun addStoreFlow(threadId: Long, postId: Long): Flow<CommonResponse> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.addStoreFlow(
@@ -283,42 +173,6 @@ internal object MixedThreadApiImpl : IThreadApi {
         r = if (reverse) "1" else null,
         lz = if (seeLz) 1 else 0
     )
-
-    override fun threadContentAsync(
-        threadId: String,
-        page: Int,
-        seeLz: Boolean,
-        reverse: Boolean
-    ): Deferred<ApiResult<ThreadContentBean>> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.threadContentAsync(
-            threadId,
-            page,
-            last = if (reverse) "1" else null,
-            r = if (reverse) "1" else null,
-            lz = if (seeLz) 1 else 0
-        )
-
-    override fun threadContentAsync(
-        threadId: String,
-        postId: String?,
-        seeLz: Boolean,
-        reverse: Boolean
-    ): Deferred<ApiResult<ThreadContentBean>> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.threadContentAsync(
-            threadId,
-            postId,
-            last = if (reverse) "1" else null,
-            r = if (reverse) "1" else null,
-            lz = if (seeLz) 1 else 0
-        )
-
-    override fun checkReportPost(postId: String): Call<CheckReportBean> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.checkReport(
-            category = "1",
-            reportParam = mapOf(
-                "pid" to postId
-            )
-        )
 
     override fun checkReportPostAsync(postId: String): Deferred<ApiResult<CheckReportBean>> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.checkReportAsync(

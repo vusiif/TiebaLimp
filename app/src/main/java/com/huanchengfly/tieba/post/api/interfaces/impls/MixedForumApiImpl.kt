@@ -41,21 +41,12 @@ import com.huanchengfly.tieba.post.api.models.protos.getLevelInfo.GetLevelInfoRe
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoRequest
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoRequestData
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoResponse
-import com.huanchengfly.tieba.post.api.models.web.ForumHome
-import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
 import com.huanchengfly.tieba.post.api.urlEncode
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
 
 internal object MixedForumApiImpl : IForumApi {
-    override fun forumRecommend(): Call<ForumRecommend> =
-        RetrofitTiebaApi.MINI_TIEBA_API.forumRecommend()
-
-    override fun forumRecommendAsync(): Deferred<ApiResult<ForumRecommend>> =
-        RetrofitTiebaApi.MINI_TIEBA_API.forumRecommendAsync()
-
     override fun forumRecommendFlow(): Flow<ForumRecommend> =
         RetrofitTiebaApi.MINI_TIEBA_API.forumRecommendFlow()
 
@@ -64,35 +55,6 @@ internal object MixedForumApiImpl : IForumApi {
     ): Call<ForumPageBean> =
         RetrofitTiebaApi.MINI_TIEBA_API.forumPage(forumName, page, sortType.value, goodClassifyId)
 
-    override fun forumPageAsync(
-        forumName: String,
-        page: Int,
-        sortType: ForumSortType,
-        goodClassifyId: String?
-    ): Deferred<ApiResult<ForumPageBean>> =
-        RetrofitTiebaApi.MINI_TIEBA_API.forumPageAsync(
-            forumName,
-            page,
-            sortType.value,
-            goodClassifyId
-        )
-
-    override fun forumHomeAsync(sortType: Int, page: Int): Deferred<ApiResult<ForumHome>> {
-        return RetrofitTiebaApi.WEB_TIEBA_API.getForumHomeAsync(
-            sortType,
-            page,
-            20,
-            "",
-            ""
-        )
-    }
-
-    override fun unlikeForum(
-        forumId: String,
-        forumName: String,
-        tbs: String
-    ): Call<CommonResponse> = RetrofitTiebaApi.MINI_TIEBA_API.unlikeForum(forumId, forumName, tbs)
-
     override fun unlikeForumFlow(
         forumId: String,
         forumName: String,
@@ -100,20 +62,12 @@ internal object MixedForumApiImpl : IForumApi {
     ): Flow<CommonResponse> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.unfavolike(forumId, forumName, tbs)
 
-    override fun likeForum(
-        forumId: String, forumName: String, tbs: String
-    ): Call<LikeForumResultBean> =
-        RetrofitTiebaApi.MINI_TIEBA_API.likeForum(forumId, forumName, tbs)
-
     override fun likeForumFlow(
         forumId: String,
         forumName: String,
         tbs: String
     ): Flow<LikeForumResultBean> =
         RetrofitTiebaApi.MINI_TIEBA_API.likeForumFlow(forumId, forumName, tbs)
-
-    override fun signAsync(forumName: String, tbs: String): Deferred<ApiResult<SignResultBean>> =
-        RetrofitTiebaApi.MINI_TIEBA_API.signAsync(forumName, tbs)
 
     override fun signFlow(forumId: String, forumName: String, tbs: String): Flow<SignResultBean> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.signFlow(forumId, forumName, tbs)

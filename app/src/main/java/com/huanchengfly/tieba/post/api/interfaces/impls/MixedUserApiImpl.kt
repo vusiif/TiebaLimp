@@ -14,11 +14,8 @@ import com.huanchengfly.tieba.post.api.models.CommonResponse
 import com.huanchengfly.tieba.post.api.models.FollowBean
 import com.huanchengfly.tieba.post.api.models.InitNickNameBean
 import com.huanchengfly.tieba.post.api.models.LoginBean
-import com.huanchengfly.tieba.post.api.models.Profile
-import com.huanchengfly.tieba.post.api.models.ProfileBean
 import com.huanchengfly.tieba.post.api.models.Sync
 import com.huanchengfly.tieba.post.api.models.UserLikeForumBean
-import com.huanchengfly.tieba.post.api.models.UserPostBean
 import com.huanchengfly.tieba.post.api.models.protos.getUserInfo.GetUserInfoRequest
 import com.huanchengfly.tieba.post.api.models.protos.getUserInfo.GetUserInfoRequestData
 import com.huanchengfly.tieba.post.api.models.protos.getUserInfo.GetUserInfoResponse
@@ -28,69 +25,14 @@ import com.huanchengfly.tieba.post.api.models.protos.profile.ProfileResponse
 import com.huanchengfly.tieba.post.api.models.protos.userPost.UserPostRequest
 import com.huanchengfly.tieba.post.api.models.protos.userPost.UserPostRequestData
 import com.huanchengfly.tieba.post.api.models.protos.userPost.UserPostResponse
-import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
 import com.huanchengfly.tieba.post.api.retrofit.body.MyMultipartBody
-import com.huanchengfly.tieba.post.models.MyInfoBean
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import java.io.File
-import java.net.URLEncoder
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 import okhttp3.RequestBody.Companion.asRequestBody
-import retrofit2.Call
 
 internal object MixedUserApiImpl : IUserApi {
-    override fun myProfileAsync(): Deferred<ApiResult<com.huanchengfly.tieba.post.api.models.web.Profile>> =
-        RetrofitTiebaApi.WEB_TIEBA_API.myProfileAsync("json", "", "")
-
-    override fun userLikeForum(
-        uid: String, page: Int
-    ): Call<UserLikeForumBean> {
-        val myUid = AccountUtil.getUid()
-        return RetrofitTiebaApi.MINI_TIEBA_API.userLikeForum(
-            page = page,
-            uid = myUid,
-            friendUid = if (!TextUtils.equals(uid, myUid)) uid else null,
-            is_guest = if (!TextUtils.equals(uid, myUid)) "1" else null
-
-        )
-    }
-
-    override fun userPost(
-        uid: String, page: Int, isThread: Boolean
-    ): Call<UserPostBean> =
-        RetrofitTiebaApi.MINI_TIEBA_API.userPost(uid, page, if (isThread) 1 else 0)
-
-    override fun profile(uid: String): Call<ProfileBean> =
-        RetrofitTiebaApi.MINI_TIEBA_API.profile(uid)
-
-    override fun profileFlow(uid: String): Flow<Profile> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.profileFlow(uid)
-
-    override fun follow(
-        portrait: String, tbs: String
-    ): Call<CommonResponse> = RetrofitTiebaApi.WEB_TIEBA_API.follow(
-        "https://tieba.baidu.com/i/?portrait=${
-            URLEncoder.encode(
-                portrait,
-                "UTF-8"
-            )
-        }&cuid=&auth=&uid=&ssid=&from=&uid=&pu=&bd_page_type=2&auth=&originid=&mo_device=1&tbs=${tbs}&action=follow&op=follow"
-    )
-
-    override fun unfollow(
-        portrait: String,
-        tbs: String
-    ): Call<CommonResponse> = RetrofitTiebaApi.WEB_TIEBA_API.follow(
-        "https://tieba.baidu.com/i/?portrait=${
-            URLEncoder.encode(
-                portrait,
-                "UTF-8"
-            )
-        }&cuid=&auth=&uid=&ssid=&from=&uid=&pu=&bd_page_type=2&auth=&originid=&mo_device=1&tbs=${tbs}&action=follow&op=unfollow"
-    )
-
     override fun followFlow(
         portrait: String,
         tbs: String
@@ -100,15 +42,6 @@ internal object MixedUserApiImpl : IUserApi {
         portrait: String,
         tbs: String
     ): Flow<CommonResponse> = RetrofitTiebaApi.OFFICIAL_TIEBA_API.unfollowFlow(portrait, tbs)
-
-    override fun myInfo(cookie: String): Call<MyInfoBean> =
-        RetrofitTiebaApi.WEB_TIEBA_API.myInfo(cookie)
-
-    override fun myInfoAsync(cookie: String): Deferred<ApiResult<MyInfoBean>> =
-        RetrofitTiebaApi.WEB_TIEBA_API.myInfoAsync(cookie)
-
-    override fun myInfoFlow(cookie: String): Flow<MyInfoBean> =
-        RetrofitTiebaApi.WEB_TIEBA_API.myInfoFlow(cookie)
 
     override fun initNickNameFlow(): Flow<InitNickNameBean> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.initNickNameFlow()
@@ -215,7 +148,7 @@ internal object MixedUserApiImpl : IUserApi {
     }
 
     override fun getUserInfoFlow(): Flow<GetUserInfoResponse> {
-        return getUserInfoFlow(AccountUtil.getUid()!!.toLong(), null, null)
+        return getUserInfoFlow(AccountUtil.getUid()?.toLongOrNull() ?: 0L, null, null)
     }
 
     override fun getUserInfoFlow(

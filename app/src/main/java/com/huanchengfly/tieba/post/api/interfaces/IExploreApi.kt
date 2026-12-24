@@ -5,33 +5,10 @@ import com.huanchengfly.tieba.post.api.models.protos.hotThreadList.HotThreadList
 import com.huanchengfly.tieba.post.api.models.protos.personalized.PersonalizedResponse
 import com.huanchengfly.tieba.post.api.models.protos.topicList.TopicListResponse
 import com.huanchengfly.tieba.post.api.models.protos.userLike.UserLikeResponse
-import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.models.DislikeBean
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
-import retrofit2.Call
 
 interface IExploreApi {
-    /**
-     * 个性推荐（每页 15 贴）
-     *
-     * @param loadType 加载类型（1 - 下拉刷新 2 - 加载更多）
-     * @param page 分页页码
-     */
-    fun personalized(
-        loadType: Int,
-        page: Int = 1
-    ): Call<PersonalizedBean>
-    /**
-     * 个性推荐（每页 15 贴）
-     *
-     * @param loadType 加载类型（1 - 下拉刷新 2 - 加载更多）
-     * @param page 分页页码
-     */
-    fun personalizedAsync(
-        loadType: Int,
-        page: Int = 1
-    ): Deferred<ApiResult<PersonalizedBean>>
     /**
      * 个性推荐（每页 15 贴）
      *
@@ -58,19 +35,6 @@ interface IExploreApi {
      * **需登录**
      *
      * @param dislikeBean “不感兴趣”信息 [com.huanchengfly.tieba.post.models.DislikeBean]
-     * @param stoken stoken
-     */
-    fun submitDislike(
-        dislikeBean: DislikeBean,
-        stoken: String
-    ): Call<CommonResponse>
-    /**
-     * 推荐“不感兴趣”
-     *
-     * **需登录**
-     *
-     * @param dislikeBean “不感兴趣”信息 [com.huanchengfly.tieba.post.models.DislikeBean]
-     * @param stoken stoken
      */
     fun submitDislikeFlow(
         dislikeBean: DislikeBean

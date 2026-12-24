@@ -10,25 +10,10 @@ import com.huanchengfly.tieba.post.api.models.protos.getForumDetail.GetForumDeta
 import com.huanchengfly.tieba.post.api.models.protos.getHistoryForum.GetHistoryForumResponse
 import com.huanchengfly.tieba.post.api.models.protos.getLevelInfo.GetLevelInfoResponse
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoResponse
-import com.huanchengfly.tieba.post.api.models.web.ForumHome
-import com.huanchengfly.tieba.post.api.retrofit.ApiResult
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
 
 interface IForumApi {
-    /**
-     * 关注吧列表
-     *
-     * **需登录**
-     */
-    fun forumRecommend(): Call<ForumRecommend>
-    /**
-     * 关注吧列表
-     *
-     * **需登录**
-     */
-    fun forumRecommendAsync(): Deferred<ApiResult<ForumRecommend>>
     /**
      * 关注吧列表
      *
@@ -49,44 +34,6 @@ interface IForumApi {
         sortType: ForumSortType = ForumSortType.REPLY_TIME,
         goodClassifyId: String? = null
     ): Call<ForumPageBean>
-    /**
-     * 吧页面（异步）
-     *
-     * @param forumName 吧名
-     * @param page 分页页码（从 1 开始）
-     * @param sortType 排序类型 [com.huanchengfly.tieba.api.ForumSortType]
-     * @param goodClassifyId 精品贴分类 ID
-     */
-    fun forumPageAsync(
-        forumName: String,
-        page: Int = 1,
-        sortType: ForumSortType = ForumSortType.REPLY_TIME,
-        goodClassifyId: String? = null
-    ): Deferred<ApiResult<ForumPageBean>>
-    /**
-     * 获取首页关注吧列表（网页版接口）
-     *
-     * @param sortType 排序方式（0 = 等级排序，1 = 关注顺序）
-     * @param page 分页页码（从 0 开始）
-     */
-    fun forumHomeAsync(
-        sortType: Int,
-        page: Int = 0
-    ): Deferred<ApiResult<ForumHome>>
-    /**
-     * 取关一个吧
-     *
-     * **需登录**
-     *
-     * @param forumId 吧 ID
-     * @param forumName 吧名
-     * @param tbs tbs（长）
-     */
-    fun unlikeForum(
-        forumId: String,
-        forumName: String,
-        tbs: String
-    ): Call<CommonResponse>
     /**
      * 取关一个吧
      *
@@ -110,37 +57,11 @@ interface IForumApi {
      * @param forumName 吧名
      * @param tbs tbs（长）
      */
-    fun likeForum(
-        forumId: String,
-        forumName: String,
-        tbs: String
-    ): Call<LikeForumResultBean>
-    /**
-     * 关注一个吧
-     *
-     * **需登录**
-     *
-     * @param forumId 吧 ID
-     * @param forumName 吧名
-     * @param tbs tbs（长）
-     */
     fun likeForumFlow(
         forumId: String,
         forumName: String,
         tbs: String
     ): Flow<LikeForumResultBean>
-    /**
-     * 吧签到
-     *
-     * **需登录**
-     *
-     * @param forumName 吧名
-     * @param tbs tbs
-     */
-    fun signAsync(
-        forumName: String,
-        tbs: String
-    ): Deferred<ApiResult<SignResultBean>>
     /**
      * 吧签到
      *

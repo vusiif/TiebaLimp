@@ -23,24 +23,12 @@ import com.huanchengfly.tieba.post.api.models.protos.topicList.TopicListResponse
 import com.huanchengfly.tieba.post.api.models.protos.userLike.UserLikeRequest
 import com.huanchengfly.tieba.post.api.models.protos.userLike.UserLikeRequestData
 import com.huanchengfly.tieba.post.api.models.protos.userLike.UserLikeResponse
-import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
 import com.huanchengfly.tieba.post.models.DislikeBean
 import com.huanchengfly.tieba.post.toJson
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
-import retrofit2.Call
 
 internal object MixedExploreApiImpl : IExploreApi {
-    override fun personalized(loadType: Int, page: Int): Call<PersonalizedBean> =
-        RetrofitTiebaApi.MINI_TIEBA_API.personalized(loadType, page)
-
-    override fun personalizedAsync(
-        loadType: Int,
-        page: Int
-    ): Deferred<ApiResult<PersonalizedBean>> =
-        RetrofitTiebaApi.MINI_TIEBA_API.personalizedAsync(loadType, page)
-
     override fun personalizedFlow(loadType: Int, page: Int): Flow<PersonalizedBean> {
         return RetrofitTiebaApi.OFFICIAL_TIEBA_API.personalizedFlow(loadType, page)
     }
@@ -74,12 +62,6 @@ internal object MixedExploreApiImpl : IExploreApi {
             )
         )
     }
-
-    override fun submitDislike(
-        dislikeBean: DislikeBean,
-        stoken: String
-    ): Call<CommonResponse> =
-        RetrofitTiebaApi.OFFICIAL_TIEBA_API.submitDislike(listOf(dislikeBean).toJson(), stoken = stoken)
 
     override fun submitDislikeFlow(dislikeBean: DislikeBean): Flow<CommonResponse> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.submitDislikeFlow(listOf(dislikeBean).toJson())

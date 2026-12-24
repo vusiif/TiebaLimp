@@ -7,11 +7,9 @@ import com.huanchengfly.tieba.post.api.models.MessageListBean
 import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.SubPostList
 import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.Block
 import kotlinx.coroutines.launch
-import org.litepal.LitePal
-import org.litepal.extension.delete
-import org.litepal.extension.findAllAsync
 import java.util.concurrent.CopyOnWriteArrayList
 
 object BlockManager {
@@ -80,17 +78,20 @@ object BlockManager {
         if (BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)) {
             return@synchronized Result.failure(IllegalStateException("已存在相同的屏蔽规则"))
         }
-        val saved = runCatching { normalized.save() }.getOrDefault(false)
-        if (!saved) {
+        val insertedId = runCatching {
+            TiebaDatabase.getOrNull()?.blockDao()?.insert(normalized) ?: -1L
+        }.getOrDefault(-1L)
+        if (insertedId <= 0L) {
             return@synchronized Result.failure(IllegalStateException("保存屏蔽规则失败"))
         }
-        blockList.add(normalized)
-        if (normalized.type == Block.TYPE_REGEX && !normalized.pattern.isNullOrBlank()) {
-            BlockRuleMatcher.evictPattern(normalized.pattern)
+        val persistedBlock = normalized.copy(id = insertedId)
+        blockList.add(persistedBlock)
+        if (persistedBlock.type == Block.TYPE_REGEX && !persistedBlock.pattern.isNullOrBlank()) {
+            BlockRuleMatcher.evictPattern(persistedBlock.pattern)
         }
         localMutationGeneration++
         rulesVersion++
-        Result.success(normalized)
+        Result.success(persistedBlock)
     }
 
     fun addBlock(block: Block) {
@@ -108,7 +109,7 @@ object BlockManager {
     }
 
     fun removeBlock(id: Long) = synchronized(lock) {
-        LitePal.delete<Block>(id)
+        runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteById(id) }
         val removed = blockList.firstOrNull { it.id == id }
         blockList.removeAll { it.id == id }
         if (removed?.type == Block.TYPE_REGEX && !removed.pattern.isNullOrBlank()) {
@@ -120,10 +121,10 @@ object BlockManager {
 
     fun clearAll(category: Int? = null) = synchronized(lock) {
         if (category == null) {
-            LitePal.deleteAll(Block::class.java)
+            runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteAll() }
             blockList.clear()
         } else {
-            LitePal.deleteAll(Block::class.java, "category = ?", category.toString())
+            runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteByCategory(category) }
             blockList.removeAll { it.category == category }
         }
         BlockRuleMatcher.clearCache()
@@ -134,7 +135,7 @@ object BlockManager {
     fun init() {
         AppCoroutines.ioScope.launch {
             synchronized(lock) {
-                val blocks = runCatching { LitePal.findAll(Block::class.java) }.getOrNull()
+                val blocks = runCatching { TiebaDatabase.getOrNull()?.blockDao()?.getAll() }.getOrNull()
                     ?: return@synchronized
                 blockList.clear()
                 blockList.addAll(blocks)
@@ -205,35 +206,24 @@ object BlockManager {
             .filter { BlockFilterUtil.validateBlockRule(it) is BlockFilterUtil.RuleValidationResult.Valid }
         if (blocksToSave.isEmpty()) return@synchronized 0
 
-        if (!persistBlocksTransactionally(blocksToSave)) {
+        val persistedBlocks = persistBlocksTransactionally(blocksToSave)
+        if (persistedBlocks == null) {
             return@synchronized 0
         }
 
-        blockList.addAll(blocksToSave)
+        blockList.addAll(persistedBlocks)
         BlockRuleMatcher.clearCache()
         localMutationGeneration++
         rulesVersion++
-        blocksToSave.size
+        persistedBlocks.size
     }
 
-    private fun persistBlocksTransactionally(blocksToSave: List<Block>): Boolean {
-        val db = runCatching { LitePal.getDatabase() }.getOrNull()
-        return if (db != null) {
-            db.beginTransaction()
-            try {
-                val saved = blocksToSave.all { it.save() }
-                if (saved) {
-                    db.setTransactionSuccessful()
-                }
-                saved
-            } catch (_: Throwable) {
-                false
-            } finally {
-                runCatching { db.endTransaction() }
-            }
-        } else {
-            runCatching { blocksToSave.all { it.save() } }.getOrDefault(false)
-        }
+    private fun persistBlocksTransactionally(blocksToSave: List<Block>): List<Block>? {
+        val db = TiebaDatabase.getOrNull() ?: return null
+        return runCatching {
+            val ids = db.blockDao().insertAll(blocksToSave)
+            blocksToSave.zip(ids) { block, id -> block.copy(id = id) }
+        }.getOrNull()
     }
 
     fun ThreadInfo.checkBlock(forumName: String? = null): FilterResult =

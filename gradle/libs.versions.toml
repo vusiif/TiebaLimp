@@ -37,7 +37,7 @@ datastore = "1.3.0"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
 gson = "2.10.1"
-litepal = "3.0.0"
+room = "2.8.5"
 xxPermissions = "28.3"
 ucrop = "2.2.8"
 junit = "4.13.2"
@@ -120,7 +120,10 @@ androidx-window = { group = "androidx.window", name = "window", version.ref = "w
 google-material = { group = "com.google.android.material", name = "material", version.ref = "googleMaterial" }
 
 google-gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
-litepal-kotlin = { group = "org.litepal.android", name = "kotlin", version.ref = "litepal" }
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 github-oaid = { group = "com.github.gzu-liyujiang", name = "Android_CN_OAID", version.ref = "oaid" }
 xx-permissions = { group = "com.github.getActivity", name = "XXPermissions", version.ref = "xxPermissions" }
 ucrop = { group = "com.github.yalantis", name = "ucrop", version.ref = "ucrop" }

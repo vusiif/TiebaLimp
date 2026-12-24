@@ -8,6 +8,7 @@ import com.huanchengfly.tieba.post.arch.PartialChangeProducer
 import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.History
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.HistoryUtil
@@ -27,8 +28,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import org.litepal.LitePal
-import org.litepal.extension.deleteAll
 import javax.inject.Inject
 
 abstract class HistoryListViewModel :
@@ -103,7 +102,7 @@ private class HistoryListPartialChangeProducer(val type: Int) :
             .catch { emit(HistoryListPartialChange.LoadMore.Failure(it)) }
 
     private fun HistoryListUiIntent.Delete.producePartialChange() =
-        flow { emit(LitePal.deleteAll<History>("id = ?", "$id")) }
+        flow { emit(TiebaDatabase.getInstance().historyDao().deleteById(id)) }
             .flowOn(Dispatchers.IO)
             .map {
                 if (it > 0) HistoryListPartialChange.Delete.Success(id)

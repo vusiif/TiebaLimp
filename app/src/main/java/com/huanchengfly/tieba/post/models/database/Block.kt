@@ -1,8 +1,16 @@
 package com.huanchengfly.tieba.post.models.database
 
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
 import com.huanchengfly.tieba.post.fromJson
-import org.litepal.crud.LitePalSupport
 
+@Entity(
+    tableName = "block",
+    indices = [
+        Index(value = ["category"], name = "idx_block_category"),
+    ]
+)
 data class Block @JvmOverloads constructor(
     val category: Int = 0,
     val type: Int = 0,
@@ -13,9 +21,9 @@ data class Block @JvmOverloads constructor(
     val minLevel: Int = 0,
     val ipRegion: String? = null,
     val forum: String? = null,
-) : LitePalSupport() {
-    val id: Long = 0L
-
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0L,
+) {
     companion object {
         const val CATEGORY_BLACK_LIST = 10
         const val CATEGORY_WHITE_LIST = 11

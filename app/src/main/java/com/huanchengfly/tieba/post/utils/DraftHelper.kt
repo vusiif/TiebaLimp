@@ -1,14 +1,13 @@
 package com.huanchengfly.tieba.post.utils
 
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.DraftModel
-import com.huanchengfly.tieba.post.models.database.Draft
 import com.huanchengfly.tieba.post.toMD5
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.litepal.LitePal
 import java.util.concurrent.ConcurrentHashMap
 
 data class SavedDraftItem(
@@ -24,9 +23,8 @@ object DraftHelper {
     internal val draftMutex = Mutex()
     private val memoryCache = ConcurrentHashMap<String, DraftModel>()
 
-    /**
-     * Compute a user-scoped draft hash to isolate drafts across different accounts.
-     */
+    private fun draftDao() = TiebaDatabase.getOrNull()?.draftDao()
+
     fun getDraftHash(
         accountUid: String?,
         threadId: Long,
@@ -37,9 +35,6 @@ object DraftHelper {
         return "${uid}_${threadId}_${postId ?: 0}_${subPostId ?: 0}".toMD5()
     }
 
-    /**
-     * Legacy draft hash computation for backwards compatibility.
-     */
     fun getLegacyDraftHash(
         threadId: Long,
         postId: Long? = null,
@@ -48,10 +43,6 @@ object DraftHelper {
         return "${threadId}_${postId}_${subPostId}".toMD5()
     }
 
-    /**
-     * Asynchronously loads a structured draft model (text + images + settings).
-     * Queries L1 memory cache first, then user-scoped draft, falling back to legacy unscoped draft.
-     */
     suspend fun loadDraftModel(
         accountUid: String?,
         threadId: Long,
@@ -64,7 +55,8 @@ object DraftHelper {
                 if (!cached.isBlank()) return@withLock cached
             }
 
-            val userDraft = LitePal.where("hash = ?", userHash).findFirst(Draft::class.java)
+            val dao = draftDao() ?: return@withLock null
+            val userDraft = dao.findByHash(userHash)
             if (userDraft != null && userDraft.content.isNotBlank()) {
                 val model = DraftModel.deserialize(userDraft.content)
                 if (!model.isBlank()) {
@@ -73,14 +65,13 @@ object DraftHelper {
                 }
             }
 
-            // Fallback to legacy draft
             val legacyHash = getLegacyDraftHash(threadId, postId, subPostId)
-            val legacyDraft = LitePal.where("hash = ?", legacyHash).findFirst(Draft::class.java)
+            val legacyDraft = dao.findByHash(legacyHash)
             if (legacyDraft != null && legacyDraft.content.isNotBlank()) {
                 val model = DraftModel.deserialize(legacyDraft.content)
                 if (!model.isBlank()) {
-                    Draft(userHash, model.serialize()).saveOrUpdate("hash = ?", userHash)
-                    LitePal.deleteAll(Draft::class.java, "hash = ?", legacyHash)
+                    dao.upsertByHash(userHash, model.serialize())
+                    dao.deleteByHash(legacyHash)
                     memoryCache[userHash] = model
                     return@withLock model
                 }
@@ -89,10 +80,6 @@ object DraftHelper {
         }
     }
 
-    /**
-     * Asynchronously loads draft text: queries user-scoped draft first,
-     * falling back to legacy unscoped draft if not found.
-     */
     suspend fun loadDraft(
         accountUid: String?,
         threadId: Long,
@@ -100,10 +87,6 @@ object DraftHelper {
         subPostId: Long? = null
     ): String? = loadDraftModel(accountUid, threadId, postId, subPostId)?.text?.takeIf { it.isNotBlank() }
 
-    /**
-     * Save structured rich draft if content is non-blank, or delete draft entry if content is blank.
-     * Serialized via [draftMutex] and deduplicated against L1 cache to avoid redundant SQLite writes.
-     */
     suspend fun saveDraft(
         accountUid: String?,
         threadId: Long,
@@ -116,10 +99,6 @@ object DraftHelper {
         }
     }
 
-    /**
-     * Supervised fire-and-forget variant for Compose DisposableEffect.onDispose.
-     * Ordered behind any in-flight clearDraft/saveDraft via [draftMutex].
-     */
     fun saveDraftAsync(
         accountUid: String?,
         threadId: Long,
@@ -144,22 +123,20 @@ object DraftHelper {
         draft: DraftModel
     ) {
         val userHash = getDraftHash(accountUid, threadId, postId, subPostId)
+        val dao = draftDao()
         if (!draft.isBlank()) {
             val cached = memoryCache[userHash]
             if (cached != null && cached.hasSameContent(draft)) {
                 return
             }
-            Draft(userHash, draft.serialize()).saveOrUpdate("hash = ?", userHash)
+            dao?.upsertByHash(userHash, draft.serialize())
             memoryCache[userHash] = draft
         } else {
             memoryCache.remove(userHash)
-            LitePal.deleteAll(Draft::class.java, "hash = ?", userHash)
+            dao?.deleteByHash(userHash)
         }
     }
 
-    /**
-     * Save plain text draft (backward compatibility wrapper).
-     */
     suspend fun saveDraft(
         accountUid: String?,
         threadId: Long,
@@ -168,9 +145,6 @@ object DraftHelper {
         content: String
     ) = saveDraft(accountUid, threadId, postId, subPostId, DraftModel(text = content))
 
-    /**
-     * Delete both user-scoped and legacy drafts upon successful reply.
-     */
     suspend fun clearDraft(
         accountUid: String?,
         threadId: Long,
@@ -181,13 +155,10 @@ object DraftHelper {
             val userHash = getDraftHash(accountUid, threadId, postId, subPostId)
             val legacyHash = getLegacyDraftHash(threadId, postId, subPostId)
             memoryCache.remove(userHash)
-            LitePal.deleteAll(Draft::class.java, "hash = ? or hash = ?", userHash, legacyHash)
+            draftDao()?.deleteByHashes(userHash, legacyHash)
         }
     }
 
-    /**
-     * Check if a draft exists for the given target.
-     */
     suspend fun hasDraft(
         accountUid: String?,
         threadId: Long,
@@ -197,20 +168,19 @@ object DraftHelper {
         draftMutex.withLock {
             val userHash = getDraftHash(accountUid, threadId, postId, subPostId)
             if (memoryCache[userHash]?.isBlank() == false) return@withLock true
-            if (LitePal.where("hash = ?", userHash).count(Draft::class.java) > 0) return@withLock true
+            val dao = draftDao() ?: return@withLock false
+            if (dao.countByHash(userHash) > 0) return@withLock true
             val legacyHash = getLegacyDraftHash(threadId, postId, subPostId)
-            LitePal.where("hash = ?", legacyHash).count(Draft::class.java) > 0
+            dao.countByHash(legacyHash) > 0
         }
     }
 
-    /**
-     * Purges expired drafts older than [maxAgeDays] to keep SQLite storage clean and compact.
-     */
     suspend fun cleanExpiredDrafts(maxAgeDays: Int = 30): Int = withContext(Dispatchers.IO) {
         draftMutex.withLock {
+            val dao = draftDao() ?: return@withLock 0
             val cutoff = System.currentTimeMillis() - maxAgeDays * 24L * 60 * 60 * 1000
             val allDrafts = runCatching {
-                LitePal.where("hash not like ?", "$OUTBOX_HASH_PREFIX%").find(Draft::class.java)
+                dao.findExcludingPrefix("$OUTBOX_HASH_PREFIX%")
             }.getOrNull() ?: emptyList()
             var deletedCount = 0
             allDrafts.forEach { draft ->
@@ -218,7 +188,7 @@ object DraftHelper {
                 val model = DraftModel.deserialize(draft.content)
                 if (model.isBlank() || (model.updateTimestamp in 1 until cutoff)) {
                     memoryCache.remove(draft.hash)
-                    LitePal.deleteAll(Draft::class.java, "hash = ?", draft.hash)
+                    dao.deleteByHash(draft.hash)
                     deletedCount++
                 }
             }
@@ -226,13 +196,11 @@ object DraftHelper {
         }
     }
 
-    /**
-     * Loads all non-empty user drafts (excluding outbox entries), sorted newest first.
-     */
     suspend fun getAllDrafts(): List<SavedDraftItem> = withContext(Dispatchers.IO) {
         draftMutex.withLock {
+            val dao = draftDao() ?: return@withLock emptyList()
             val rows = runCatching {
-                LitePal.where("hash not like ?", "$OUTBOX_HASH_PREFIX%").find(Draft::class.java)
+                dao.findExcludingPrefix("$OUTBOX_HASH_PREFIX%")
             }.getOrNull() ?: emptyList()
             rows.mapNotNull { row ->
                 if (row.hash.startsWith(OUTBOX_HASH_PREFIX)) return@mapNotNull null
@@ -245,7 +213,7 @@ object DraftHelper {
     suspend fun deleteDraftByHash(hash: String): Boolean = withContext(Dispatchers.IO) {
         draftMutex.withLock {
             memoryCache.remove(hash)
-            runCatching { LitePal.deleteAll(Draft::class.java, "hash = ?", hash) > 0 }.getOrDefault(false)
+            runCatching { (draftDao()?.deleteByHash(hash) ?: 0) > 0 }.getOrDefault(false)
         }
     }
 
@@ -253,7 +221,7 @@ object DraftHelper {
         draftMutex.withLock {
             memoryCache.clear()
             runCatching {
-                LitePal.deleteAll(Draft::class.java, "hash not like ?", "$OUTBOX_HASH_PREFIX%")
+                draftDao()?.deleteExcludingPrefix("$OUTBOX_HASH_PREFIX%")
             }
         }
     }

@@ -76,9 +76,7 @@ class UserViewModel @Inject constructor() : BaseViewModel<UserUiIntent, UserPart
                             tiebaUid = user.tieba_uid
                             loadSuccess = true
                         }
-                        withContext(Dispatchers.IO) {
-                            account.updateAll("uid = ?", account.uid)
-                        }
+                        AccountUtil.persistAccount(account, account.uid)
                         UserPartialChange.Refresh.Success(account = account)
                     }
                     .onStart {

@@ -1,9 +1,18 @@
 package com.huanchengfly.tieba.post.models.database
 
 import androidx.compose.runtime.Immutable
-import org.litepal.crud.LitePalSupport
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
 
 @Immutable
+@Entity(
+    tableName = "threadsnapshot",
+    indices = [
+        Index(value = ["threadId"], name = "idx_thread_snapshot_thread", unique = true),
+        Index(value = ["updateTime"], name = "idx_thread_snapshot_time"),
+    ]
+)
 data class ThreadSnapshot(
     var threadId: String = "",
     var title: String = "",
@@ -13,6 +22,6 @@ data class ThreadSnapshot(
     var floorCount: Int = 0,
     var createTime: Long = System.currentTimeMillis(),
     var updateTime: Long = System.currentTimeMillis(),
-) : LitePalSupport() {
-    val id: Long = 0L
-}
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0L,
+)

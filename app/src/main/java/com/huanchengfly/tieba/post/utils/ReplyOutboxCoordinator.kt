@@ -2,7 +2,7 @@ package com.huanchengfly.tieba.post.utils
 
 import android.util.Log
 import com.google.gson.annotations.SerializedName
-import com.huanchengfly.tieba.post.models.database.Draft
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.repository.AddPostRepository
 import com.huanchengfly.tieba.post.toMD5
 import kotlinx.coroutines.CancellationException
@@ -16,7 +16,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.litepal.LitePal
 import java.io.IOException
 
 data class PendingReplyItem(
@@ -70,10 +69,12 @@ interface OutboxStore {
     suspend fun removeSuspend(id: String) = remove(id)
 }
 
-class LitePalDraftOutboxStore : OutboxStore {
+class RoomDraftOutboxStore : OutboxStore {
+    private fun dao() = TiebaDatabase.getOrNull()?.draftDao()
+
     private fun getAllLocked(): List<PendingReplyItem> {
-        val rows = LitePal.where("hash like ?", "${DraftHelper.OUTBOX_HASH_PREFIX}%")
-            .find(Draft::class.java) ?: return emptyList()
+        val draftDao = dao() ?: return emptyList()
+        val rows = draftDao.findByPrefix("${DraftHelper.OUTBOX_HASH_PREFIX}%")
         val items = mutableListOf<PendingReplyItem>()
         for (row in rows) {
             val parsed = runCatching {
@@ -84,7 +85,7 @@ class LitePalDraftOutboxStore : OutboxStore {
             } else {
                 // Purge corrupted outbox rows so they do not linger permanently
                 runCatching {
-                    LitePal.deleteAll(Draft::class.java, "hash = ?", row.hash)
+                    draftDao.deleteByHash(row.hash)
                 }
             }
         }
@@ -94,12 +95,12 @@ class LitePalDraftOutboxStore : OutboxStore {
     private fun putLocked(item: PendingReplyItem) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${item.id}"
         val sanitized = if (item.tbs != null) item.copy(tbs = null) else item
-        Draft(hash, GsonUtil.getGson().toJson(sanitized)).saveOrUpdate("hash = ?", hash)
+        dao()?.upsertByHash(hash, GsonUtil.getGson().toJson(sanitized))
     }
 
     private fun removeLocked(id: String) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${id}"
-        LitePal.deleteAll(Draft::class.java, "hash = ?", hash)
+        dao()?.deleteByHash(hash)
     }
 
     override fun getAll(): List<PendingReplyItem> = runBlocking(Dispatchers.IO) {
@@ -140,7 +141,7 @@ internal class AccountMismatchDeferredException(message: String) : IllegalStateE
  * Automatically retries queued replies when connectivity recovers and clears matching drafts.
  */
 class ReplyOutboxManager(
-    private val store: OutboxStore = LitePalDraftOutboxStore(),
+    private val store: OutboxStore = RoomDraftOutboxStore(),
     private val sender: suspend (PendingReplyItem) -> Unit = defaultSender,
     private val onDelivered: suspend (PendingReplyItem) -> Unit = { item ->
         DraftHelper.clearDraft(item.accountUid, item.threadId, item.postId, item.subPostId)

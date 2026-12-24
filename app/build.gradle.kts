@@ -257,7 +257,10 @@ dependencies {
     implementation(libs.retrofit2.converter.wire)
 
     implementation(libs.google.gson)
-    implementation(libs.litepal.kotlin)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    testImplementation(libs.androidx.room.testing)
 
     implementation(libs.xx.permissions)
 

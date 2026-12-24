@@ -1,26 +1,25 @@
 package com.huanchengfly.tieba.post.utils
 
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.fromJson
 import com.huanchengfly.tieba.post.models.ThreadHistoryInfoBean
 import com.huanchengfly.tieba.post.models.database.History
-import com.huanchengfly.tieba.post.utils.extension.findFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import org.litepal.LitePal
-import org.litepal.crud.async.FindMultiExecutor
-import org.litepal.extension.deleteAll
-import org.litepal.extension.find
-import org.litepal.extension.findAsync
-import org.litepal.extension.findFirstAsync
 
 object HistoryUtil {
     const val PAGE_SIZE = 100
     const val TYPE_FORUM = 1
     const val TYPE_THREAD = 2
+
+    private fun dao() = TiebaDatabase.getOrNull()?.historyDao()
+
     fun deleteAll() {
-        LitePal.deleteAll<History>()
+        runCatching { dao()?.deleteAll() }
     }
 
     @JvmOverloads
@@ -33,33 +32,21 @@ object HistoryUtil {
     }
 
     val all: List<History>
-        get() = LitePal.order("timestamp desc, count desc").limit(100).find<History>()
+        get() = runCatching { dao()?.getTopAll(100) }.getOrNull() ?: emptyList()
 
     fun getAll(type: Int): List<History> {
-        return LitePal.order("timestamp desc, count desc").where("type = ?", type.toString())
-            .limit(PAGE_SIZE)
-            .find<History>()
-    }
-
-    fun getAllAsync(type: Int): FindMultiExecutor<History> {
-        return LitePal.order("timestamp desc, count desc").where("type = ?", type.toString())
-            .limit(PAGE_SIZE)
-            .findAsync<History>()
+        return runCatching { dao()?.getByType(type, PAGE_SIZE, 0) }.getOrNull() ?: emptyList()
     }
 
     fun getFlow(
         type: Int,
         page: Int
-    ): Flow<List<History>> {
-        return LitePal.where("type = ?", "$type")
-            .order("timestamp desc, count desc")
-            .limit(PAGE_SIZE)
-            .offset(page * 100)
-            .findFlow()
-    }
+    ): Flow<List<History>> = flow {
+        emit(dao()?.getByType(type, PAGE_SIZE, page * PAGE_SIZE) ?: emptyList())
+    }.flowOn(Dispatchers.IO)
 
     fun getHistory(data: String, type: Int = TYPE_THREAD): History? {
-        return LitePal.where("data = ? and type = ?", data, type.toString()).findFirst(History::class.java)
+        return runCatching { dao()?.findByDataAndType(data, type) }.getOrNull()
     }
 
     fun getThreadProgress(threadId: Long): ThreadHistoryInfoBean? {
@@ -68,13 +55,15 @@ object HistoryUtil {
     }
 
     fun updateThreadProgress(threadId: Long, extras: String): Boolean = synchronized(this) {
-        val historyBean = LitePal.where("data = ? and type = ?", threadId.toString(), TYPE_THREAD.toString())
-            .findFirst(History::class.java)
+        val historyDao = dao() ?: return@synchronized false
+        val historyBean = historyDao.findByDataAndType(threadId.toString(), TYPE_THREAD)
         if (historyBean != null) {
-            historyBean.copy(
-                timestamp = System.currentTimeMillis(),
-                extras = extras
-            ).update(historyBean.id) > 0
+            historyDao.update(
+                historyBean.copy(
+                    timestamp = System.currentTimeMillis(),
+                    extras = extras
+                )
+            ) > 0
         } else {
             false
         }
@@ -106,9 +95,8 @@ object HistoryUtil {
         incrementCount: Boolean = true,
         requestedTimestamp: Long = System.currentTimeMillis(),
     ): Boolean {
-        val historyBean = LitePal.where("data = ? and type = ?", history.data, history.type.toString()).findFirst(
-            History::class.java
-        )
+        val historyDao = dao() ?: return false
+        val historyBean = historyDao.findByDataAndType(history.data, history.type)
         if (historyBean != null) {
             val preserveExtras = history.type == TYPE_THREAD && shouldPreserveExistingProgress(
                 existingTimestamp = historyBean.timestamp,
@@ -118,14 +106,16 @@ object HistoryUtil {
             )
             val effectiveTimestamp = maxOf(historyBean.timestamp, requestedTimestamp)
             val effectiveExtras = if (preserveExtras) historyBean.extras else (history.extras ?: historyBean.extras)
-            val rows = historyBean.copy(
-                timestamp = effectiveTimestamp,
-                title = history.title.ifBlank { historyBean.title },
-                extras = effectiveExtras,
-                avatar = history.avatar ?: historyBean.avatar,
-                username = history.username ?: historyBean.username,
-                count = if (incrementCount) historyBean.count + 1 else historyBean.count
-            ).update(historyBean.id)
+            val rows = historyDao.update(
+                historyBean.copy(
+                    timestamp = effectiveTimestamp,
+                    title = history.title.ifBlank { historyBean.title },
+                    extras = effectiveExtras,
+                    avatar = history.avatar ?: historyBean.avatar,
+                    username = history.username ?: historyBean.username,
+                    count = if (incrementCount) historyBean.count + 1 else historyBean.count
+                )
+            )
             return rows > 0
         }
         return false
@@ -137,8 +127,8 @@ object HistoryUtil {
         if (update(history, incrementCount, requestedTimestamp)) {
             return
         }
-        val saveHistory = history.copy(count = 1, timestamp = requestedTimestamp)
-        saveHistory.save()
+        val saveHistory = history.copy(id = 0L, count = 1, timestamp = requestedTimestamp)
+        runCatching { dao()?.insert(saveHistory) }
     }
 
     private fun saveOrUpdateAsync(
@@ -152,7 +142,9 @@ object HistoryUtil {
                 if (update(history, incrementCount, requestedTimestamp)) {
                     true
                 } else {
-                    history.copy(count = 1, timestamp = requestedTimestamp).save()
+                    runCatching {
+                        (dao()?.insert(history.copy(id = 0L, count = 1, timestamp = requestedTimestamp)) ?: -1L) > 0L
+                    }.getOrDefault(false)
                 }
             }
             callback?.invoke(success)

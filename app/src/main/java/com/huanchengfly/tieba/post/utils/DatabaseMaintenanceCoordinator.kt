@@ -1,18 +1,13 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import android.util.Log
-import com.huanchengfly.tieba.post.models.database.History
-import com.huanchengfly.tieba.post.models.database.SearchHistory
-import com.huanchengfly.tieba.post.models.database.SearchPostHistory
-import com.huanchengfly.tieba.post.models.database.ThreadSnapshot
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.litepal.LitePal
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -68,7 +63,7 @@ data class MaintenanceReport(
 )
 
 /**
- * Coordinates periodic, non-blocking storage compaction and TTL pruning across LitePal tables.
+ * Coordinates periodic, non-blocking storage compaction and TTL pruning across Room tables.
  * Throttled to run at most once every 24 hours after a cold-start grace delay.
  */
 object DatabaseMaintenanceCoordinator {
@@ -104,6 +99,8 @@ object DatabaseMaintenanceCoordinator {
             return MaintenanceReport()
         }
 
+        val roomDb = runCatching { TiebaDatabase.getInstance(context) }.getOrNull()
+
         val expiredDrafts = runCatching {
             DraftHelper.cleanExpiredDrafts(DatabaseMaintenancePolicy.DRAFT_RETENTION_DAYS)
         }.getOrDefault(0)
@@ -111,50 +108,35 @@ object DatabaseMaintenanceCoordinator {
         val historyCutoff = DatabaseMaintenancePolicy.computeCutoffTimestamp(
             nowMs,
             DatabaseMaintenancePolicy.HISTORY_RETENTION_DAYS
-        ).toString()
+        )
         val expiredHistory = runCatching {
-            LitePal.deleteAll(History::class.java, "timestamp > 0 AND timestamp < ?", historyCutoff)
+            roomDb?.historyDao()?.deleteExpired(historyCutoff) ?: 0
         }.getOrDefault(0)
 
         val searchCutoff = DatabaseMaintenancePolicy.computeCutoffTimestamp(
             nowMs,
             DatabaseMaintenancePolicy.SEARCH_HISTORY_RETENTION_DAYS
-        ).toString()
+        )
         val expiredSearch = runCatching {
-            val s1 = LitePal.deleteAll(SearchHistory::class.java, "timestamp > 0 AND timestamp < ?", searchCutoff)
-            val s2 = LitePal.deleteAll(SearchPostHistory::class.java, "timestamp > 0 AND timestamp < ?", searchCutoff)
+            val s1 = roomDb?.searchHistoryDao()?.deleteExpired(searchCutoff) ?: 0
+            val s2 = roomDb?.searchPostHistoryDao()?.deleteExpired(searchCutoff) ?: 0
             s1 + s2
         }.getOrDefault(0)
 
         var cappedExecuted = false
-        val trimmedSnapshots = runCatching { trimThreadSnapshots(context) }.getOrDefault(0)
-        val db: SQLiteDatabase? = runCatching { LitePal.getDatabase() }.getOrNull()
-        if (db != null) {
+        val trimmedSnapshots = runCatching { trimThreadSnapshots(context, roomDb) }.getOrDefault(0)
+        if (roomDb != null) {
             runCatching {
-                db.execSQL(
-                    DatabaseMaintenancePolicy.buildRowCapDeleteSql(
-                        "history",
-                        DatabaseMaintenancePolicy.MAX_HISTORY_ROWS
-                    )
-                )
-                db.execSQL(
-                    DatabaseMaintenancePolicy.buildRowCapDeleteSql(
-                        "searchhistory",
-                        DatabaseMaintenancePolicy.MAX_SEARCH_HISTORY_ROWS
-                    )
-                )
-                db.execSQL(
-                    DatabaseMaintenancePolicy.buildRowCapDeleteSql(
-                        "searchposthistory",
-                        DatabaseMaintenancePolicy.MAX_SEARCH_HISTORY_ROWS
-                    )
-                )
+                roomDb.historyDao().trimToMaxRows(DatabaseMaintenancePolicy.MAX_HISTORY_ROWS)
+                roomDb.searchHistoryDao().trimToMaxRows(DatabaseMaintenancePolicy.MAX_SEARCH_HISTORY_ROWS)
+                roomDb.searchPostHistoryDao().trimToMaxRows(DatabaseMaintenancePolicy.MAX_SEARCH_HISTORY_ROWS)
                 cappedExecuted = true
             }
 
             if (expiredDrafts + expiredHistory + expiredSearch + trimmedSnapshots > 0 || cappedExecuted) {
-                AppDatabaseManager.optimize(db)
-                AppDatabaseManager.checkpoint(db, AppDatabaseManager.CheckpointMode.TRUNCATE)
+                val supportDb = roomDb.openHelper.writableDatabase
+                AppDatabaseManager.optimize(supportDb)
+                AppDatabaseManager.checkpoint(supportDb, AppDatabaseManager.CheckpointMode.TRUNCATE)
             }
         }
 
@@ -179,28 +161,22 @@ object DatabaseMaintenanceCoordinator {
     /**
      * Keeps at most [DatabaseMaintenancePolicy.MAX_THREAD_SNAPSHOTS] rows in the `threadsnapshot` table,
      * removing the least recently updated ones together with their on-disk JSON payloads.
-     * Snapshots are saved explicitly by the user, so only the count cap is enforced (no age expiry).
      */
-    private fun trimThreadSnapshots(context: Context): Int {
-        val total = LitePal.count(ThreadSnapshot::class.java)
+    private fun trimThreadSnapshots(context: Context, roomDb: TiebaDatabase?): Int {
+        val dao = roomDb?.threadSnapshotDao() ?: return 0
+        val total = dao.count()
         val trimCount = DatabaseMaintenancePolicy.computeTrimCount(
             total,
             DatabaseMaintenancePolicy.MAX_THREAD_SNAPSHOTS
         )
         if (trimCount <= 0) return 0
 
-        val stale = LitePal.order("updateTime asc")
-            .limit(trimCount)
-            .find(ThreadSnapshot::class.java)
+        val stale = dao.getOldest(trimCount)
         val snapshotDir = File(context.filesDir, "snapshots")
         var deleted = 0
         stale.forEach { snapshot ->
             runCatching { File(snapshotDir, "thread_${snapshot.threadId}.json").delete() }
-            deleted += LitePal.deleteAll(
-                ThreadSnapshot::class.java,
-                "threadId = ?",
-                snapshot.threadId
-            )
+            deleted += dao.deleteByThreadId(snapshot.threadId)
         }
         return deleted
     }

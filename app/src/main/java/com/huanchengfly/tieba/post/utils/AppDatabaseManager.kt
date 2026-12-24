@@ -5,9 +5,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.annotation.WorkerThread
-import com.huanchengfly.tieba.post.models.database.Draft
-import com.huanchengfly.tieba.post.models.database.History
-import com.huanchengfly.tieba.post.models.database.SearchHistory
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -15,7 +14,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.litepal.LitePal
 import java.io.File
 import java.util.Locale
 
@@ -117,10 +115,10 @@ object AppDatabaseManager {
         synchronized(pragmaLock) {
             if (isWalPrepared) return
             runCatching {
-                val db = LitePal.getDatabase() ?: return
-                if (configurePragmas(db, context)) {
-                    isWalPrepared = true
-                }
+                val roomDb = TiebaDatabase.getInstance(context)
+                // Open writable database so Room's WAL mode and onOpen pragmas apply eagerly
+                roomDb.openHelper.writableDatabase
+                isWalPrepared = true
             }.onFailure { e ->
                 logError(e) { "Failed to prepare WAL mode" }
             }
@@ -128,7 +126,7 @@ object AppDatabaseManager {
     }
 
     /**
-     * Asynchronously warm up database, enable WAL (if not already prepared), and build secondary indexes.
+     * Asynchronously warm up database, enable WAL (if not already prepared), and run periodic maintenance.
      */
     @JvmStatic
     fun initAsync(context: Context) {
@@ -148,22 +146,12 @@ object AppDatabaseManager {
         synchronized(this) {
             if (isInitialized) return
             runCatching {
-                val db = LitePal.getDatabase() ?: return
-                if (!isWalPrepared) {
-                    synchronized(pragmaLock) {
-                        if (!isWalPrepared && configurePragmas(db, context)) {
-                            isWalPrepared = true
-                        }
-                    }
-                }
-                val indexesOk = ensureIndexes(context, db)
-                optimize(db)
-                if (indexesOk) {
-                    isInitialized = true
-                    logDebug { "Database optimization and indexing completed successfully." }
-                } else {
-                    logWarn { "Database indexing completed with failures; will retry on next startup." }
-                }
+                val roomDb = TiebaDatabase.getInstance(context)
+                val supportDb = roomDb.openHelper.writableDatabase
+                isWalPrepared = true
+                optimize(supportDb)
+                isInitialized = true
+                logDebug { "Room database initialization and PRAGMA optimize completed." }
             }.onFailure { e ->
                 logError(e) { "Failed to optimize database" }
             }
@@ -322,6 +310,14 @@ object AppDatabaseManager {
         }
     }
 
+    fun optimize(db: SupportSQLiteDatabase) {
+        runCatching {
+            db.execSQL("PRAGMA optimize;")
+        }.onFailure { e ->
+            logWarn(e) { "Failed to run PRAGMA optimize" }
+        }
+    }
+
     /**
      * Explicit WAL checkpoint to flush log pages back to the database file.
      * When [mode] is [CheckpointMode.TRUNCATE], the WAL file is shrunk to 0 bytes.
@@ -331,9 +327,27 @@ object AppDatabaseManager {
     @JvmOverloads
     fun checkpoint(db: SQLiteDatabase? = null, mode: CheckpointMode = CheckpointMode.PASSIVE) {
         runCatching {
-            val targetDb = db ?: runCatching { LitePal.getDatabase() }.getOrNull() ?: return
-            if (targetDb.isWriteAheadLoggingEnabled) {
-                targetDb.rawQuery("PRAGMA wal_checkpoint(${mode.name});", null).use { cursor ->
+            if (db != null) {
+                if (db.isWriteAheadLoggingEnabled) {
+                    db.rawQuery("PRAGMA wal_checkpoint(${mode.name});", null).use { cursor ->
+                        cursor.moveToFirst()
+                    }
+                    logDebug { "WAL checkpoint(${mode.name}) completed." }
+                }
+                return
+            }
+            val supportDb = TiebaDatabase.getOrNull()?.openHelper?.writableDatabase ?: return
+            checkpoint(supportDb, mode)
+        }.onFailure { e ->
+            logError(e) { "Failed to perform WAL checkpoint(${mode.name})" }
+        }
+    }
+
+    @WorkerThread
+    fun checkpoint(db: SupportSQLiteDatabase, mode: CheckpointMode = CheckpointMode.PASSIVE) {
+        runCatching {
+            if (db.isWriteAheadLoggingEnabled) {
+                db.query("PRAGMA wal_checkpoint(${mode.name});").use { cursor ->
                     cursor.moveToFirst()
                 }
                 logDebug { "WAL checkpoint(${mode.name}) completed." }
@@ -365,8 +379,10 @@ object AppDatabaseManager {
     @JvmStatic
     fun isWalEnabled(db: SQLiteDatabase? = null): Boolean {
         return runCatching {
-            val targetDb = db ?: runCatching { LitePal.getDatabase() }.getOrNull() ?: return false
-            targetDb.isWriteAheadLoggingEnabled
+            if (db != null) {
+                return db.isWriteAheadLoggingEnabled
+            }
+            TiebaDatabase.getOrNull()?.openHelper?.readableDatabase?.isWriteAheadLoggingEnabled == true
         }.getOrDefault(false)
     }
 
@@ -386,16 +402,17 @@ object AppDatabaseManager {
     suspend fun getDatabaseStats(context: Context?): DatabaseStats = withContext(Dispatchers.IO) {
         if (context == null) return@withContext DatabaseStats()
         runCatching {
-            val db = runCatching { LitePal.getDatabase() }.getOrNull()
-            val dbPath = db?.path
+            val roomDb = TiebaDatabase.getInstance(context)
+            val supportDb = roomDb.openHelper.readableDatabase
+            val dbPath = supportDb.path
             val mainFileSize = if (!dbPath.isNullOrBlank()) File(dbPath).length() else 0L
             val walFileSize = if (!dbPath.isNullOrBlank()) File("$dbPath-wal").length() else 0L
             DatabaseStats(
-                historyCount = runCatching { LitePal.count(History::class.java) }.getOrDefault(0),
-                draftCount = runCatching { LitePal.count(Draft::class.java) }.getOrDefault(0),
-                searchCount = runCatching { LitePal.count(SearchHistory::class.java) }.getOrDefault(0),
+                historyCount = runCatching { roomDb.historyDao().count() }.getOrDefault(0),
+                draftCount = runCatching { roomDb.draftDao().count() }.getOrDefault(0),
+                searchCount = runCatching { roomDb.searchHistoryDao().count() }.getOrDefault(0),
                 dbFileSizeBytes = mainFileSize + walFileSize,
-                walEnabled = db?.isWriteAheadLoggingEnabled == true,
+                walEnabled = supportDb.isWriteAheadLoggingEnabled,
             )
         }.getOrDefault(DatabaseStats())
     }

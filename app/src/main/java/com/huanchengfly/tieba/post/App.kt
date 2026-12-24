@@ -47,9 +47,9 @@ import com.huanchengfly.tieba.post.utils.SharedPreferencesUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.packageInfo
 import dagger.hilt.android.HiltAndroidApp
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.utils.AppCoroutines
 import kotlinx.coroutines.launch
-import org.litepal.LitePal
 
 @HiltAndroidApp
 class App : Application(), SingletonSketch.Factory {
@@ -99,7 +99,7 @@ class App : Application(), SingletonSketch.Factory {
             isIsolatedProcess = true
             INSTANCE = this
             super.onCreate()
-            LitePal.initialize(this)
+            TiebaDatabase.init(this)
             AppDatabaseManager.prepareWal(this)
             AccountUtil.init(this)
             Config.init(this)
@@ -122,8 +122,8 @@ class App : Application(), SingletonSketch.Factory {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             setWebViewPath(this)
         }
-        AppStartupProfiler.traceStage("LitePal") {
-            LitePal.initialize(this)
+        AppStartupProfiler.traceStage("Room") {
+            TiebaDatabase.init(this)
             // Enable WAL synchronously before early queries to prevent enableWriteAheadLogging() races
             AppDatabaseManager.prepareWal(this)
         }

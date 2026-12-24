@@ -15,6 +15,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.emitGlobalEventSuspend
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.Account
 import com.huanchengfly.tieba.post.repository.FrsPageRepository
 import com.huanchengfly.tieba.post.ui.page.webview.WebResourceInterceptor
@@ -25,9 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.litepal.LitePal.findAll
-import org.litepal.LitePal.where
-import org.litepal.extension.findFirst
 
 @Stable
 object AccountUtil {
@@ -71,7 +69,8 @@ object AccountUtil {
         get() = mutableAllAccountsState.value
 
     fun init(context: Context) {
-        val rawAccounts = findAll(Account::class.java)
+        val accountDao = TiebaDatabase.getInstance(context).accountDao()
+        val rawAccounts = accountDao.getAll()
         val accountsToMigrate = rawAccounts.filter { acc ->
             AccountSecurityUtil.isPlaintext(acc.bduss) ||
                 AccountSecurityUtil.isPlaintext(acc.sToken) ||
@@ -80,13 +79,12 @@ object AccountUtil {
                 AccountSecurityUtil.isPlaintext(acc.zid)
         }
         if (accountsToMigrate.isNotEmpty()) {
-            // Snapshot plaintext copies before in-place decryption, then persist encrypted rows off main thread
-            val snapshots = accountsToMigrate.map { acc -> acc.id.toLong() to acc.copy() }
+            val snapshots = accountsToMigrate.map { acc -> acc.copy() }
             AppCoroutines.ioScope.launch {
                 accountPersistMutex.withLock {
-                    for ((rowId, snapshot) in snapshots) {
+                    for (snapshot in snapshots) {
                         runCatching {
-                            snapshot.toEncryptedCopy().update(rowId)
+                            accountDao.update(snapshot.toEncryptedCopy())
                         }.onFailure { e ->
                             Log.e(TAG, "Failed to migrate plaintext account credentials", e)
                         }
@@ -129,7 +127,8 @@ object AccountUtil {
                     return@withContext false to emptyList<Account>()
                 }
                 val persisted = runCatching {
-                    encrypted.saveOrUpdate("uid = ?", uid)
+                    val dao = TiebaDatabase.getOrNull()?.accountDao() ?: return@runCatching false
+                    dao.upsertByUid(encrypted, uid) > 0L
                 }.getOrElse { e ->
                     Log.e(TAG, "Failed to persist account credentials", e)
                     false
@@ -138,7 +137,9 @@ object AccountUtil {
                     return@withContext false to emptyList<Account>()
                 }
                 val reloaded = runCatching {
-                    findAll(Account::class.java).map { it.decryptSensitiveFields() }
+                    TiebaDatabase.getOrNull()?.accountDao()?.getAll()
+                        ?.map { it.decryptSensitiveFields() }
+                        ?: emptyList()
                 }.getOrElse { e ->
                     Log.e(TAG, "Failed to reload accounts after save", e)
                     emptyList()
@@ -180,22 +181,22 @@ object AccountUtil {
 
     private fun getAccountInfo(accountId: Int): Account? {
         return allAccounts.firstOrNull { it.id == accountId }
-            ?: where("id = ?", accountId.toString()).findFirst(Account::class.java)?.decryptSensitiveFields()
+            ?: TiebaDatabase.getOrNull()?.accountDao()?.findById(accountId)?.decryptSensitiveFields()
     }
 
     @JvmStatic
     fun getAccountInfoByUid(uid: String): Account? {
         return allAccounts.firstOrNull { it.uid == uid }
-            ?: where("uid = ?", uid).findFirst<Account>()?.decryptSensitiveFields()
+            ?: TiebaDatabase.getOrNull()?.accountDao()?.findByUid(uid)?.decryptSensitiveFields()
     }
 
     @JvmStatic
     fun getAccountInfoByBduss(bduss: String): Account {
         return allAccounts.firstOrNull { it.bduss == bduss }
             ?: runCatching {
-                findAll(Account::class.java)
-                    .map { it.decryptSensitiveFields() }
-                    .firstOrNull { it.bduss == bduss }
+                TiebaDatabase.getOrNull()?.accountDao()?.getAll()
+                    ?.map { it.decryptSensitiveFields() }
+                    ?.firstOrNull { it.bduss == bduss }
             }.getOrNull()
             ?: Account()
     }
@@ -289,7 +290,7 @@ object AccountUtil {
                 return false
             }
             val rowsUpdated = runCatching {
-                encrypted.update(account.id.toLong())
+                TiebaDatabase.getOrNull()?.accountDao()?.update(encrypted) ?: 0
             }.getOrElse { e ->
                 Log.e(TAG, "Failed to persist updated login info", e)
                 return false
@@ -300,7 +301,7 @@ object AccountUtil {
             val savedId = account.id
             AppCoroutines.mainScope.launch {
                 val reloaded = runCatching {
-                    where("id = ?", savedId.toString()).findFirst(Account::class.java)?.decryptSensitiveFields()
+                    TiebaDatabase.getOrNull()?.accountDao()?.findById(savedId)?.decryptSensitiveFields()
                 }.getOrNull() ?: updatedAccount
                 mutableAllAccountsState.value = allAccounts.map { if (it.id == savedId) reloaded else it }
                 if (currentAccount?.id == savedId) {
@@ -314,7 +315,7 @@ object AccountUtil {
 
     fun exit(context: Context) {
         val account = getLoginInfo() ?: return
-        account.delete()
+        runCatching { TiebaDatabase.getInstance(context).accountDao().deleteById(account.id) }
         val remaining = allAccounts.filter { it.id != account.id }
         mutableAllAccountsState.value = remaining
 

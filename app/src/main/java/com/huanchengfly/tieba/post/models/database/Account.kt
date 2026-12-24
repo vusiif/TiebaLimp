@@ -1,9 +1,18 @@
 package com.huanchengfly.tieba.post.models.database
 
 import androidx.compose.runtime.Stable
-import org.litepal.crud.LitePalSupport
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
 
 @Stable
+@Entity(
+    tableName = "account",
+    indices = [
+        Index(value = ["uid"], name = "idx_account_uid", unique = true),
+        Index(value = ["name"], name = "idx_account_name"),
+    ]
+)
 data class Account @JvmOverloads constructor(
     var uid: String = "",
     var name: String = "",
@@ -28,9 +37,9 @@ data class Account @JvmOverloads constructor(
     var loadSuccess: Boolean = false,
     var uuid: String? = "",
     var zid: String? = "",
-) : LitePalSupport() {
-    val id: Int = 0
-
+    @PrimaryKey(autoGenerate = true)
+    var id: Int = 0,
+) {
     override fun toString(): String {
         return "Account(id=$id, uid=$uid, name=$name, bduss=<redacted>, tbs=<redacted>, " +
             "portrait=$portrait, sToken=<redacted>, cookie=<redacted>, nameShow=$nameShow, " +

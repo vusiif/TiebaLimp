@@ -13,8 +13,8 @@ import com.huanchengfly.tieba.post.arch.PartialChangeProducer
 import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.History
-import com.huanchengfly.tieba.post.models.database.TopForum
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.HistoryUtil
 import com.huanchengfly.tieba.post.utils.SwrCacheManager
@@ -36,7 +36,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.withContext
-import org.litepal.LitePal
 
 @Stable
 class HomeViewModel : BaseViewModel<HomeUiIntent, HomePartialChange, HomeUiState, HomeUiEvent>() {
@@ -102,7 +101,7 @@ class HomeViewModel : BaseViewModel<HomeUiIntent, HomePartialChange, HomeUiState
                     } ?: emptyList()
                     val topForums = mutableListOf<HomeUiState.Forum>()
                     val topForumsDB = withContext(Dispatchers.IO) {
-                        LitePal.findAll(TopForum::class.java).map { it.forumId }
+                        TiebaDatabase.getInstance().topForumDao().getAll().map { it.forumId }
                     }
                     topForums.addAll(forums.filter { topForumsDB.contains(it.forumId) })
                     HomePartialChange.Refresh.Success(
@@ -122,7 +121,7 @@ class HomeViewModel : BaseViewModel<HomeUiIntent, HomePartialChange, HomeUiState
 
         private fun HomeUiIntent.TopForums.Delete.toPartialChangeFlow() =
             flow {
-                val deletedRows = LitePal.deleteAll(TopForum::class.java, "forumId = ?", forumId)
+                val deletedRows = TiebaDatabase.getInstance().topForumDao().deleteByForumId(forumId)
                 if (deletedRows > 0) {
                     emit(HomePartialChange.TopForums.Delete.Success(forumId))
                 } else {
@@ -133,7 +132,7 @@ class HomeViewModel : BaseViewModel<HomeUiIntent, HomePartialChange, HomeUiState
 
         private fun HomeUiIntent.TopForums.Add.toPartialChangeFlow() =
             flow {
-                val success = TopForum(forum.forumId).saveOrUpdate("forumId = ?", forum.forumId)
+                val success = TiebaDatabase.getInstance().topForumDao().upsertByForumId(forum.forumId) > 0L
                 if (success) {
                     emit(HomePartialChange.TopForums.Add.Success(forum))
                 } else {

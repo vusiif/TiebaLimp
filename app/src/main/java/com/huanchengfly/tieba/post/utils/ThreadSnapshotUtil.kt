@@ -1,12 +1,12 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.content.Context
+import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.fromJson
 import com.huanchengfly.tieba.post.models.database.ThreadSnapshot
 import com.huanchengfly.tieba.post.toJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.litepal.LitePal
 import java.io.File
 
 object ThreadSnapshotUtil {
@@ -45,6 +45,10 @@ object ThreadSnapshotUtil {
         val time: Long,
     )
 
+    private fun dao(context: Context? = null) =
+        if (context != null) TiebaDatabase.getInstance(context).threadSnapshotDao()
+        else TiebaDatabase.getOrNull()?.threadSnapshotDao()
+
     private fun getSnapshotDir(context: Context): File {
         val dir = File(context.filesDir, "snapshots")
         if (!dir.exists()) {
@@ -66,18 +70,8 @@ object ThreadSnapshotUtil {
             val json = data.toJson()
             file.writeText(json, Charsets.UTF_8)
 
-            val existing = LitePal.where("threadId = ?", data.threadId.toString())
-                .findFirst(ThreadSnapshot::class.java)
-
-            if (existing != null) {
-                existing.title = data.title
-                existing.forumName = data.forumName
-                existing.authorName = data.authorName
-                existing.authorAvatar = data.authorAvatar.orEmpty()
-                existing.floorCount = data.posts.size
-                existing.updateTime = System.currentTimeMillis()
-                existing.save()
-            } else {
+            val now = System.currentTimeMillis()
+            dao(context)?.upsertByThreadId(
                 ThreadSnapshot(
                     threadId = data.threadId.toString(),
                     title = data.title,
@@ -85,10 +79,10 @@ object ThreadSnapshotUtil {
                     authorName = data.authorName,
                     authorAvatar = data.authorAvatar.orEmpty(),
                     floorCount = data.posts.size,
-                    createTime = System.currentTimeMillis(),
-                    updateTime = System.currentTimeMillis(),
-                ).save()
-            }
+                    createTime = now,
+                    updateTime = now,
+                )
+            )
             true
         }.getOrDefault(false)
     }
@@ -107,8 +101,7 @@ object ThreadSnapshotUtil {
 
     suspend fun getAllSnapshots(): List<ThreadSnapshot> = withContext(Dispatchers.IO) {
         runCatching {
-            LitePal.order("updateTime desc")
-                .find(ThreadSnapshot::class.java)
+            dao()?.getAllDesc() ?: emptyList()
         }.getOrElse { emptyList() }
     }
 
@@ -118,14 +111,13 @@ object ThreadSnapshotUtil {
             if (file.exists()) {
                 file.delete()
             }
-            LitePal.deleteAll(ThreadSnapshot::class.java, "threadId = ?", threadId.toString()) > 0
+            (dao(context)?.deleteByThreadId(threadId.toString()) ?: 0) > 0
         }.getOrDefault(false)
     }
 
     suspend fun isSnapshotSaved(threadId: Long): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            LitePal.where("threadId = ?", threadId.toString())
-                .count(ThreadSnapshot::class.java) > 0
+            (dao()?.countByThreadId(threadId.toString()) ?: 0) > 0
         }.getOrDefault(false)
     }
 }

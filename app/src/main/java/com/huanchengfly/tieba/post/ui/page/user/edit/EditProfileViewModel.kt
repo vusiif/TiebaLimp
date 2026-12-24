@@ -82,8 +82,8 @@ class EditProfileViewModel @Inject constructor() :
                             constellation = user.birthday_info?.constellation
                             tiebaUid = user.tieba_uid
                             loadSuccess = true
-                            updateAll("uid = ?", uid)
                         }
+                        AccountUtil.persistAccount(account, account.uid)
                         EditProfilePartialChange.Init.Success(account = account)
                     }
                     .onStart { emit(EditProfilePartialChange.Init.Loading) }

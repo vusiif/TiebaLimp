@@ -99,4 +99,15 @@ interface IExploreApi {
      * 话题榜
      */
     fun topicListFlow(): Flow<TopicListResponse>
+
+    /**
+     * 话题详情
+     */
+    fun topicDetailFlow(
+        topicId: Long,
+        topicName: String,
+        page: Int = 1,
+        pageSize: Int = 10,
+        offset: Int = 0,
+    ): Flow<TopicDetailBean>
 }

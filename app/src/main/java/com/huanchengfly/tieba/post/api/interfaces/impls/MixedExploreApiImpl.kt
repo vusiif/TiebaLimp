@@ -10,6 +10,7 @@ import com.huanchengfly.tieba.post.api.getScreenWidth
 import com.huanchengfly.tieba.post.api.interfaces.IExploreApi
 import com.huanchengfly.tieba.post.api.models.CommonResponse
 import com.huanchengfly.tieba.post.api.models.PersonalizedBean
+import com.huanchengfly.tieba.post.api.models.TopicDetailBean
 import com.huanchengfly.tieba.post.api.models.protos.hotThreadList.HotThreadListRequest
 import com.huanchengfly.tieba.post.api.models.protos.hotThreadList.HotThreadListRequestData
 import com.huanchengfly.tieba.post.api.models.protos.hotThreadList.HotThreadListResponse
@@ -130,6 +131,22 @@ internal object MixedExploreApiImpl : IExploreApi {
                     )
                 )
             )
+        )
+    }
+
+    override fun topicDetailFlow(
+        topicId: Long,
+        topicName: String,
+        page: Int,
+        pageSize: Int,
+        offset: Int,
+    ): Flow<TopicDetailBean> {
+        return RetrofitTiebaApi.HYBRID_TIEBA_API.topicDetailFlow(
+            topicId = topicId.toString(),
+            topicName = topicName,
+            page = page,
+            pageSize = pageSize,
+            offset = offset,
         )
     }
 }

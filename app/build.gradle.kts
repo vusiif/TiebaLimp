@@ -1,10 +1,9 @@
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+import com.android.build.api.variant.impl.VariantOutputImpl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.parcelize)
@@ -59,12 +58,16 @@ ksp {
 }
 
 android {
-    compileSdk = 35
+    namespace = "com.huanchengfly.tieba.post"
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     defaultConfig {
         applicationId = "com.huanchengfly.tieba.post"
         minSdk = 26
-        //noinspection OldTargetApi
-        targetSdk = 35
+        targetSdk = 37
         versionCode = applicationVersionCode
         versionName = applicationVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -120,20 +123,14 @@ android {
     lint {
         baseline = file("lint-baseline.xml")
     }
-    namespace = "com.huanchengfly.tieba.post"
-    applicationVariants.configureEach {
-        val variant = this
-        outputs.configureEach {
-            val fileName =
-                "${variant.buildType.name}-${applicationVersionName}(${applicationVersionCode}).apk"
+}
 
-            (this as BaseVariantOutputImpl).outputFileName = fileName
-        }
-        kotlin.sourceSets {
-            getByName(variant.name) {
-                kotlin.srcDir("build/generated/ksp/${variant.name}/kotlin")
-                kotlin.srcDir("build/generated/source/wire/${variant.name}")
-            }
+androidComponents {
+    onVariants { variant ->
+        val buildTypeName = variant.buildType ?: variant.name
+        val apkFileName = "$buildTypeName-$applicationVersionName($applicationVersionCode).apk"
+        variant.outputs.forEach { output ->
+            (output as? VariantOutputImpl)?.outputFileName?.set(apkFileName)
         }
         val variantNameCapitalized = variant.name.replaceFirstChar { it.uppercase() }
         tasks.matching { it.name == "ksp${variantNameCapitalized}Kotlin" }.configureEach {
@@ -183,9 +180,6 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
-    ksp(libs.androidx.hilt.compiler)
-
-    implementation(libs.accompanist.drawablepainter)
 
     implementation(libs.sketch.core)
     implementation(libs.sketch.compose)

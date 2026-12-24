@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.models.protos.Post
@@ -100,6 +101,7 @@ fun ThreadReadingLayout(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     Box(
         modifier = modifier
@@ -161,7 +163,7 @@ fun ThreadReadingLayout(
                     }
                     coroutineScope.launch {
                         scaffoldState.snackbarHostState.showSnackbar(
-                            String.format(context.getString(R.string.toast_jump_to_floor), floor)
+                            String.format(resources.getString(R.string.toast_jump_to_floor), floor)
                         )
                     }
                 },

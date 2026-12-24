@@ -12,7 +12,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.App.Companion.INSTANCE
 import com.huanchengfly.tieba.post.activities.BaseActivity
@@ -145,10 +144,6 @@ object ThemeUtil {
 
     fun setChipTheme(@ColorInt color: Int, parent: View, vararg textViews: TextView) =
         ThemeTintHelper.setChipTheme(color, parent, *textViews)
-
-    @JvmStatic
-    fun setThemeForSwipeRefreshLayout(swipeRefreshLayout: SwipeRefreshLayout) =
-        ThemeTintHelper.setThemeForSwipeRefreshLayout(swipeRefreshLayout)
 
     @JvmStatic
     fun isNightMode(): Boolean = isNightMode(getRawTheme())

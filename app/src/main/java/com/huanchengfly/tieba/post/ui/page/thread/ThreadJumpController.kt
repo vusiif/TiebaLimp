@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.models.database.FloorBookmark
 import com.huanchengfly.tieba.post.toastShort
@@ -204,6 +205,7 @@ fun rememberThreadJumpController(
 ): ThreadJumpController {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     val currentData by rememberUpdatedState(data)
     val currentHasPrevious by rememberUpdatedState(hasPrevious)
@@ -225,7 +227,7 @@ fun rememberThreadJumpController(
             viewModel = viewModel,
             readingProgressState = readingProgressState,
             onToast = { floor ->
-                context.toastShort(context.getString(R.string.toast_jump_to_reading_history, floor))
+                context.toastShort(resources.getString(R.string.toast_jump_to_reading_history, floor))
             },
             getLatestPostsCount = { currentLatestPostsCount },
         )

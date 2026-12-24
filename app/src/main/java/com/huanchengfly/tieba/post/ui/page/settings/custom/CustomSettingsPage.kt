@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.ui.page.settings.custom
 
 import android.os.Build
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -33,7 +34,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDrawablePainter
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.activities.AppFontSizeActivity
 import com.huanchengfly.tieba.post.dataStore
@@ -151,7 +152,8 @@ fun CustomSettingsPage(
                         LauncherIcons.NEW_ICON to {
                             Image(
                                 painter = rememberDrawablePainter(
-                                    drawable = LocalContext.current.getDrawable(
+                                    drawable = AppCompatResources.getDrawable(
+                                        LocalContext.current,
                                         R.drawable.ic_launcher_new_round
                                     )
                                 ),
@@ -162,7 +164,8 @@ fun CustomSettingsPage(
                         LauncherIcons.NEW_ICON_INVERT to {
                             Image(
                                 painter = rememberDrawablePainter(
-                                    drawable = LocalContext.current.getDrawable(
+                                    drawable = AppCompatResources.getDrawable(
+                                        LocalContext.current,
                                         R.drawable.ic_launcher_new_invert_round
                                     )
                                 ),
@@ -173,7 +176,8 @@ fun CustomSettingsPage(
                         LauncherIcons.OLD_ICON to {
                             Image(
                                 painter = rememberDrawablePainter(
-                                    drawable = LocalContext.current.getDrawable(
+                                    drawable = AppCompatResources.getDrawable(
+                                        LocalContext.current,
                                         R.drawable.ic_launcher_round
                                     )
                                 ),

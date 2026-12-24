@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.SimpleForum
@@ -253,6 +254,7 @@ fun ThreadPage(
     }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     val lastVisibilityFloor by remember {
         derivedStateOf { lastVisibilityPostItem?.floor ?: firstPost?.get { floor } ?: 0 }
@@ -359,8 +361,8 @@ fun ThreadPage(
     LaunchedEffect(Unit) {
         if (from == ThreadPageFrom.FROM_STORE && extra is ThreadPageFromStoreExtra && extra.maxPid != postId) {
             val result = scaffoldState.snackbarHostState.showSnackbar(
-                context.getString(R.string.message_store_thread_update, extra.maxFloor),
-                context.getString(R.string.button_load_new),
+                resources.getString(R.string.message_store_thread_update, extra.maxFloor),
+                resources.getString(R.string.button_load_new),
                 SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) {

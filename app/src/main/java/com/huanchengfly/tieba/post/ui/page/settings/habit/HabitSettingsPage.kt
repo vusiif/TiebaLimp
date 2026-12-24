@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +52,7 @@ fun HabitSettingsPage(
     navigator: DestinationsNavigator
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     MyScaffold(
         backgroundColor = Color.Transparent,
         topBar = {
@@ -314,11 +316,11 @@ fun HabitSettingsPage(
                     title = stringResource(id = R.string.title_do_not_use_photo_picker),
                     summary = {
                         if (!isPhotoPickerAvailable()) {
-                            context.getString(R.string.summary_photo_picker_not_supported)
+                            resources.getString(R.string.summary_photo_picker_not_supported)
                         } else if (it) {
-                            context.getString(R.string.summary_do_not_use_photo_picker)
+                            resources.getString(R.string.summary_do_not_use_photo_picker)
                         } else {
-                            context.getString(R.string.summary_use_photo_picker)
+                            resources.getString(R.string.summary_use_photo_picker)
                         }
                     },
                     defaultChecked = false,

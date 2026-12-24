@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,6 +71,7 @@ private fun UserHeader(
     content: @Composable RowScope.() -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val contentColor = LocalContentColor.current
     val avatarUrl = remember(user) { user.get { StringUtil.getAvatarUrl(portrait) } }
     val userName = remember(user, context, contentColor) {
@@ -91,7 +93,7 @@ private fun UserHeader(
             time.toLong()
         )
         if (ipAddress.isNotBlank()) {
-            "$relativeTime  ${context.getString(R.string.text_ip_location, ipAddress)}"
+            "$relativeTime  ${resources.getString(R.string.text_ip_location, ipAddress)}"
         } else {
             relativeTime
         }
@@ -132,6 +134,7 @@ fun UserHeader(
     content: @Composable RowScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val contentColor = LocalContentColor.current
     val avatarUrl = remember(portrait) { StringUtil.getAvatarUrl(portrait) }
     val userName = remember(name, nameShow, context, contentColor) {
@@ -151,8 +154,8 @@ fun UserHeader(
         }.orEmpty()
         val ipStr = ip.orEmpty()
         if (ipStr.isNotBlank()) {
-            if (relativeTime.isNotEmpty()) "$relativeTime  ${context.getString(R.string.text_ip_location, ipStr)}"
-            else context.getString(R.string.text_ip_location, ipStr)
+            if (relativeTime.isNotEmpty()) "$relativeTime  ${resources.getString(R.string.text_ip_location, ipStr)}"
+            else resources.getString(R.string.text_ip_location, ipStr)
         } else {
             relativeTime
         }
@@ -416,6 +419,7 @@ fun FeedCard(
     dislikeAction: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val currentOnClick by rememberUpdatedState(onClick)
     val currentOnAgree by rememberUpdatedState(onAgree)
     val currentOnClickReply by rememberUpdatedState(onClickReply)
@@ -557,6 +561,7 @@ fun FeedCard(
     onClickOriginThread: (OriginThreadInfo) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val currentOnClick by rememberUpdatedState(onClick)
     val currentOnAgree by rememberUpdatedState(onAgree)
     val currentOnClickReply by rememberUpdatedState(onClickReply)

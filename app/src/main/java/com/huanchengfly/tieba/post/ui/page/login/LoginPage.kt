@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -88,6 +89,7 @@ fun LoginPage(
     navigator: DestinationsNavigator,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
     var selectedMode by rememberSaveable {
         mutableStateOf(LoginMode.QR_CODE)
@@ -107,7 +109,7 @@ fun LoginPage(
     val displayPageTitle by remember {
         derivedStateOf {
             pageTitle.ifEmpty {
-                context.getString(R.string.title_default)
+                resources.getString(R.string.title_default)
             }
         }
     }

@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,6 +72,7 @@ fun PostCard(
     onMenuDeleteClick: ((Post) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val currentOnUserClick by rememberUpdatedState(onUserClick)
     val currentOnAgree by rememberUpdatedState(onAgree)
     val currentOnReplyClick by rememberUpdatedState(onReplyClick)
@@ -132,9 +134,9 @@ fun PostCard(
         if (isFold && !isFoldExpanded) {
             val foldTipText = remember(postHolder) {
                 if (post.fold_tip.isNotBlank()) {
-                    context.getString(R.string.tip_folded_post, post.floor, post.fold_tip)
+                    resources.getString(R.string.tip_folded_post, post.floor, post.fold_tip)
                 } else {
-                    context.getString(R.string.tip_folded_post_default, post.floor)
+                    resources.getString(R.string.tip_folded_post_default, post.floor)
                 }
             }
             FoldedTip(

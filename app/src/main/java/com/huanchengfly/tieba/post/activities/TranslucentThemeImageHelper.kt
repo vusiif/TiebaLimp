@@ -14,7 +14,9 @@ import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 import com.huanchengfly.tieba.post.utils.ImageUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 object TranslucentThemeImageHelper {
@@ -78,12 +80,14 @@ object TranslucentThemeImageHelper {
             if (result is DisplayResult.Success) {
                 result.drawable.alpha = alpha
                 val bitmap = ImageUtil.drawableToBitmap(result.drawable)
-                val file = ImageUtil.compressImage(
-                    bitmap,
-                    File(activity.filesDir, "background_${System.currentTimeMillis()}.jpg"),
-                    maxSizeKb = 512,
-                    initialQuality = 97
-                )
+                val file = withContext(Dispatchers.IO) {
+                    ImageUtil.compressImage(
+                        bitmap,
+                        File(activity.filesDir, "background_${System.currentTimeMillis()}.jpg"),
+                        maxSizeKb = 512,
+                        initialQuality = 97
+                    )
+                }
                 activity.appPreferences.translucentThemeBackgroundPath = file.absolutePath
                 ThemeUtils.refreshUI(activity, activity)
                 onSuccess(file)

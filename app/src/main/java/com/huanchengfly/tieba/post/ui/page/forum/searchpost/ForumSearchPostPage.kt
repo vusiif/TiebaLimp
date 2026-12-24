@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.pageViewModel
@@ -52,6 +53,7 @@ fun ForumSearchPostPage(
     ),
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val currentKeyword by viewModel.uiState.collectPartialAsState(
         prop1 = ForumSearchPostUiState::keyword,
         initial = ""
@@ -135,14 +137,14 @@ fun ForumSearchPostPage(
 
     val sortTypeMapping = remember {
         mapOf(
-            ForumSearchPostSortType.NEWEST to context.getString(R.string.title_search_post_sort_by_time),
-            ForumSearchPostSortType.RELATIVE to context.getString(R.string.title_search_post_sort_by_relevant),
+            ForumSearchPostSortType.NEWEST to resources.getString(R.string.title_search_post_sort_by_time),
+            ForumSearchPostSortType.RELATIVE to resources.getString(R.string.title_search_post_sort_by_relevant),
         )
     }
     val filterTypeMapping = remember {
         mapOf(
-            ForumSearchPostFilterType.ALL to context.getString(R.string.title_search_filter_all),
-            ForumSearchPostFilterType.ONLY_THREAD to context.getString(R.string.title_search_filter_only_thread),
+            ForumSearchPostFilterType.ALL to resources.getString(R.string.title_search_filter_all),
+            ForumSearchPostFilterType.ONLY_THREAD to resources.getString(R.string.title_search_filter_only_thread),
         )
     }
 

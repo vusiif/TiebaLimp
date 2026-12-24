@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import com.google.gson.reflect.TypeToken
@@ -63,6 +64,7 @@ fun BlockListPage(
     val simulatorDialogState = rememberDialogState()
 
     val context = LocalContext.current
+    val resources = LocalResources.current
     val clipboardManager = LocalClipboardManager.current
     val pagerState = rememberPagerState { 2 }
     val coroutineScope = rememberCoroutineScope()
@@ -163,7 +165,7 @@ fun BlockListPage(
                         }.isSuccess
                         if (copied) {
                             snackbarHostState.showSnackbar(
-                                String.format(context.getString(R.string.toast_export_success), count)
+                                String.format(resources.getString(R.string.toast_export_success), count)
                             )
                         } else {
                             snackbarHostState.showSnackbar("导出失败：剪贴板写入异常")
@@ -190,13 +192,13 @@ fun BlockListPage(
         viewModel.onEvent<BlockListUiEvent.Success> { event ->
             snackbarHostState.showSnackbar(
                 when (event) {
-                    is BlockListUiEvent.Success.Add -> context.getString(R.string.toast_add_success)
-                    is BlockListUiEvent.Success.Delete -> context.getString(R.string.toast_delete_success)
+                    is BlockListUiEvent.Success.Add -> resources.getString(R.string.toast_add_success)
+                    is BlockListUiEvent.Success.Delete -> resources.getString(R.string.toast_delete_success)
                     is BlockListUiEvent.Success.Import -> String.format(
-                        context.getString(R.string.toast_import_success),
+                        resources.getString(R.string.toast_import_success),
                         event.count
                     )
-                    is BlockListUiEvent.Success.Clear -> context.getString(R.string.toast_clear_success)
+                    is BlockListUiEvent.Success.Clear -> resources.getString(R.string.toast_clear_success)
                 }
             )
         }
@@ -270,7 +272,7 @@ fun BlockListPage(
                                         }
                                         clipboardManager.setText(AnnotatedString(copyText))
                                         coroutineScope.launch {
-                                            snackbarHostState.showSnackbar(context.getString(R.string.toast_copy_success))
+                                            snackbarHostState.showSnackbar(resources.getString(R.string.toast_copy_success))
                                         }
                                     }) {
                                         Text(text = stringResource(id = R.string.title_copy))

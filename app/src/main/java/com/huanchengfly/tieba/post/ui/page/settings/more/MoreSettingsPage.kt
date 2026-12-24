@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +81,7 @@ fun MoreSettingsPage(
     ) { paddingValues ->
         val snackbarHostState = LocalSnackbarHostState.current
         val context = LocalContext.current
+        val resources = LocalResources.current
         var cacheSize by remember { mutableStateOf("0.0B") }
         var dbStats by remember { mutableStateOf(DatabaseStats()) }
         var memorySnapshot by remember { mutableStateOf(AppMemoryManager.getMemorySnapshot(context)) }
@@ -173,7 +175,7 @@ fun MoreSettingsPage(
                         coroutineScope.launch {
                             ImageCacheUtil.clearImageAllCache(context)
                             cacheSize = "0.0B"
-                            snackbarHostState.showSnackbar(context.getString(R.string.toast_clear_picture_cache_success))
+                            snackbarHostState.showSnackbar(resources.getString(R.string.toast_clear_picture_cache_success))
                         }
                     },
                     summary = stringResource(id = R.string.tip_cache, cacheSize)
@@ -201,7 +203,7 @@ fun MoreSettingsPage(
                             dbStats = AppDatabaseManager.getDatabaseStats(context)
                             val purged = report.expiredDraftsDeleted + report.expiredHistoryDeleted + report.expiredSearchDeleted
                             snackbarHostState.showSnackbar(
-                                context.getString(R.string.toast_db_maintenance_done, purged)
+                                resources.getString(R.string.toast_db_maintenance_done, purged)
                             )
                         }
                     },
@@ -238,7 +240,7 @@ fun MoreSettingsPage(
                             memorySnapshot = AppMemoryManager.getMemorySnapshot(context)
                             memoryPressure = AppMemoryManager.refreshMemoryPressureLevel()
                             snackbarHostState.showSnackbar(
-                                context.getString(R.string.toast_memory_trimmed)
+                                resources.getString(R.string.toast_memory_trimmed)
                             )
                         }
                     },

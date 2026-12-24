@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.github.panpf.sketch.compose.AsyncImage
@@ -64,6 +65,7 @@ fun QrLoginContent(
     onSuccess: (verifyScope: CoroutineScope, bduss: String, sToken: String, cookieStr: String, baiduId: String?, onError: (String) -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val verifyScope = rememberCoroutineScope()
     var qrState by remember { mutableStateOf<QrLoginState>(QrLoginState.Loading) }
     var localRefreshCount by remember { mutableIntStateOf(0) }
@@ -95,7 +97,7 @@ fun QrLoginContent(
         if (!isActive || currentSessionId != sessionId) return@LaunchedEffect
         val qrData = fetchRes.getOrNull()
         if (qrData == null) {
-            qrState = QrLoginState.Error(fetchRes.exceptionOrNull()?.message ?: context.getString(R.string.title_api_error))
+            qrState = QrLoginState.Error(fetchRes.exceptionOrNull()?.message ?: resources.getString(R.string.title_api_error))
             return@LaunchedEffect
         }
         qrState = QrLoginState.WaitingForScan(qrData.imgUrl, qrData.sign)
@@ -114,7 +116,7 @@ fun QrLoginContent(
                 }
                 consecutiveErrors++
                 if (consecutiveErrors >= 5) {
-                    qrState = QrLoginState.Error(context.getString(R.string.tip_qrcode_network_error))
+                    qrState = QrLoginState.Error(resources.getString(R.string.tip_qrcode_network_error))
                     break
                 }
                 delay(2000L)
@@ -150,7 +152,7 @@ fun QrLoginContent(
                     }
                     break
                 } else {
-                    qrState = QrLoginState.Error(exchangeRes.exceptionOrNull()?.message ?: context.getString(R.string.title_api_error))
+                    qrState = QrLoginState.Error(exchangeRes.exceptionOrNull()?.message ?: resources.getString(R.string.title_api_error))
                     break
                 }
             }

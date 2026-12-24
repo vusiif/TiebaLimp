@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,18 +85,19 @@ fun HistoryListPage(
     )
 
     val context = LocalContext.current
+    val resources = LocalResources.current
     val navigator = LocalNavigator.current
     val snackbarHostState = LocalSnackbarHostState.current
     viewModel.onEvent<HistoryListUiEvent.Delete.Failure> {
         snackbarHostState.showSnackbar(
-            context.getString(
+            resources.getString(
                 R.string.delete_history_failure,
                 it.errorMsg
             )
         )
     }
     viewModel.onEvent<HistoryListUiEvent.Delete.Success> {
-        snackbarHostState.showSnackbar(context.getString(R.string.delete_history_success))
+        snackbarHostState.showSnackbar(resources.getString(R.string.delete_history_success))
     }
     val lazyListState = rememberLazyListState()
     val allHistoryData = remember(todayHistoryData, beforeHistoryData) { todayHistoryData + beforeHistoryData }
@@ -214,6 +216,7 @@ private fun HistoryItem(
     onDelete: (History) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val menuState = rememberMenuState()
     val title = remember(info) {
         (if (info.type == HistoryUtil.TYPE_THREAD) info.username else info.title).orEmpty()

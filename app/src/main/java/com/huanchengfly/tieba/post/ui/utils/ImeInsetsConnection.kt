@@ -159,7 +159,7 @@ private class ImeInsetsNestedScrollConnection(
         if (!isControllerRequested) {
             isControllerRequested = true
             view.windowInsetsController?.controlWindowInsetsAnimation(
-                WindowInsetsCompat.Type.ime(), // type
+                android.view.WindowInsets.Type.ime(), // type
                 -1, // durationMillis
                 null, // interpolator
                 cancellationSignal,

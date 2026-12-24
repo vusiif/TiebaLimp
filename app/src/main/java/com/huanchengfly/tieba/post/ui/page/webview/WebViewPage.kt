@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.net.toUri
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
@@ -44,6 +45,7 @@ fun WebViewPage(
     navigator: DestinationsNavigator,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
     val webViewState = rememberSaveableWebViewState()
     val webViewNavigator = rememberWebViewNavigator()
@@ -56,7 +58,7 @@ fun WebViewPage(
     val displayPageTitle by remember {
         derivedStateOf {
             pageTitle.ifEmpty {
-                context.getString(R.string.title_default)
+                resources.getString(R.string.title_default)
             }
         }
     }

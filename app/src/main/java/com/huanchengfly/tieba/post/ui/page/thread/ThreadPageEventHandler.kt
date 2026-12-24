@@ -5,6 +5,7 @@ import androidx.compose.material.ScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.onEvent
@@ -37,6 +38,7 @@ fun ThreadPageEventHandler(
     onClearWaitLoadSuccess: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     viewModel.onEvent<ThreadUiEvent.ScrollToFirstReply> {
         if (lazyListState.awaitTotalItemsCount() > 1) {
@@ -64,12 +66,12 @@ fun ThreadPageEventHandler(
     }
     viewModel.onEvent<ThreadUiEvent.AddFavoriteSuccess> {
         scaffoldState.snackbarHostState.showSnackbar(
-            context.getString(R.string.message_add_favorite_success, it.floor)
+            resources.getString(R.string.message_add_favorite_success, it.floor)
         )
     }
     viewModel.onEvent<ThreadUiEvent.RemoveFavoriteSuccess> {
         scaffoldState.snackbarHostState.showSnackbar(
-            context.getString(R.string.message_remove_favorite_success)
+            resources.getString(R.string.message_remove_favorite_success)
         )
     }
 

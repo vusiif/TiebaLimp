@@ -61,6 +61,7 @@ fun Switch(
 
     Box(
         modifier
+            .minimumInteractiveComponentSize()
             .then(toggleableModifier)
             .swipeable(
                 state = swipeableState,
@@ -93,21 +94,6 @@ private fun BoxScope.SwitchImpl(
     thumbValue: State<Float>,
     interactionSource: InteractionSource
 ) {
-    val interactions = remember { mutableStateListOf<Interaction>() }
-
-    LaunchedEffect(interactionSource) {
-        interactionSource.interactions.collect { interaction ->
-            when (interaction) {
-                is PressInteraction.Press -> interactions.add(interaction)
-                is PressInteraction.Release -> interactions.remove(interaction.press)
-                is PressInteraction.Cancel -> interactions.remove(interaction.press)
-                is DragInteraction.Start -> interactions.add(interaction)
-                is DragInteraction.Stop -> interactions.remove(interaction.start)
-                is DragInteraction.Cancel -> interactions.remove(interaction.start)
-            }
-        }
-    }
-
     val elevation = 0.dp
     val trackColor by colors.trackColor(enabled, checked)
     Canvas(Modifier.align(Alignment.Center).fillMaxSize()) {

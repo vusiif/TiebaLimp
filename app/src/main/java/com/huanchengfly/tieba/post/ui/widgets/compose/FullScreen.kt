@@ -127,6 +127,11 @@ private class FullScreenLayout(
         setViewTreeLifecycleOwner(null)
         setViewTreeViewModelStoreOwner(null)
         setViewTreeSavedStateRegistryOwner(null)
-        windowManager.removeViewImmediate(this)
+        setTag(androidx.activity.R.id.view_tree_on_back_pressed_dispatcher_owner, null)
+        if (isAttachedToWindow) {
+            runCatching {
+                windowManager.removeViewImmediate(this)
+            }
+        }
     }
 }

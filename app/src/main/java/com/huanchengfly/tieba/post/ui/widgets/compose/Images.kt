@@ -293,8 +293,11 @@ fun NetworkImage(
     val imageAspectRatio by remember {
         derivedStateOf {
             with(state.result) {
-                if (this is DisplayResult.Success) imageInfo.height.toFloat() / imageInfo.width
-                else 0f
+                if (this is DisplayResult.Success && imageInfo.width > 0) {
+                    imageInfo.height.toFloat() / imageInfo.width
+                } else {
+                    0f
+                }
             }
         }
     }
@@ -321,9 +324,12 @@ fun NetworkImage(
         Modifier.fillMaxSize()
     }
 
+    val currentShouldLoad by rememberUpdatedState(shouldLoad)
+    val currentPhotoViewData by rememberUpdatedState(photoViewData)
+
     Box(
         modifier = Modifier
-            .pointerInput(enableClick, enablePreview, isError) {
+            .pointerInput(enableClick, enablePreview, isError, photoViewData, shouldLoad) {
                 if (enableClick) {
                     detectTapGestures(
                         onLongPress = if (enablePreview) {
@@ -336,15 +342,15 @@ fun NetworkImage(
                             }
                         },
                         onTap = {
-                            if (!shouldLoad) {
+                            if (!currentShouldLoad) {
                                 shouldLoad = true
                             } else if (isError) {
                                 state.restart()
-                            } else if (photoViewData != null) {
+                            } else if (currentPhotoViewData != null) {
                                 context.goToActivity<PhotoViewActivity> {
                                     putExtra(
                                         EXTRA_PHOTO_VIEW_DATA,
-                                        photoViewData
+                                        currentPhotoViewData
                                     )
                                 }
                             }

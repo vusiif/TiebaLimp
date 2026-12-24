@@ -32,10 +32,15 @@ fun ProgressIndicator(
             },
             secondaryProgress = secondaryProgress,
             seekerPopup = {
+                val aspectRatio = if (videoSize.second > 0f && videoSize.first > 0f) {
+                    (videoSize.first / videoSize.second).takeIf { it.isFinite() && it > 0f } ?: (16f / 9f)
+                } else {
+                    16f / 9f
+                }
                 PlayerSurface(
                     modifier = Modifier
                         .height(48.dp)
-                        .width(48.dp * videoSize.first / videoSize.second)
+                        .width(48.dp * aspectRatio)
                         .background(Color.DarkGray)
                 ) {
                     controller.previewPlayerViewAvailable(it)

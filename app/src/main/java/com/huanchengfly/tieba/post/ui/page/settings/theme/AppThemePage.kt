@@ -173,8 +173,8 @@ fun AppThemePage(
                     }
                     val onItemClick = remember(item) {
                         {
-                            ThemeUtil.switchTheme(item)
                             ThemeUtil.setUseDynamicTheme(false)
+                            ThemeUtil.switchTheme(item)
                         }
                     }
                     if (ThemeUtil.isNightMode(item)) {

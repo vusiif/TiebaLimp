@@ -15,7 +15,14 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.huanchengfly.tieba.post.utils.TiebaUtil
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -71,8 +78,22 @@ fun OKSignSettingsPage(
         },
     ) { paddingValues ->
         val context = LocalContext.current
-        DisposableEffect(Unit) {
+        val lifecycleOwner = LocalLifecycleOwner.current
+        var ignoringBatteryOptimizations by remember {
+            mutableStateOf(
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && context.isIgnoringBatteryOptimizations()
+            )
+        }
+        DisposableEffect(lifecycleOwner, context) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    ignoringBatteryOptimizations =
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && context.isIgnoringBatteryOptimizations()
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
             onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
                 TiebaUtil.initAutoSign(context)
             }
         }
@@ -140,6 +161,7 @@ fun OKSignSettingsPage(
                         if (checked) {
                             NotificationPermissionHelper.requestNotificationPermission(context)
                         }
+                        TiebaUtil.initAutoSign(context)
                     },
                 )
             }
@@ -159,7 +181,10 @@ fun OKSignSettingsPage(
                     defaultValue = "09:00",
                     summary = { stringResource(id = R.string.summary_auto_sign_time, it) },
                     dialogTitle = stringResource(id = R.string.title_auto_sign_time),
-                    enabled = depend(key = "auto_sign")
+                    enabled = depend(key = "auto_sign"),
+                    onValueSaved = {
+                        TiebaUtil.initAutoSign(context)
+                    }
                 )
             }
             prefsItem {
@@ -174,10 +199,10 @@ fun OKSignSettingsPage(
                         }
                     },
                     title = stringResource(id = R.string.title_ignore_battery_optimization),
-                    enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !context.isIgnoringBatteryOptimizations(),
+                    enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !ignoringBatteryOptimizations,
                     summary =
                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) stringResource(id = R.string.summary_battery_optimization_old_android_version)
-                    else if (context.isIgnoringBatteryOptimizations()) stringResource(id = R.string.summary_battery_optimization_ignored)
+                    else if (ignoringBatteryOptimizations) stringResource(id = R.string.summary_battery_optimization_ignored)
                     else stringResource(id = R.string.summary_ignore_battery_optimization),
                     onClick = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

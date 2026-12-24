@@ -58,7 +58,7 @@ fun NotificationsPage(
         }
     )
     val pagerState = rememberPagerState(
-        initialPage = initialTab,
+        initialPage = initialTab.coerceIn(0, pages.lastIndex),
     ) { pages.size }
     val coroutineScope = rememberCoroutineScope()
     ProvideNavigator(navigator = navigator) {
@@ -136,7 +136,7 @@ fun NotificationsPage(
         }
     )
     val pagerState = rememberPagerState(
-        initialPage = initialTab,
+        initialPage = initialTab.coerceIn(0, pages.lastIndex),
     ) { pages.size }
     val coroutineScope = rememberCoroutineScope()
     Scaffold(

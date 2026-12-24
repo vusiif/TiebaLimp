@@ -21,9 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.LocalDestination
 import com.ramcosta.composedestinations.spec.DestinationSpec
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @SuppressLint("RestrictedApi")
 @Composable
@@ -112,33 +114,35 @@ fun PredictiveBackBox(
             }
             onBackConfirm(resetToIdle)
         } catch (e: CancellationException) {
-            coroutineScope {
-                launch {
-                    scale.animateTo(
-                        targetValue = 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow
+            withContext(NonCancellable) {
+                coroutineScope {
+                    launch {
+                        scale.animateTo(
+                            targetValue = 1f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
                         )
-                    )
-                }
-                launch {
-                    cornerRadius.animateTo(
-                        targetValue = 0f,
-                        animationSpec = spring(stiffness = Spring.StiffnessLow)
-                    )
-                }
-                launch {
-                    offsetX.animateTo(
-                        targetValue = 0f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow
+                    }
+                    launch {
+                        cornerRadius.animateTo(
+                            targetValue = 0f,
+                            animationSpec = spring(stiffness = Spring.StiffnessLow)
                         )
-                    )
-                }
-                launch {
-                    alpha.animateTo(1f)
+                    }
+                    launch {
+                        offsetX.animateTo(
+                            targetValue = 0f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
+                        )
+                    }
+                    launch {
+                        alpha.animateTo(1f)
+                    }
                 }
             }
         }

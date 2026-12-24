@@ -122,6 +122,8 @@ fun AddBlockRuleDialog(
         buttons = {
             DialogPositiveButton(
                 text = stringResource(id = R.string.button_sure_default),
+                enabled = isInputValid,
+                dismissOnClick = false,
                 onClick = {
                     if (isInputValid) {
                         onConfirm(
@@ -136,6 +138,7 @@ fun AddBlockRuleDialog(
                             if (selectedType == Block.TYPE_IP_REGION) ipRegionText.trim() else null,
                             forumText.trim().ifEmpty { null },
                         )
+                        dismiss()
                     }
                 }
             )
@@ -344,9 +347,12 @@ fun ImportRulesDialog(
         buttons = {
             DialogPositiveButton(
                 text = stringResource(id = R.string.button_sure_default),
+                enabled = jsonText.isNotBlank(),
+                dismissOnClick = false,
                 onClick = {
                     if (jsonText.isNotBlank()) {
                         onConfirm(jsonText.trim())
+                        dismiss()
                     }
                 }
             )

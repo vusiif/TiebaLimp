@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.ui.widgets.compose.video.util
 
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -9,7 +10,10 @@ import kotlinx.coroutines.flow.debounce
 
 class FlowDebouncer<T>(timeoutMillis: Long) : Flow<T> {
 
-    private val sourceChannel: Channel<T> = Channel(capacity = 1)
+    private val sourceChannel: Channel<T> = Channel(
+        capacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
 
     @OptIn(FlowPreview::class)
     private val flow: Flow<T> = sourceChannel.consumeAsFlow().debounce(timeoutMillis)

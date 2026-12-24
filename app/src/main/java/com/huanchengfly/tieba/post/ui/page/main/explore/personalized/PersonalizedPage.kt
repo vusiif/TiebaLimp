@@ -142,6 +142,7 @@ fun PersonalizedPage(
     var refreshCount by remember {
         mutableIntStateOf(0)
     }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
     var showRefreshTip by remember {
         mutableStateOf(false)
     }
@@ -153,11 +154,12 @@ fun PersonalizedPage(
     }
     viewModel.onEvent<PersonalizedUiEvent.RefreshSuccess> {
         refreshCount = it.count
+        refreshTrigger++
         showRefreshTip = true
     }
 
     if (showRefreshTip) {
-        LaunchedEffect(Unit) {
+        LaunchedEffect(refreshTrigger) {
             launch {
                 delay(20)
                 lazyListState.scrollToItem(0, 0)

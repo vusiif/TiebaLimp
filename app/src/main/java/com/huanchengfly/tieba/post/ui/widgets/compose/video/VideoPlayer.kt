@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -114,7 +115,7 @@ fun VideoPlayer(
     }
 
     SideEffect {
-        videoPlayerController.videoPlayerBackgroundColor = backgroundColor.value.toInt()
+        videoPlayerController.videoPlayerBackgroundColor = backgroundColor.toArgb()
         videoPlayerController.enableControls(controlsEnabled)
         videoPlayerController.enableGestures(gesturesEnabled)
     }
@@ -166,7 +167,7 @@ fun VideoPlayer(
             if (startedPlay) {
                 PlayerSurface(
                     modifier = Modifier
-                        .aspectRatio(aspectRatio.takeUnless { it.isNaN() || it == 0f } ?: 2f)
+                        .aspectRatio(aspectRatio.takeIf { it.isFinite() && it > 0f } ?: 2f)
                         .align(Alignment.Center)
                 ) {
                     videoPlayerController.playerViewAvailable(it)

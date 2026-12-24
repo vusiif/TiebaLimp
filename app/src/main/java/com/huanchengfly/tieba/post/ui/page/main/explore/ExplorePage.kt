@@ -116,7 +116,7 @@ fun ExplorePage() {
 
     val loggedIn = remember(account) { account != null }
 
-    val pages = remember {
+    val pages = remember(loggedIn) {
         listOfNotNull(
             if (loggedIn) ExplorePageItem(
                 "concern",
@@ -141,7 +141,9 @@ fun ExplorePage() {
     onGlobalEvent<GlobalEvent.Refresh>(
         filter = { it.key == "explore" }
     ) {
-        coroutineScope.emitGlobalEvent(GlobalEvent.Refresh(pages[pagerState.currentPage].id))
+        pages.getOrNull(pagerState.currentPage)?.let { page ->
+            coroutineScope.emitGlobalEvent(GlobalEvent.Refresh(page.id))
+        }
     }
 
     Scaffold(

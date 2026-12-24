@@ -137,18 +137,21 @@ fun ThreadGalleryView(
     onLoadMore: () -> Unit,
     onJumpToFloor: (floor: Long, postId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    isLoadMoreError: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val gridState = rememberLazyStaggeredGridState()
 
     var consecutiveEmptyLoads by remember { mutableIntStateOf(0) }
+    var lastObservedCount by remember { mutableIntStateOf(images.size) }
     var autoLoadPaused by remember { mutableStateOf(false) }
     var wasLoading by remember { mutableStateOf(false) }
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
+    val currentImagesSize by rememberUpdatedState(images.size)
 
-    val isNearBottom by remember(images.size) {
+    val isNearBottom by remember(gridState) {
         derivedStateOf {
-            val totalItems = images.size
+            val totalItems = currentImagesSize
             if (totalItems == 0) {
                 true
             } else {
@@ -158,13 +161,14 @@ fun ThreadGalleryView(
         }
     }
 
-    // Evaluate empty-load state transitions synchronously before deciding whether to load more,
+    // Evaluate stalled/empty-load state transitions synchronously before deciding whether to load more,
     // preventing a 4th load from firing in the same frame that autoLoadPaused becomes true.
-    LaunchedEffect(images.size, hasMore, isLoadingMore, autoLoadPaused, isNearBottom) {
-        if (images.isNotEmpty()) {
+    LaunchedEffect(images.size, hasMore, isLoadingMore, isLoadMoreError, autoLoadPaused, isNearBottom) {
+        if (images.size > lastObservedCount) {
             consecutiveEmptyLoads = 0
             autoLoadPaused = false
-        } else if (wasLoading && !isLoadingMore && hasMore) {
+            lastObservedCount = images.size
+        } else if (wasLoading && !isLoadingMore && hasMore && !isLoadMoreError) {
             val next = consecutiveEmptyLoads + 1
             consecutiveEmptyLoads = next
             if (next >= 3) {
@@ -173,10 +177,14 @@ fun ThreadGalleryView(
         }
         wasLoading = isLoadingMore
 
+        if (images.size < lastObservedCount) {
+            lastObservedCount = images.size
+        }
+
         val shouldTriggerLoad = if (images.isEmpty()) {
-            hasMore && !autoLoadPaused
+            hasMore && !autoLoadPaused && !isLoadMoreError
         } else {
-            hasMore && isNearBottom
+            hasMore && !autoLoadPaused && !isLoadMoreError && isNearBottom
         }
         if (shouldTriggerLoad && !isLoadingMore) {
             currentOnLoadMore()
@@ -190,7 +198,39 @@ fun ThreadGalleryView(
                 .padding(contentPadding),
             contentAlignment = Alignment.Center
         ) {
-            if (autoLoadPaused && hasMore) {
+            if (isLoadMoreError && hasMore) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.padding(horizontal = 32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.BrowseGallery,
+                        contentDescription = null,
+                        tint = ExtendedTheme.colors.textSecondary.copy(alpha = 0.5f),
+                        modifier = Modifier.size(56.dp)
+                    )
+                    Text(
+                        text = stringResource(id = R.string.text_load_failed),
+                        style = MaterialTheme.typography.body2,
+                        color = ExtendedTheme.colors.textSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            consecutiveEmptyLoads = 0
+                            autoLoadPaused = false
+                            currentOnLoadMore()
+                        },
+                        shape = RoundedCornerShape(50),
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.button_retry),
+                            style = MaterialTheme.typography.button,
+                        )
+                    }
+                }
+            } else if (autoLoadPaused && hasMore) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -278,10 +318,40 @@ fun ThreadGalleryView(
                             .padding(vertical = 16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        if (isLoadMoreError) {
+                            OutlinedButton(
+                                onClick = {
+                                    consecutiveEmptyLoads = 0
+                                    autoLoadPaused = false
+                                    currentOnLoadMore()
+                                },
+                                shape = RoundedCornerShape(50),
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.button_retry),
+                                    style = MaterialTheme.typography.button,
+                                )
+                            }
+                        } else if (autoLoadPaused) {
+                            OutlinedButton(
+                                onClick = {
+                                    consecutiveEmptyLoads = 0
+                                    autoLoadPaused = false
+                                    currentOnLoadMore()
+                                },
+                                shape = RoundedCornerShape(50),
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.btn_gallery_continue_probe),
+                                    style = MaterialTheme.typography.button,
+                                )
+                            }
+                        } else {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
                 }
             }

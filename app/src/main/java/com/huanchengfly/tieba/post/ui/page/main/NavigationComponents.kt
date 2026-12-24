@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -143,6 +145,8 @@ fun NavigationDrawerContent(
         modifier = Modifier
             .width(ActiveIndicatorWidth)
             .background(ExtendedTheme.colors.bottomBar)
+            .displayCutoutPadding()
+            .navigationBarsPadding()
             .padding(16.dp),
         content = {
             Column(
@@ -204,6 +208,7 @@ fun NavigationDrawerContent(
                             } else {
                                 onChangePosition(index)
                             }
+                            navigationItem.onClick?.invoke()
                         },
                         label = { Text(text = navigationItem.title(index == currentPosition)) },
                         icon = {
@@ -220,16 +225,17 @@ fun NavigationDrawerContent(
                                     Text(
                                         textAlign = TextAlign.Center,
                                         fontSize = 10.sp,
-                                        color = White,
+                                        color = MaterialTheme.colors.onSecondary,
                                         text = navigationItem.badgeText ?: "",
                                         modifier = Modifier
-                                            .size(14.dp)
+                                            .defaultMinSize(minWidth = 14.dp, minHeight = 14.dp)
                                             .clip(CircleShape)
                                             .align(Alignment.TopEnd)
                                             .background(
                                                 color = MaterialTheme.colors.secondary,
                                                 shape = CircleShape
-                                            ),
+                                            )
+                                            .padding(horizontal = 3.dp),
                                     )
                                 }
                             }
@@ -302,6 +308,8 @@ fun NavigationRail(
         contentColor = ExtendedTheme.colors.unselected,
         modifier = Modifier
             .fillMaxHeight()
+            .displayCutoutPadding()
+            .navigationBarsPadding()
             .statusBarsPadding(),
         elevation = 0.dp,
         header = {
@@ -321,6 +329,7 @@ fun NavigationRail(
                         } else {
                             onChangePosition(index)
                         }
+                        navigationItem.onClick?.invoke()
                     },
                     icon = {
                         Box {
@@ -336,16 +345,17 @@ fun NavigationRail(
                                 Text(
                                     textAlign = TextAlign.Center,
                                     fontSize = 10.sp,
-                                    color = White,
+                                    color = MaterialTheme.colors.onSecondary,
                                     text = navigationItem.badgeText ?: "",
                                     modifier = Modifier
-                                        .size(14.dp)
+                                        .defaultMinSize(minWidth = 14.dp, minHeight = 14.dp)
                                         .clip(CircleShape)
                                         .align(Alignment.TopEnd)
                                         .background(
                                             color = MaterialTheme.colors.secondary,
                                             shape = CircleShape
-                                        ),
+                                        )
+                                        .padding(horizontal = 3.dp),
                                 )
                             }
                         }
@@ -414,16 +424,17 @@ fun BottomNavigation(
                                 Text(
                                     textAlign = TextAlign.Center,
                                     fontSize = 10.sp,
-                                    color = White,
+                                    color = MaterialTheme.colors.onSecondary,
                                     text = navigationItem.badgeText ?: "",
                                     modifier = Modifier
-                                        .size(14.dp)
+                                        .defaultMinSize(minWidth = 14.dp, minHeight = 14.dp)
                                         .clip(CircleShape)
                                         .align(Alignment.TopEnd)
                                         .background(
                                             color = MaterialTheme.colors.secondary,
                                             shape = CircleShape
-                                        ),
+                                        )
+                                        .padding(horizontal = 3.dp),
                                 )
                             }
                         }

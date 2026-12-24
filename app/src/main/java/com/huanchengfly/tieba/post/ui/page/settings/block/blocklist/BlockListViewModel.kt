@@ -6,6 +6,7 @@ import com.huanchengfly.tieba.post.models.database.Block
 import com.huanchengfly.tieba.post.toJson
 import com.huanchengfly.tieba.post.utils.BlockFilterUtil
 import com.huanchengfly.tieba.post.utils.BlockManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 
@@ -22,6 +23,7 @@ class BlockListViewModel :
             is BlockListPartialChange.Add.Failure -> CommonUiEvent.Toast(partialChange.error.getErrorMessage())
             is BlockListPartialChange.Delete.Failure -> CommonUiEvent.Toast(partialChange.error.getErrorMessage())
             is BlockListPartialChange.Import.Failure -> CommonUiEvent.Toast(partialChange.error.getErrorMessage())
+            is BlockListPartialChange.Clear.Failure -> CommonUiEvent.Toast(partialChange.error.getErrorMessage())
             is BlockListPartialChange.Add.Success -> BlockListUiEvent.Success.Add
             is BlockListPartialChange.Delete.Success -> BlockListUiEvent.Success.Delete
             is BlockListPartialChange.Import.Success -> BlockListUiEvent.Success.Import(partialChange.count)
@@ -47,13 +49,16 @@ class BlockListViewModel :
             )
 
         private fun produceLoadPartialChange(): Flow<BlockListPartialChange.Load> =
-            flowOf<BlockListPartialChange.Load>(
-                BlockListPartialChange.Load.Success(
-                    BlockManager.blackList,
-                    BlockManager.whiteList
+            flow<BlockListPartialChange.Load> {
+                emit(
+                    BlockListPartialChange.Load.Success(
+                        BlockManager.blackList,
+                        BlockManager.whiteList
+                    )
                 )
-            )
-                .onStart { BlockListPartialChange.Load.Start }
+            }
+                .onStart { emit(BlockListPartialChange.Load.Start) }
+                .flowOn(Dispatchers.IO)
                 .catch { emit(BlockListPartialChange.Load.Failure(it)) }
 
         private fun BlockListUiIntent.Add.producePartialChange(): Flow<BlockListPartialChange.Add> =
@@ -83,25 +88,29 @@ class BlockListViewModel :
                 }
                 val savedBlock = BlockManager.addBlockValidated(normalizedBlock).getOrThrow()
                 emit(BlockListPartialChange.Add.Success(savedBlock))
-            }.catch { emit(BlockListPartialChange.Add.Failure(it)) }
+            }.flowOn(Dispatchers.IO)
+                .catch { emit(BlockListPartialChange.Add.Failure(it)) }
 
         private fun BlockListUiIntent.Delete.producePartialChange(): Flow<BlockListPartialChange.Delete> =
             flow<BlockListPartialChange.Delete> {
                 BlockManager.removeBlock(id)
                 emit(BlockListPartialChange.Delete.Success(id))
-            }.catch { emit(BlockListPartialChange.Delete.Failure(it)) }
+            }.flowOn(Dispatchers.IO)
+                .catch { emit(BlockListPartialChange.Delete.Failure(it)) }
 
         private fun BlockListUiIntent.ImportRules.producePartialChange(): Flow<BlockListPartialChange.Import> =
             flow<BlockListPartialChange.Import> {
                 val count = BlockManager.importRulesFromJson(json)
                 emit(BlockListPartialChange.Import.Success(count, BlockManager.blackList, BlockManager.whiteList))
-            }.catch { emit(BlockListPartialChange.Import.Failure(it)) }
+            }.flowOn(Dispatchers.IO)
+                .catch { emit(BlockListPartialChange.Import.Failure(it)) }
 
         private fun BlockListUiIntent.Clear.producePartialChange(): Flow<BlockListPartialChange.Clear> =
             flow<BlockListPartialChange.Clear> {
                 BlockManager.clearAll(category)
                 emit(BlockListPartialChange.Clear.Success(BlockManager.blackList, BlockManager.whiteList))
-            }.catch { emit(BlockListPartialChange.Clear.Failure(it)) }
+            }.flowOn(Dispatchers.IO)
+                .catch { emit(BlockListPartialChange.Clear.Failure(it)) }
     }
 }
 

@@ -154,10 +154,11 @@ fun ConcernPage(
                     contentType = { _, item -> item.recommendType }
                 ) { index, item ->
                     Container {
-                        if (item.recommendType == 1) {
+                        val thread = item.threadList
+                        if (item.recommendType == 1 && thread != null) {
                             Column {
                                 FeedCard(
-                                    item = wrapImmutable(item.threadList!!),
+                                    item = wrapImmutable(thread),
                                     onClick = onClick,
                                     onClickReply = onClickReply,
                                     onAgree = onAgree,

@@ -99,7 +99,7 @@ private fun buildColorPalette(
             primaryVariant = primaryColor.darken(),
             secondary = secondaryColor,
             secondaryVariant = Color(0xFF3F310A),
-            onSecondary = Color(0xFFFFFFFF),
+            onSecondary = extendedColors.onPrimary,
             background = extendedColors.background,
             onBackground = extendedColors.text,
             surface = extendedColors.card,
@@ -110,7 +110,7 @@ private fun buildColorPalette(
             primaryVariant = primaryColor.darken(),
             secondary = secondaryColor,
             secondaryVariant = Color(0xFF000000),
-            onSecondary = Color(0xFFFFFFFF),
+            onSecondary = extendedColors.onPrimary,
             background = extendedColors.background,
             onBackground = extendedColors.text,
             surface = extendedColors.card,
@@ -494,7 +494,10 @@ fun TiebaLiteTheme(
     }
 
     val useDynamicTheme = isDynamicTheme && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val isToolbarPrimaryColor = context.appPreferences.toolbarPrimaryColor
+    val isToolbarPrimaryColor by rememberPreferenceAsState(
+        key = booleanPreferencesKey(ThemeUtil.KEY_CUSTOM_TOOLBAR_PRIMARY_COLOR),
+        defaultValue = context.appPreferences.toolbarPrimaryColor
+    )
 
     val extendedColors = remember(theme, useDynamicTheme, isToolbarPrimaryColor) {
         if (!useDynamicTheme || ThemeUtil.isTranslucentTheme(theme)) {

@@ -42,7 +42,9 @@ import com.huanchengfly.tieba.post.utils.BlockManager
 import com.huanchengfly.tieba.post.utils.GsonUtil
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Destination
@@ -146,13 +148,25 @@ fun BlockListPage(
                 },
                 onSimulatorClick = { simulatorDialogState.show() },
                 onExportClick = {
-                    val json = BlockManager.exportRulesJson()
-                    clipboardManager.setText(AnnotatedString(json))
                     val count = blackList.size + whiteList.size
                     coroutineScope.launch {
-                        snackbarHostState.showSnackbar(
-                            String.format(context.getString(R.string.toast_export_success), count)
-                        )
+                        val json = withContext(Dispatchers.IO) {
+                            BlockManager.exportRulesJson()
+                        }
+                        if (json.length > 256_000) {
+                            snackbarHostState.showSnackbar("规则数据过大，无法写入剪贴板（${json.length} 字符）")
+                            return@launch
+                        }
+                        val copied = runCatching {
+                            clipboardManager.setText(AnnotatedString(json))
+                        }.isSuccess
+                        if (copied) {
+                            snackbarHostState.showSnackbar(
+                                String.format(context.getString(R.string.toast_export_success), count)
+                            )
+                        } else {
+                            snackbarHostState.showSnackbar("导出失败：剪贴板写入异常")
+                        }
                     }
                 },
                 onImportClick = { importDialogState.show() },

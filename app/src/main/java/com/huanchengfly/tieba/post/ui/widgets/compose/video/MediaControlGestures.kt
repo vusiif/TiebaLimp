@@ -182,6 +182,7 @@ suspend fun PointerInputScope.detectMediaPlayerGesture(
             detectHorizontalDragGestures(
                 onDragStart = onDragStart,
                 onDragEnd = onDragEnd,
+                onDragCancel = onDragEnd,
                 onHorizontalDrag = { change, dragAmount ->
                     onDrag(dragAmount)
                     if (change.positionChange() != Offset.Zero) change.consume()

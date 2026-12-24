@@ -64,13 +64,13 @@ fun SeekBar(
         label = "indicatorSize"
     )
 
-    BoxWithConstraints {
-        if (progress >= max) return@BoxWithConstraints
+    BoxWithConstraints(modifier = modifier) {
+        if (max <= 0L) return@BoxWithConstraints
 
-        val boxWidth = constraints.maxWidth.toFloat()
+        val boxWidth = constraints.maxWidth.toFloat().coerceAtLeast(1f)
 
         val percentage = remember(progress, max) {
-            progress.coerceAtMost(max).toFloat() / max.toFloat()
+            progress.coerceIn(0L, max).toFloat() / max.toFloat()
         }
 
         val indicatorOffsetByPercentage = remember(percentage) {
@@ -104,8 +104,9 @@ fun SeekBar(
                 // popup seeker must center the actual seeker position. Therefore, we offset
                 // it negatively to the left.
                 val popupSeekerOffsetXDp = with(LocalDensity.current) {
+                    val maxOffset = (boxWidth - popupSize.width).coerceAtLeast(0f)
                     (finalIndicatorOffset.x - popupSize.width / 2)
-                        .coerceIn(0f, (boxWidth - popupSize.width))
+                        .coerceIn(0f, maxOffset)
                         .toDp()
                 }
 
@@ -168,14 +169,15 @@ fun SeekBar(
                     }
 
                     val draggableState = rememberDraggableState(onDelta = { dx ->
+                        val nextX = (indicatorOffsetByDragState.x + dx).coerceIn(0f, boxWidth)
                         indicatorOffsetByDragState = Offset(
-                            x = (indicatorOffsetByDragState.x + dx),
+                            x = nextX,
                             y = indicatorOffsetByDragState.y
                         )
 
                         val currentProgress =
-                            (indicatorOffsetByDragState.x / boxWidth) * max
-                        onSeek(currentProgress.toLong())
+                            ((nextX / boxWidth) * max).toLong().coerceIn(0L, max)
+                        onSeek(currentProgress)
                     })
 
                     Row(modifier = Modifier
@@ -186,16 +188,18 @@ fun SeekBar(
                             startDragImmediately = true,
                             onDragStarted = { downPosition ->
                                 onGoingDrag = true
+                                val startX = downPosition.x.coerceIn(0f, boxWidth)
                                 indicatorOffsetByDragState =
-                                    indicatorOffsetByDragState.copy(x = downPosition.x)
+                                    indicatorOffsetByDragState.copy(x = startX)
                                 val newProgress =
-                                    (indicatorOffsetByDragState.x / boxWidth) * max
-                                onSeekStarted(newProgress.toLong())
+                                    ((startX / boxWidth) * max).toLong().coerceIn(0L, max)
+                                onSeekStarted(newProgress)
                             },
                             onDragStopped = {
+                                val clampedX = indicatorOffsetByDragState.x.coerceIn(0f, boxWidth)
                                 val newProgress =
-                                    (indicatorOffsetByDragState.x / boxWidth) * max
-                                onSeekStopped(newProgress.toLong())
+                                    ((clampedX / boxWidth) * max).toLong().coerceIn(0L, max)
+                                onSeekStopped(newProgress)
                                 indicatorOffsetByDragState = Offset.Zero
                                 onGoingDrag = false
                             }

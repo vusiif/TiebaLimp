@@ -109,7 +109,7 @@ fun NotificationsListPage(
             ) {
                 items(
                     items = data,
-                    key = { "${it.info.postId}_${it.info.replyer?.id}_${it.info.time}" },
+                    key = { "${it.info.threadId}_${it.info.postId}_${it.info.replyer?.id}_${it.info.time}_${it.info.isFloor}_${it.info.quotePid}_${it.info.hashCode()}" },
                 ) { (info, blocked) ->
                     Container {
                         BlockableContent(
@@ -127,19 +127,21 @@ fun NotificationsListPage(
                             Column(
                                 modifier = Modifier
                                     .clickable {
+                                        val threadId = info.threadId?.toLongOrNull() ?: return@clickable
+                                        val postId = info.postId?.toLongOrNull() ?: return@clickable
                                         if (info.isFloor == "1") {
                                             navigator.navigate(
                                                 SubPostsPageDestination(
-                                                    threadId = info.threadId!!.toLong(),
-                                                    subPostId = info.postId!!.toLong(),
+                                                    threadId = threadId,
+                                                    subPostId = postId,
                                                     loadFromSubPost = true
                                                 )
                                             )
                                         } else {
                                             navigator.navigate(
                                                 ThreadPageDestination(
-                                                    threadId = info.threadId!!.toLong(),
-                                                    postId = info.postId!!.toLong()
+                                                    threadId = threadId,
+                                                    postId = postId
                                                 )
                                             )
                                         }
@@ -163,14 +165,17 @@ fun NotificationsListPage(
                                             )
                                         },
                                         onClick = {
-                                            navigator.navigate(UserProfilePageDestination(info.replyer.id!!.toLong()))
+                                            val replyerId = info.replyer.id?.toLongOrNull() ?: return@UserHeader
+                                            navigator.navigate(UserProfilePageDestination(replyerId))
                                         },
                                         desc = {
                                             Text(
-                                                text = DateTimeUtils.getRelativeTimeString(
-                                                    LocalContext.current,
-                                                    info.time!!
-                                                )
+                                                text = info.time?.let {
+                                                    DateTimeUtils.getRelativeTimeString(
+                                                        context,
+                                                        it
+                                                    )
+                                                }.orEmpty()
                                             )
                                         },
                                     ) {}

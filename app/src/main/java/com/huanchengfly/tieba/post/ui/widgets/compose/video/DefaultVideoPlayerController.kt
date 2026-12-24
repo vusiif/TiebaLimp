@@ -8,7 +8,11 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.Player.STATE_IDLE
@@ -83,7 +87,7 @@ internal class DefaultVideoPlayerController(
         )
     }
 
-    var videoPlayerBackgroundColor: Int = DefaultVideoPlayerBackgroundColor.value.toInt()
+    var videoPlayerBackgroundColor: Int = DefaultVideoPlayerBackgroundColor.toArgb()
         set(value) {
             field = value
             if (!released.get()) {
@@ -98,6 +102,26 @@ internal class DefaultVideoPlayerController(
     private var updateDurationAndPositionJob: Job? = null
     private var autoHideControllerJob: Job? = null
 
+    private fun startPositionUpdatesIfPlaying() {
+        val player = _exoPlayer ?: return
+        if (released.get() || !player.isPlaying) {
+            stopPositionUpdates()
+            return
+        }
+        if (updateDurationAndPositionJob?.isActive == true) return
+        updateDurationAndPositionJob = coroutineScope.launch {
+            while (this.isActive && !released.get()) {
+                updateDurationAndPosition()
+                delay(250)
+            }
+        }
+    }
+
+    private fun stopPositionUpdates() {
+        updateDurationAndPositionJob?.cancel()
+        updateDurationAndPositionJob = null
+    }
+
     private val playerListener = object : Player.Listener {
         @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -107,14 +131,9 @@ internal class DefaultVideoPlayerController(
                     it.invoke()
                     null
                 }
-
-                updateDurationAndPositionJob?.cancel()
-                updateDurationAndPositionJob = coroutineScope.launch {
-                    while (this.isActive && !released.get()) {
-                        updateDurationAndPosition()
-                        delay(250)
-                    }
-                }
+                startPositionUpdatesIfPlaying()
+            } else {
+                stopPositionUpdates()
             }
 
             _state.set {
@@ -125,10 +144,39 @@ internal class DefaultVideoPlayerController(
             }
         }
 
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (released.get()) return
+            if (isPlaying) {
+                startPositionUpdatesIfPlaying()
+            } else {
+                stopPositionUpdates()
+                updateDurationAndPosition()
+            }
+            _state.set {
+                copy(isPlaying = isPlaying)
+            }
+        }
+
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             if (released.get()) return
+            if (!playWhenReady) {
+                stopPositionUpdates()
+            }
             _state.set {
                 copy(isPlaying = playWhenReady)
+            }
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            if (released.get()) return
+            Log.e("VideoPlayerController", "Playback error", error)
+            stopPositionUpdates()
+            _state.set {
+                copy(
+                    isPlaying = false,
+                    playbackState = PlaybackState.IDLE,
+                    controlsVisible = true
+                )
             }
         }
 
@@ -153,6 +201,14 @@ internal class DefaultVideoPlayerController(
         }
 
     private fun createExoPlayer() = ExoPlayer.Builder(appContext)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                .build(),
+            true
+        )
+        .setHandleAudioBecomingNoisy(true)
         .build()
         .apply {
             playWhenReady = initialState.isPlaying
@@ -254,7 +310,9 @@ internal class DefaultVideoPlayerController(
             // Currently animating
             return
         }
-        val target = (player.currentPosition + 10_000).coerceAtMost(player.duration)
+        val duration = player.duration
+        if (duration <= 0L) return
+        val target = (player.currentPosition + 10_000).coerceAtMost(duration)
         player.seekTo(target)
         updateDurationAndPosition()
         _state.set { copy(quickSeekAction = QuickSeekAction.forward()) }

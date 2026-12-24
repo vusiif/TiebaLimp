@@ -66,7 +66,8 @@ class PhotoViewViewModel :
                 )
                 .map<PicPageBean, PhotoViewPartialChange.LoadPrev> { picPageBean ->
                     val items = picPageBean.picList.toPhotoViewItems()
-                    val hasPrev = items.first().overallIndex > 1
+                    val firstIndex = items.firstOrNull()?.overallIndex ?: 1
+                    val hasPrev = items.isNotEmpty() && firstIndex > 1
                     PhotoViewPartialChange.LoadPrev.Success(
                         hasPrev = hasPrev,
                         currentPicId = picId,
@@ -92,7 +93,9 @@ class PhotoViewViewModel :
                 )
                 .map<PicPageBean, PhotoViewPartialChange.LoadMore> { picPageBean ->
                     val items = picPageBean.picList.toPhotoViewItems()
-                    val hasNext = items.last().overallIndex < picPageBean.picAmount.toInt()
+                    val picAmount = picPageBean.picAmount.toIntOrNull() ?: 0
+                    val lastIndex = items.lastOrNull()?.overallIndex ?: 0
+                    val hasNext = items.isNotEmpty() && lastIndex < picAmount
                     PhotoViewPartialChange.LoadMore.Success(
                         hasNext = hasNext,
                         items = items
@@ -136,28 +139,32 @@ class PhotoViewViewModel :
                         prev = false
                     )
                     .map<PicPageBean, PhotoViewPartialChange.Init> { picPageBean ->
-                        val picAmount = picPageBean.picAmount.toInt()
+                        val picAmount = picPageBean.picAmount.toIntOrNull() ?: 0
                         val fetchedItems = picPageBean.picList.toPhotoViewItems()
-                        val firstItemIndex = fetchedItems.first().overallIndex
+                        val firstItemIndex = fetchedItems.firstOrNull()?.overallIndex ?: data.data.picIndex
+                        val endExclusive = (data.data.picIndex - 1).coerceIn(0, data.picItems.size)
                         val localItems =
-                            if (data.data.picIndex == 1) emptyList() else data.picItems.subList(
+                            if (endExclusive == 0) emptyList() else data.picItems.subList(
                                 0,
-                                data.data.picIndex - 1
+                                endExclusive
                             ).mapIndexed { index, item ->
                                 PhotoViewItem(
                                     picId = item.picId,
                                     originUrl = item.originUrl,
                                     url = if (item.showOriginBtn) item.url else null,
-                                    overallIndex = firstItemIndex - (data.data.picIndex - 1 - index),
+                                    overallIndex = firstItemIndex - (endExclusive - index),
                                     postId = item.postId
                                 )
                             }
                         val items = localItems + fetchedItems
-                        val hasNext = items.last().overallIndex < picAmount
-                        val hasPrev = items.first().overallIndex > 1
+                        val lastOverallIndex = items.lastOrNull()?.overallIndex ?: 0
+                        val firstOverallIndex = items.firstOrNull()?.overallIndex ?: 1
+                        val hasNext = items.isNotEmpty() && lastOverallIndex < picAmount
+                        val hasPrev = items.isNotEmpty() && firstOverallIndex > 1
                         val initialIndex =
-                            items.indexOfFirst { it.picId == data.data.picId }.takeIf { it != -1 }
-                                ?: (data.data.picIndex - 1)
+                            items.indexOfFirst { it.picId == data.data.picId }
+                                .takeIf { it != -1 }
+                                ?: (data.data.picIndex - 1).coerceIn(0, (items.size - 1).coerceAtLeast(0))
                         PhotoViewPartialChange.Init.Success(
                             hasPrev = hasPrev,
                             hasNext = hasNext,
@@ -246,11 +253,16 @@ sealed interface PhotoViewPartialChange : PartialChange<PhotoViewUiState> {
                 Start -> oldState.copy(isLoading = true)
 
                 is Success -> {
-                    val items =
-                        (items.filterNot { item -> oldState.data.any { item.picId == it.picId } } + oldState.data).toImmutableList()
-                    val newIndex = items.indexOfFirst { it.picId == currentPicId }
+                    val existingKeys = HashSet<Pair<String, Long?>>(oldState.data.size)
+                    for (existing in oldState.data) {
+                        existingKeys.add(existing.picId to existing.postId)
+                    }
+                    val newPrefix = items.filter { existingKeys.add(it.picId to it.postId) }
+                    val merged = (newPrefix + oldState.data).toImmutableList()
+                    val newIndex = merged.indexOfFirst { it.picId == currentPicId }
+                        .takeIf { it >= 0 } ?: 0
                     oldState.copy(
-                        data = items,
+                        data = merged,
                         hasPrev = hasPrev,
                         isLoading = false,
                         initialIndex = newIndex
@@ -278,11 +290,18 @@ sealed interface PhotoViewPartialChange : PartialChange<PhotoViewUiState> {
             when (this) {
                 Start -> oldState.copy(isLoading = true)
 
-                is Success -> oldState.copy(
-                    data = (oldState.data + items.filterNot { item -> oldState.data.any { item.picId == it.picId } }).toImmutableList(),
-                    hasNext = hasNext,
-                    isLoading = false
-                )
+                is Success -> {
+                    val existingKeys = HashSet<Pair<String, Long?>>(oldState.data.size)
+                    for (existing in oldState.data) {
+                        existingKeys.add(existing.picId to existing.postId)
+                    }
+                    val newSuffix = items.filter { existingKeys.add(it.picId to it.postId) }
+                    oldState.copy(
+                        data = (oldState.data + newSuffix).toImmutableList(),
+                        hasNext = hasNext,
+                        isLoading = false
+                    )
+                }
 
                 is Failure -> oldState.copy(isLoading = false)
             }

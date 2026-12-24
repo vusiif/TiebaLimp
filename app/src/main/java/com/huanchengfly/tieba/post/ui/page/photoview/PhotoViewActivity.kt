@@ -1,10 +1,10 @@
 package com.huanchengfly.tieba.post.ui.page.photoview
 
-import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.view.MotionEvent
+import android.webkit.MimeTypeMap
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -63,7 +65,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.github.panpf.sketch.compose.rememberAsyncImageState
 import com.github.panpf.sketch.request.DisplayRequest
 import com.github.panpf.sketch.request.LoadState
-import com.github.panpf.sketch.sketch
 import com.github.panpf.sketch.stateimage.ThumbnailMemoryCacheStateImage
 import com.github.panpf.zoomimage.SketchZoomAsyncImage
 import com.github.panpf.zoomimage.compose.rememberZoomState
@@ -75,6 +76,7 @@ import com.huanchengfly.tieba.post.models.PhotoViewData
 import com.huanchengfly.tieba.post.toastShort
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.utils.SystemBarsController
+import com.huanchengfly.tieba.post.ui.utils.rememberSystemBarsController
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.ProvideContentColor
 import com.huanchengfly.tieba.post.utils.ImagePreloader
@@ -100,8 +102,13 @@ private fun ViewPhoto(
         val state = rememberAsyncImageState()
         val progress by remember {
             derivedStateOf {
-                (state.progress?.completedLength?.toFloat() ?: 0f) / (state.progress?.totalLength
-                    ?: 1)
+                val total = state.progress?.totalLength ?: 0L
+                val completed = state.progress?.completedLength ?: 0L
+                if (total > 0L) {
+                    (completed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
             }
         }
         val showProgress by remember {
@@ -215,6 +222,13 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
         val loadPicPageData = uiState.loadPicPageData
         val loaded = items.isNotEmpty()
 
+        val systemBarsController = rememberSystemBarsController()
+        DisposableEffect(systemBarsController) {
+            onDispose {
+                systemBarsController.isSystemBarsVisible = true
+            }
+        }
+
         Surface(color = Color.Black) {
             if (loaded) {
                 val pageCount = items.size
@@ -231,8 +245,10 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
                             item.originUrl,
                             true
                         ) { uri: Uri ->
+                            val resolvedMime = contentResolver.getType(uri)
+                                ?: inferImageMimeType(uri, item.originUrl)
                             val chooser = Intent(Intent.ACTION_SEND).apply {
-                                type = Intent.normalizeMimeType("image/jpeg")
+                                type = Intent.normalizeMimeType(resolvedMime)
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                                     putExtra(Intent.EXTRA_STREAM, uri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -287,7 +303,7 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
 
                 LaunchedEffect(pagerState.currentPage, pageCount, loadPicPageData) {
                     loadPicPageData?.let {
-                        val item = items[pagerState.currentPage]
+                        val item = items.getOrNull(pagerState.currentPage) ?: return@let
                         if (pagerState.currentPage == 0 && hasPrev) {
                             viewModel.send(
                                 PhotoViewUiIntent.LoadPrev(
@@ -345,14 +361,15 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
                                         )
                                     )
                                     .padding(horizontal = 16.dp)
+                                    .displayCutoutPadding()
                                     .navigationBarsPadding(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 val index = pagerState.currentPage
-                                if (totalAmount > 1) {
-                                    val picIndex = items[index].overallIndex
+                                val picItem = items.getOrNull(index)
+                                if (totalAmount > 1 && picItem != null) {
                                     Text(
-                                        text = "$picIndex / $totalAmount",
+                                        text = "${picItem.overallIndex} / $totalAmount",
                                         modifier = Modifier.weight(1f)
                                     )
                                 } else {
@@ -389,12 +406,22 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
         systemBarsController.isSystemBarsVisible = false
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        try {
-            sketch.memoryCache.trim(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
-            sketch.bitmapPool.trim(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
-        } catch (_: Throwable) {
+    private fun inferImageMimeType(uri: Uri, originUrl: String): String {
+        val candidate = uri.lastPathSegment
+            ?.substringAfterLast('.', missingDelimiterValue = "")
+            ?.ifBlank { null }
+            ?: originUrl.substringBefore('?').substringBefore('#')
+                .substringAfterLast('.', missingDelimiterValue = "")
+                .ifBlank { null }
+        val ext = candidate?.lowercase()
+        val mapped = ext?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+        return when {
+            mapped != null && mapped.startsWith("image/") -> mapped
+            ext == "jpg" || ext == "jpeg" -> "image/jpeg"
+            ext == "png" -> "image/png"
+            ext == "gif" -> "image/gif"
+            ext == "webp" -> "image/webp"
+            else -> "image/*"
         }
     }
 

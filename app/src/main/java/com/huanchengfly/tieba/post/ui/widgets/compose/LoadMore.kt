@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,6 +122,10 @@ fun LoadMoreLayout(
     val curOnLoadMore by rememberUpdatedState(newValue = onLoadMore)
     var lastTriggerTime by remember { mutableLongStateOf(0L) }
     var waitingStateReset by remember { mutableStateOf(false) }
+    var consecutiveStalledLoads by remember { mutableIntStateOf(0) }
+    var autoLoadPaused by remember { mutableStateOf(false) }
+    var lastItemCountOnTrigger by remember { mutableIntStateOf(-1) }
+    var wasLoading by remember { mutableStateOf(false) }
 
     val canLoadMore = remember(enableLoadMore, loadEnd) { enableLoadMore && !loadEnd }
     val curIsEmpty by rememberUpdatedState(newValue = isEmpty)
@@ -129,20 +134,39 @@ fun LoadMoreLayout(
     val curCanLoadMore by rememberUpdatedState(newValue = canLoadMore)
     val curPreloadCount by rememberUpdatedState(newValue = preloadCount)
 
-    // Immediate leading-edge trigger with throttling: fire instantly on first entry, throttle repeat calls within 500ms
-    val tryTriggerLoadMore: () -> Boolean = remember(curIsLoading, curCanLoadMore, curIsError) {
-        {
-            val curTime = System.currentTimeMillis()
-            if (LoadMoreHelper.canTriggerWithThrottle(curTime, lastTriggerTime, LOAD_MORE_THROTTLE_MS) &&
-                !curIsLoading && curCanLoadMore && !curIsError
-            ) {
-                lastTriggerTime = curTime
-                waitingStateReset = true
-                curOnLoadMore()
-                true
-            } else {
-                false
+    // Detect repeated loads that finish without adding visible height/items (e.g. all-blocked pages)
+    LaunchedEffect(isLoading, isError, lazyListState) {
+        val currentCount = lazyListState?.layoutInfo?.totalItemsCount ?: -1
+        if (lastItemCountOnTrigger >= 0 && currentCount > lastItemCountOnTrigger) {
+            consecutiveStalledLoads = 0
+            autoLoadPaused = false
+        } else if (wasLoading && !isLoading && !isError && lastItemCountOnTrigger >= 0 && currentCount == lastItemCountOnTrigger) {
+            val next = consecutiveStalledLoads + 1
+            consecutiveStalledLoads = next
+            if (next >= 3) {
+                autoLoadPaused = true
             }
+        }
+        wasLoading = isLoading
+    }
+
+    // Immediate leading-edge trigger with throttling: fire instantly on first entry, throttle repeat calls within 500ms
+    val tryTriggerLoadMore: (Boolean) -> Boolean = { isManual ->
+        val curTime = System.currentTimeMillis()
+        if (LoadMoreHelper.canTriggerWithThrottle(curTime, lastTriggerTime, LOAD_MORE_THROTTLE_MS) &&
+            !curIsLoading && curCanLoadMore && (isManual || (!curIsError && !autoLoadPaused))
+        ) {
+            if (isManual) {
+                consecutiveStalledLoads = 0
+                autoLoadPaused = false
+            }
+            lastItemCountOnTrigger = lazyListState?.layoutInfo?.totalItemsCount ?: -1
+            lastTriggerTime = curTime
+            waitingStateReset = true
+            curOnLoadMore()
+            true
+        } else {
+            false
         }
     }
 
@@ -153,7 +177,7 @@ fun LoadMoreLayout(
             snapshotFlow {
                 LoadMoreHelper.shouldTriggerPreload(
                     isEmpty = curIsEmpty,
-                    canLoadMore = curCanLoadMore,
+                    canLoadMore = curCanLoadMore && !autoLoadPaused,
                     isLoading = curIsLoading,
                     isError = curIsError,
                     preloadCount = curPreloadCount,
@@ -165,7 +189,7 @@ fun LoadMoreLayout(
                 .distinctUntilChanged()
                 .collect { shouldTrigger ->
                     if (shouldTrigger) {
-                        tryTriggerLoadMore()
+                        tryTriggerLoadMore(false)
                     }
                 }
         }
@@ -173,7 +197,7 @@ fun LoadMoreLayout(
 
     val swipeableState = rememberSwipeableState(false) { newValue ->
         if (newValue && !curIsLoading && curCanLoadMore) {
-            tryTriggerLoadMore()
+            tryTriggerLoadMore(true)
         } else !newValue
     }
 

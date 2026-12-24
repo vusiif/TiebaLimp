@@ -257,6 +257,7 @@ fun TitleCentredToolbar(
                     Row(
                         Modifier
                             .fillMaxHeight()
+                            .padding(horizontal = 56.dp)
                             .align(Alignment.Center),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center

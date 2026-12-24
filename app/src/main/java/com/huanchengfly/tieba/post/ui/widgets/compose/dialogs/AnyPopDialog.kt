@@ -19,7 +19,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +34,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -121,6 +124,26 @@ private fun DialogFullScreen(
             val activityWindow = getActivityWindow()
             val dialogWindow = getDialogWindow()
             val parentView = LocalView.current.parent as View
+            DisposableEffect(activityWindow, dialogWindow) {
+                if (activityWindow == null || dialogWindow == null) {
+                    return@DisposableEffect onDispose {}
+                }
+                val decorView = activityWindow.decorView
+                val syncLayout = {
+                    val attributes = WindowManager.LayoutParams()
+                    attributes.copyFrom(activityWindow.attributes)
+                    attributes.type = dialogWindow.attributes.type
+                    dialogWindow.attributes = attributes
+                    dialogWindow.setLayout(decorView.width, decorView.height)
+                }
+                val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                    syncLayout()
+                }
+                decorView.addOnLayoutChangeListener(listener)
+                onDispose {
+                    decorView.removeOnLayoutChangeListener(listener)
+                }
+            }
             SideEffect {
                 if (activityWindow != null && dialogWindow != null && !isBackPress && !isAnimateLayout) {
                     val attributes = WindowManager.LayoutParams()
@@ -158,7 +181,11 @@ private fun DialogFullScreen(
                         )
                 )
                 AnimatedVisibility(
-                    modifier = Modifier.pointerInput(Unit) {},
+                    modifier = Modifier.clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onClick = {}
+                    ),
                     visible = isAnimateLayout,
                     enter = when (properties.direction) {
                         DirectionState.TOP -> fadeIn() + slideInVertically(initialOffsetY = { -it })
@@ -208,7 +235,9 @@ fun AnyPopDialog(
             modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime))
         } else {
             modifier.windowInsetsPadding(
-                WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                WindowInsets.systemBars.only(
+                    WindowInsetsSides.Top + WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                )
             )
         }
         Column(

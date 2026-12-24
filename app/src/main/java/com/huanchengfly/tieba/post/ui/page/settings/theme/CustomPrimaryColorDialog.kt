@@ -130,9 +130,14 @@ fun CustomPrimaryColorDialog(
                 if (input) {
                     var inputHexColor by remember { mutableStateOf(customPrimaryColor.toHexString()) }
                     var lastValidColor by remember { mutableStateOf(customPrimaryColor) }
-                    LaunchedEffect(inputHexColor) {
-                        if ("^#([0-9a-fA-F]{6})$".toRegex().matches(inputHexColor)) {
-                            lastValidColor = Color(inputHexColor.toColorInt())
+                    val isValidHex = remember(inputHexColor) {
+                        inputHexColor.length == 7 && "^#([0-9a-fA-F]{6})$".toRegex().matches(inputHexColor)
+                    }
+                    LaunchedEffect(inputHexColor, isValidHex) {
+                        if (isValidHex) {
+                            runCatching { inputHexColor.toColorInt() }.getOrNull()?.let {
+                                lastValidColor = Color(it)
+                            }
                         }
                     }
 
@@ -164,9 +169,13 @@ fun CustomPrimaryColorDialog(
                             )
                         )
                         IconButton(
+                            enabled = isValidHex,
                             onClick = {
-                                customPrimaryColor = Color(inputHexColor.toColorInt())
-                                useInput = false
+                                val parsed = runCatching { inputHexColor.toColorInt() }.getOrNull()
+                                if (isValidHex && parsed != null) {
+                                    customPrimaryColor = Color(parsed)
+                                    useInput = false
+                                }
                             }
                         ) {
                             Icon(

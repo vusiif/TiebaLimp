@@ -15,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -126,9 +128,20 @@ fun MainPage(
         }
     }
     val pagerState = rememberPagerState { pageCount }
+    var lastHideExplore by remember { androidx.compose.runtime.mutableStateOf(hideExplore) }
     LaunchedEffect(hideExplore) {
-        if (pagerState.currentPage == 3 && hideExplore) {
-            pagerState.scrollToPage(2)
+        if (hideExplore != lastHideExplore) {
+            val current = pagerState.currentPage
+            val targetPage = when {
+                hideExplore && current == 1 -> 0
+                hideExplore && current >= 2 -> (current - 1).coerceIn(0, 2)
+                !hideExplore && current >= 1 -> (current + 1).coerceIn(0, 3)
+                else -> current.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+            }
+            lastHideExplore = hideExplore
+            if (targetPage != current) {
+                pagerState.scrollToPage(targetPage)
+            }
         }
     }
 

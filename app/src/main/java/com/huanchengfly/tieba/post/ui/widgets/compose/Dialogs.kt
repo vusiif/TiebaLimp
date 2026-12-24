@@ -57,13 +57,18 @@ import kotlinx.coroutines.launch
 @Composable
 fun DialogScope.DialogPositiveButton(
     text: String,
+    enabled: Boolean = true,
+    dismissOnClick: Boolean = true,
     onClick: () -> Unit = {}
 ) {
     TextButton(
         onClick = {
             onClick()
-            dismiss()
+            if (dismissOnClick) {
+                dismiss()
+            }
         },
+        enabled = enabled,
         modifier = Modifier
             .fillMaxWidth(),
         shape = RoundedCornerShape(100),
@@ -357,6 +362,7 @@ fun BaseDialog(
                 direction = direction,
                 dismissOnBackPress = cancelable,
                 dismissOnClickOutside = cancelableOnTouchOutside,
+                isAppearanceLightNavigationBars = !ExtendedTheme.colors.isNightMode,
                 imePadding = imePadding
             )
         ) {

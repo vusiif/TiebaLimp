@@ -32,7 +32,7 @@ val ExtendedColors.menuBackground: Color
     }
 
 val ExtendedColors.invertChipBackground: Color
-    get() = if (ThemeUtil.isNightMode(theme)) primary.copy(alpha = 0.3f) else primary
+    get() = if (isNightMode) primary.copy(alpha = 0.3f) else primary
 
 val ExtendedColors.invertChipContent: Color
-    get() = if (ThemeUtil.isNightMode(theme)) primary else onPrimary
+    get() = if (isNightMode) primary else onPrimary

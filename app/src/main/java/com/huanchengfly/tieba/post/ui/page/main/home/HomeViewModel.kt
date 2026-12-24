@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.zip
+import kotlinx.coroutines.withContext
 import org.litepal.LitePal
 
 @Stable
@@ -100,7 +101,9 @@ class HomeViewModel : BaseViewModel<HomeUiIntent, HomePartialChange, HomeUiState
                         )
                     } ?: emptyList()
                     val topForums = mutableListOf<HomeUiState.Forum>()
-                    val topForumsDB = LitePal.findAll(TopForum::class.java).map { it.forumId }
+                    val topForumsDB = withContext(Dispatchers.IO) {
+                        LitePal.findAll(TopForum::class.java).map { it.forumId }
+                    }
                     topForums.addAll(forums.filter { topForumsDB.contains(it.forumId) })
                     HomePartialChange.Refresh.Success(
                         forums,
@@ -139,15 +142,18 @@ class HomeViewModel : BaseViewModel<HomeUiIntent, HomePartialChange, HomeUiState
             }.flowOn(Dispatchers.IO)
                 .catch { emit(HomePartialChange.TopForums.Add.Failure(it.getErrorMessage())) }
 
-        private fun HomeUiIntent.Unfollow.toPartialChangeFlow() =
-            TiebaApi.getInstance()
-                .unlikeForumFlow(forumId, forumName, AccountUtil.getLoginInfo()!!.tbs)
+        private fun HomeUiIntent.Unfollow.toPartialChangeFlow(): Flow<HomePartialChange.Unfollow> {
+            val tbs = AccountUtil.getLoginInfo()?.tbs
+                ?: return flowOf(HomePartialChange.Unfollow.Failure("未登录或登录已过期"))
+            return TiebaApi.getInstance()
+                .unlikeForumFlow(forumId, forumName, tbs)
                 .map<CommonResponse, HomePartialChange.Unfollow> {
                     val uid = AccountUtil.getLoginInfo()?.uid ?: "guest"
                     SwrCacheManager.evict("home_forum_recommend_$uid")
                     HomePartialChange.Unfollow.Success(forumId)
                 }
                 .catch { emit(HomePartialChange.Unfollow.Failure(it.getErrorMessage())) }
+        }
 
         private fun HomeUiIntent.ToggleHistory.toPartialChangeFlow() =
             flowOf(HomePartialChange.ToggleHistory(!currentExpand))

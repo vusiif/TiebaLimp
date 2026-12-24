@@ -20,11 +20,16 @@ fun VoicePlayer(
         update = {
             it.url = url
             it.duration = duration
+        },
+        onRelease = { view ->
+            if (VoicePlayerView.Player.PLAYING_DATA_SOURCE == view.url) {
+                view.releaseIfActive()
+            }
         }
     )
     DisposableEffect(key1 = url) {
         onDispose {
-            VoicePlayerView.Manager.release()
+            VoicePlayerView.Manager.releaseIfPlaying(url)
         }
     }
 }

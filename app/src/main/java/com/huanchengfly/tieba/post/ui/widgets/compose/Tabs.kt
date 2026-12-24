@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.debugInspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -351,7 +352,7 @@ fun Modifier.tabIndicatorOffset(
     )
     fillMaxWidth()
         .wrapContentSize(Alignment.BottomStart)
-        .offset(x = indicatorOffset)
+        .offset { IntOffset(indicatorOffset.roundToPx(), 0) }
         .width(currentTabWidth)
 }
 
@@ -420,7 +421,7 @@ fun PagerTabIndicator(
             Modifier
                 .fillMaxWidth()
                 .wrapContentSize(Alignment.BottomStart)
-                .offset(x = animatedIndicatorOffset, y = (-8).dp)
+                .offset { IntOffset(animatedIndicatorOffset.roundToPx(), (-8).dp.roundToPx()) }
                 .width(16.dp)
                 .height(3.dp)
                 .clip(RoundedCornerShape(100))
@@ -443,7 +444,7 @@ fun TabIndicator(
             Modifier
                 .fillMaxWidth()
                 .wrapContentSize(Alignment.BottomStart)
-                .offset(x = animatedIndicatorOffset, y = (-8).dp)
+                .offset { IntOffset(animatedIndicatorOffset.roundToPx(), (-8).dp.roundToPx()) }
                 .width(tabIndicatorWidth)
                 .height(3.dp)
                 .clip(RoundedCornerShape(100))

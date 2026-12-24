@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.UiComposable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,8 +34,8 @@ fun <ItemValue> ListSinglePicker(
     selectedPosition: Int,
     onItemSelected: (position: Int, title: String, value: ItemValue, changed: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    itemIcons: ImmutableMap<ItemValue, @Composable () -> Unit> = persistentMapOf(),
-    selectedIndicator: @Composable () -> Unit = {
+    itemIcons: ImmutableMap<ItemValue, @Composable @UiComposable () -> Unit> = persistentMapOf(),
+    selectedIndicator: @Composable @UiComposable () -> Unit = {
         Icon(
             imageVector = Icons.Rounded.Check,
             contentDescription = stringResource(id = R.string.desc_checked)
@@ -44,7 +45,7 @@ fun <ItemValue> ListSinglePicker(
     enabled: Boolean = true,
 ) {
     if (itemTitles.size != itemValues.size) error("titles and values do not match!")
-    val itemTitleMaxWidth = itemTitles.maxOf { it.length }
+    val itemTitleMaxWidth = itemTitles.maxOfOrNull { it.length } ?: 0
     Column(modifier = modifier) {
         repeat(itemTitles.size) {
             val selected = it == selectedPosition

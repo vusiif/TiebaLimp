@@ -18,11 +18,15 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -125,29 +129,38 @@ fun AmPmPicker(
 ) {
     val scope = rememberCoroutineScope()
     var currItem by remember { mutableStateOf(selectedItem) }
-    var listHeightInPixels by remember { mutableStateOf(0) }
-    var itemHeightInPixels by remember { mutableStateOf(0) }
+    var listHeightInPixels by remember { mutableIntStateOf(0) }
+    var itemHeightInPixels by remember { mutableIntStateOf(0) }
+    val currentOnItemChanged by rememberUpdatedState(onItemChanged)
 
     val items = TimesOfDay.values()
 
     val listState =
         rememberLazyListState(initialFirstVisibleItemIndex = items.indexOf(selectedItem))
+    val currentVisibleIndex by remember(listState) {
+        derivedStateOf { listState.firstVisibleItemIndex }
+    }
 
-    if (listState.isScrollInProgress.not() && itemHeightInPixels > 0 && listHeightInPixels > itemHeightInPixels) {
-        if (listState.firstVisibleItemScrollOffset != 0) {
-            LaunchedEffect(key1 = listState) {
-                scope.launch {
+    LaunchedEffect(listState, itemHeightInPixels, listHeightInPixels) {
+        if (itemHeightInPixels <= 0 || listHeightInPixels <= itemHeightInPixels) return@LaunchedEffect
+        snapshotFlow {
+            Triple(
+                listState.isScrollInProgress,
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset
+            )
+        }.collect { (scrolling, firstIndex, scrollOffset) ->
+            if (!scrolling) {
+                if (scrollOffset != 0) {
                     listState.animateScrollBy(
-                        (if (listState.firstVisibleItemScrollOffset <= itemHeightInPixels / 2)
-                            -listState.firstVisibleItemScrollOffset - itemHeightInPixels
-                        else listState.firstVisibleItemScrollOffset + itemHeightInPixels).toFloat()
+                        (if (scrollOffset <= itemHeightInPixels / 2)
+                            -scrollOffset - itemHeightInPixels
+                        else scrollOffset + itemHeightInPixels).toFloat()
                     )
+                } else if (firstIndex in items.indices && items[firstIndex] != currItem) {
+                    currItem = items[firstIndex]
+                    currentOnItemChanged(currItem)
                 }
-            }
-        } else {
-            if (items[listState.firstVisibleItemIndex] != currItem) {
-                currItem = items[listState.firstVisibleItemIndex]
-                onItemChanged(currItem)
             }
         }
     }
@@ -184,7 +197,7 @@ fun AmPmPicker(
                     ) {
                         Text(
                             text = items[i].string,
-                            style = if (i == listState.firstVisibleItemIndex) itemStyles.selectedTextStyle else itemStyles.defaultTextStyle
+                            style = if (i == currentVisibleIndex) itemStyles.selectedTextStyle else itemStyles.defaultTextStyle
                         )
                     }
                 }

@@ -13,12 +13,16 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,8 +47,9 @@ fun <T> WheelPicker(
 ) {
     val scope = rememberCoroutineScope()
     var currItem by remember { mutableStateOf(selectedItem) }
-    var listHeightInPixels by remember { mutableStateOf(0) }
-    var itemHeightInPixels by remember { mutableStateOf(0) }
+    var listHeightInPixels by remember { mutableIntStateOf(0) }
+    var itemHeightInPixels by remember { mutableIntStateOf(0) }
+    val currentOnItemChanged by rememberUpdatedState(onItemChanged)
 
     val listState = rememberSaveable(saver = LazyListState.Saver) {
         if (items.isNotEmpty()) {
@@ -57,19 +62,26 @@ fun <T> WheelPicker(
             LazyListState()
         }
     }
+    val currentVisibleIndex by remember(listState) {
+        derivedStateOf { listState.firstVisibleItemIndex }
+    }
 
-    if (listState.isScrollInProgress.not() && itemHeightInPixels > 0) {
-        val needScrollTop = -listState.firstVisibleItemScrollOffset + itemHeightInPixels / 2
-
-        if (abs(listState.firstVisibleItemScrollOffset - itemHeightInPixels / 2) > 1) {
-
-            LaunchedEffect(key1 = listState) {
-                scope.launch {
-                    listState.animateScrollBy(needScrollTop.toFloat())
-                    if (items[listState.firstVisibleItemIndex % items.size] != currItem) {
-                        currItem = items[listState.firstVisibleItemIndex % items.size]
-                        onItemChanged(currItem!!)
-                    }
+    LaunchedEffect(listState, itemHeightInPixels, items) {
+        if (itemHeightInPixels <= 0 || items.isEmpty()) return@LaunchedEffect
+        snapshotFlow {
+            Triple(
+                listState.isScrollInProgress,
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset
+            )
+        }.collect { (scrolling, _, scrollOffset) ->
+            if (!scrolling && abs(scrollOffset - itemHeightInPixels / 2) > 1) {
+                val needScrollTop = -scrollOffset + itemHeightInPixels / 2
+                listState.animateScrollBy(needScrollTop.toFloat())
+                val settledItem = items[listState.firstVisibleItemIndex % items.size]
+                if (settledItem != currItem) {
+                    currItem = settledItem
+                    currentOnItemChanged(settledItem)
                 }
             }
         }
@@ -103,7 +115,7 @@ fun <T> WheelPicker(
                     ) {
                         Text(
                             text = itemToString(items[index]),
-                            style = if (i == listState.firstVisibleItemIndex) itemStyles.selectedTextStyle else itemStyles.defaultTextStyle
+                            style = if (i == currentVisibleIndex) itemStyles.selectedTextStyle else itemStyles.defaultTextStyle
                         )
                     }
                 }

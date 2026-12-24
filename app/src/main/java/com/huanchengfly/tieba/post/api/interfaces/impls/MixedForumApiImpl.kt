@@ -41,7 +41,6 @@ import com.huanchengfly.tieba.post.api.models.protos.getLevelInfo.GetLevelInfoRe
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoRequest
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoRequestData
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoResponse
-import com.huanchengfly.tieba.post.api.models.web.ForumBean
 import com.huanchengfly.tieba.post.api.models.web.ForumHome
 import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
@@ -118,34 +117,6 @@ internal object MixedForumApiImpl : IForumApi {
 
     override fun signFlow(forumId: String, forumName: String, tbs: String): Flow<SignResultBean> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.signFlow(forumId, forumName, tbs)
-
-    override fun webForumPage(
-        forumName: String,
-        page: Int,
-        goodClassifyId: String?,
-        sortType: ForumSortType,
-        pageSize: Int
-    ): Call<ForumBean> =
-        RetrofitTiebaApi.WEB_TIEBA_API.frs(
-            forumName,
-            (page - 1) * pageSize,
-            sortType.value,
-            goodClassifyId
-        )
-
-    override fun webForumPageAsync(
-        forumName: String,
-        page: Int,
-        goodClassifyId: String?,
-        sortType: ForumSortType,
-        pageSize: Int
-    ): Deferred<ApiResult<ForumBean>> =
-        RetrofitTiebaApi.WEB_TIEBA_API.frsAsync(
-            forumName,
-            (page - 1) * pageSize,
-            sortType.value,
-            goodClassifyId
-        )
 
     override fun getForumListFlow(): Flow<GetForumListBean> =
         RetrofitTiebaApi.OFFICIAL_TIEBA_API.getForumListFlow()

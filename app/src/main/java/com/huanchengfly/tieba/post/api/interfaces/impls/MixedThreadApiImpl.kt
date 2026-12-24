@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.api.interfaces.impls
 
-import android.os.Build
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.api.ClientVersion
 import com.huanchengfly.tieba.post.api.buildAppPosInfo
@@ -18,8 +17,6 @@ import com.huanchengfly.tieba.post.api.models.PicPageBean
 import com.huanchengfly.tieba.post.api.models.SubFloorListBean
 import com.huanchengfly.tieba.post.api.models.ThreadContentBean
 import com.huanchengfly.tieba.post.api.models.ThreadStoreBean
-import com.huanchengfly.tieba.post.api.models.WebReplyResultBean
-import com.huanchengfly.tieba.post.api.models.WebUploadPicBean
 import com.huanchengfly.tieba.post.api.models.protos.addPost.AddPostRequest
 import com.huanchengfly.tieba.post.api.models.protos.addPost.AddPostRequestData
 import com.huanchengfly.tieba.post.api.models.protos.addPost.AddPostResponse
@@ -35,12 +32,8 @@ import com.huanchengfly.tieba.post.api.models.protos.threadList.ThreadListReques
 import com.huanchengfly.tieba.post.api.models.protos.threadList.ThreadListResponse
 import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
-import com.huanchengfly.tieba.post.models.PhotoInfoBean
 import com.huanchengfly.tieba.post.toJson
 import com.huanchengfly.tieba.post.utils.AccountUtil
-import com.huanchengfly.tieba.post.utils.ImageUtil
-import java.io.FileInputStream
-import java.io.IOException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
@@ -317,185 +310,6 @@ internal object MixedThreadApiImpl : IThreadApi {
             last = if (reverse) "1" else null,
             r = if (reverse) "1" else null,
             lz = if (seeLz) 1 else 0
-        )
-
-    override fun webUploadPic(photoInfoBean: PhotoInfoBean): Call<WebUploadPicBean> {
-        var base64: String? = null
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            base64 = ImageUtil.imageToBase64(photoInfoBean.file)
-        } else {
-            try {
-                App.INSTANCE.contentResolver.openAssetFileDescriptor(
-                    photoInfoBean.fileUri,
-                    "r"
-                )?.use { afd ->
-                    base64 =
-                        ImageUtil.imageToBase64(FileInputStream(afd.parcelFileDescriptor.fileDescriptor))
-                }
-            } catch (e: IOException) {
-                e.printStackTrace()
-                base64 = null
-            }
-        }
-        return RetrofitTiebaApi.WEB_TIEBA_API.webUploadPic(base64)
-    }
-
-    override fun webReply(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String,
-        content: String,
-        imgInfo: String?,
-        nickName: String,
-        pn: String,
-        bsk: String
-    ): Call<WebReplyResultBean> =
-        RetrofitTiebaApi.WEB_TIEBA_API.webReply(
-            content = content,
-            imgInfo = imgInfo ?: "",
-            forumId = forumId,
-            forumName = forumName,
-            tbs = tbs,
-            threadId = threadId,
-            nickName = nickName,
-            bsk = bsk,
-            referer = "https://tieba.baidu.com/p/$threadId?lp=5028&mo_device=1&is_jingpost=0&pn=$pn&"
-        )
-
-    override fun webReply(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String,
-        content: String,
-        imgInfo: String?,
-        nickName: String,
-        postId: String,
-        floor: String,
-        pn: String,
-        bsk: String
-    ): Call<WebReplyResultBean> =
-        RetrofitTiebaApi.WEB_TIEBA_API.webReply(
-            content = content,
-            imgInfo = imgInfo ?: "",
-            forumId = forumId,
-            forumName = forumName,
-            tbs = tbs,
-            threadId = threadId,
-            nickName = nickName,
-            postId = postId,
-            floor = floor,
-            bsk = bsk,
-            referer = "https://tieba.baidu.com/p/$threadId?lp=5028&mo_device=1&is_jingpost=0&pn=$pn&"
-        )
-
-    override fun webReply(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String,
-        content: String,
-        imgInfo: String?,
-        nickName: String,
-        postId: String,
-        replyPostId: String,
-        floor: String,
-        pn: String,
-        bsk: String
-    ): Call<WebReplyResultBean> =
-        RetrofitTiebaApi.WEB_TIEBA_API.webReply(
-            content = content,
-            imgInfo = imgInfo ?: "",
-            forumId = forumId,
-            forumName = forumName,
-            tbs = tbs,
-            threadId = threadId,
-            nickName = nickName,
-            postId = postId,
-            replyPostId = replyPostId,
-            floor = floor,
-            bsk = bsk,
-            referer = "https://tieba.baidu.com/p/$threadId?lp=5028&mo_device=1&is_jingpost=0&pn=$pn&"
-        )
-
-    override fun webReplyAsync(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String,
-        content: String,
-        imgInfo: String?,
-        nickName: String,
-        pn: String,
-        bsk: String
-    ): Deferred<ApiResult<WebReplyResultBean>> =
-        RetrofitTiebaApi.WEB_TIEBA_API.webReplyAsync(
-            content = content,
-            imgInfo = imgInfo ?: "",
-            forumId = forumId,
-            forumName = forumName,
-            tbs = tbs,
-            threadId = threadId,
-            nickName = nickName,
-            bsk = bsk,
-            referer = "https://tieba.baidu.com/p/$threadId?lp=5028&mo_device=1&is_jingpost=0&pn=$pn&"
-        )
-
-    override fun webReplyAsync(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String,
-        content: String,
-        imgInfo: String?,
-        nickName: String,
-        postId: String,
-        floor: String,
-        pn: String,
-        bsk: String
-    ): Deferred<ApiResult<WebReplyResultBean>> =
-        RetrofitTiebaApi.WEB_TIEBA_API.webReplyAsync(
-            content = content,
-            imgInfo = imgInfo ?: "",
-            forumId = forumId,
-            forumName = forumName,
-            tbs = tbs,
-            threadId = threadId,
-            nickName = nickName,
-            postId = postId,
-            floor = floor,
-            bsk = bsk,
-            referer = "https://tieba.baidu.com/p/$threadId?lp=5028&mo_device=1&is_jingpost=0&pn=$pn&"
-        )
-
-    override fun webReplyAsync(
-        forumId: String,
-        forumName: String,
-        threadId: String,
-        tbs: String,
-        content: String,
-        imgInfo: String?,
-        nickName: String,
-        postId: String,
-        replyPostId: String,
-        floor: String,
-        pn: String,
-        bsk: String
-    ): Deferred<ApiResult<WebReplyResultBean>> =
-        RetrofitTiebaApi.WEB_TIEBA_API.webReplyAsync(
-            content = content,
-            imgInfo = imgInfo ?: "",
-            forumId = forumId,
-            forumName = forumName,
-            tbs = tbs,
-            threadId = threadId,
-            nickName = nickName,
-            postId = postId,
-            replyPostId = replyPostId,
-            floor = floor,
-            bsk = bsk,
-            referer = "https://tieba.baidu.com/p/$threadId?lp=5028&mo_device=1&is_jingpost=0&pn=$pn&"
         )
 
     override fun checkReportPost(postId: String): Call<CheckReportBean> =

@@ -5,7 +5,6 @@ import com.huanchengfly.tieba.post.api.models.protos.hotThreadList.HotThreadList
 import com.huanchengfly.tieba.post.api.models.protos.personalized.PersonalizedResponse
 import com.huanchengfly.tieba.post.api.models.protos.topicList.TopicListResponse
 import com.huanchengfly.tieba.post.api.models.protos.userLike.UserLikeResponse
-import com.huanchengfly.tieba.post.api.models.web.HotMessageListBean
 import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import com.huanchengfly.tieba.post.models.DislikeBean
 import kotlinx.coroutines.Deferred
@@ -76,7 +75,6 @@ interface IExploreApi {
     fun submitDislikeFlow(
         dislikeBean: DislikeBean
     ): Flow<CommonResponse>
-    fun hotMessageList(): Call<HotMessageListBean>
     /**
      * 关注动态
      *

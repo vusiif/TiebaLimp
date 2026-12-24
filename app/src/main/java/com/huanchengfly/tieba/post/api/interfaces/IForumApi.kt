@@ -10,7 +10,6 @@ import com.huanchengfly.tieba.post.api.models.protos.getForumDetail.GetForumDeta
 import com.huanchengfly.tieba.post.api.models.protos.getHistoryForum.GetHistoryForumResponse
 import com.huanchengfly.tieba.post.api.models.protos.getLevelInfo.GetLevelInfoResponse
 import com.huanchengfly.tieba.post.api.models.protos.getMemberInfo.GetMemberInfoResponse
-import com.huanchengfly.tieba.post.api.models.web.ForumBean
 import com.huanchengfly.tieba.post.api.models.web.ForumHome
 import com.huanchengfly.tieba.post.api.retrofit.ApiResult
 import kotlinx.coroutines.Deferred
@@ -156,38 +155,6 @@ interface IForumApi {
         forumName: String,
         tbs: String
     ): Flow<SignResultBean>
-    /**
-     * 吧页面（web 接口）
-     *
-     * @param forumName 吧名
-     * @param page 分页页码
-     * @param goodClassifyId 精品贴分类 ID
-     * @param sortType 贴排序类型
-     * @param pageSize 每页贴数（默认 30）
-     */
-    fun webForumPage(
-        forumName: String,
-        page: Int,
-        goodClassifyId: String? = null,
-        sortType: ForumSortType = ForumSortType.REPLY_TIME,
-        pageSize: Int = 30
-    ): Call<ForumBean>
-    /**
-     * 吧页面（web 接口）
-     *
-     * @param forumName 吧名
-     * @param page 分页页码
-     * @param goodClassifyId 精品贴分类 ID
-     * @param sortType 贴排序类型
-     * @param pageSize 每页贴数（默认 30）
-     */
-    fun webForumPageAsync(
-        forumName: String,
-        page: Int,
-        goodClassifyId: String? = null,
-        sortType: ForumSortType = ForumSortType.REPLY_TIME,
-        pageSize: Int = 30
-    ): Deferred<ApiResult<ForumBean>>
     /**
      * 获取吧列表
      */

@@ -1,15 +1,17 @@
 package com.huanchengfly.tieba.post.api.models
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
-import com.google.gson.annotations.SerializedName
-
+@Serializable
 data class AddPostBean(
-    @SerializedName("anti_stat")
+    @SerialName("anti_stat")
     val antiStat: AntiStat = AntiStat(),
-    @SerializedName("contri_info")
-    val contriInfo: List<Any> = listOf(),
+    @SerialName("contri_info")
+    val contriInfo: List<JsonElement> = emptyList(),
     val ctime: Int = 0,
-    @SerializedName("error_code")
+    @SerialName("error_code")
     val errorCode: String = "",
     val exp: Exp = Exp(),
     val info: Info = Info(),
@@ -17,52 +19,55 @@ data class AddPostBean(
     val msg: String = "",
     val opgroup: String = "",
     val pid: String = "",
-    @SerializedName("pre_msg")
+    @SerialName("pre_msg")
     val preMsg: String = "",
-    @SerializedName("server_time")
+    @SerialName("server_time")
     val serverTime: String = "",
     val tid: String = "",
     val time: Int = 0
 ) {
+    @Serializable
     data class AntiStat(
-        @SerializedName("block_stat")
+        @SerialName("block_stat")
         val blockStat: String = "",
-        @SerializedName("days_tofree")
+        @SerialName("days_tofree")
         val daysTofree: String = "",
-        @SerializedName("has_chance")
+        @SerialName("has_chance")
         val hasChance: String = "",
-        @SerializedName("hide_stat")
+        @SerialName("hide_stat")
         val hideStat: String = "",
-        @SerializedName("vcode_stat")
+        @SerialName("vcode_stat")
         val vcodeStat: String = ""
     )
 
+    @Serializable
     data class Exp(
-        @SerializedName("color_msg")
+        @SerialName("color_msg")
         val colorMsg: String = "",
-        @SerializedName("current_level")
+        @SerialName("current_level")
         val currentLevel: String = "",
-        @SerializedName("current_level_max_exp")
+        @SerialName("current_level_max_exp")
         val currentLevelMaxExp: String = "",
         val old: String = "",
-        @SerializedName("pre_msg")
+        @SerialName("pre_msg")
         val preMsg: String = ""
     )
 
+    @Serializable
     data class Info(
-        @SerializedName("access_state")
-        val accessState: List<Any> = listOf(),
-        @SerializedName("confilter_hitwords")
-        val confilterHitwords: List<Any> = listOf(),
-        @SerializedName("need_vcode")
+        @SerialName("access_state")
+        val accessState: List<JsonElement> = emptyList(),
+        @SerialName("confilter_hitwords")
+        val confilterHitwords: List<JsonElement> = emptyList(),
+        @SerialName("need_vcode")
         val needVcode: String = "",
-        @SerializedName("pass_token")
+        @SerialName("pass_token")
         val passToken: String = "",
-        @SerializedName("vcode_md5")
+        @SerialName("vcode_md5")
         val vcodeMd5: String = "",
-        @SerializedName("vcode_prev_type")
+        @SerialName("vcode_prev_type")
         val vcodePrevType: String = "",
-        @SerializedName("vcode_type")
+        @SerialName("vcode_type")
         val vcodeType: String = ""
     )
 }

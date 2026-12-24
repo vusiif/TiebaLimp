@@ -1,7 +1,6 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.util.Log
-import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.repository.AddPostRepository
 import com.huanchengfly.tieba.post.toMD5
@@ -16,34 +15,39 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import kotlinx.serialization.encodeToString
 import java.io.IOException
 
+@Serializable
 data class PendingReplyItem(
-    @SerializedName("id")
-    val id: String,
-    @SerializedName("account_uid")
-    val accountUid: String?,
-    @SerializedName("content")
-    val content: String,
-    @SerializedName("forum_id")
-    val forumId: Long,
-    @SerializedName("forum_name")
-    val forumName: String,
-    @SerializedName("thread_id")
-    val threadId: Long,
+    @SerialName("id")
+    val id: String = "",
+    @SerialName("account_uid")
+    val accountUid: String? = null,
+    @SerialName("content")
+    val content: String = "",
+    @SerialName("forum_id")
+    val forumId: Long = 0L,
+    @SerialName("forum_name")
+    val forumName: String = "",
+    @SerialName("thread_id")
+    val threadId: Long = 0L,
     @Transient
     val tbs: String? = null,
-    @SerializedName("post_id")
+    @SerialName("post_id")
     val postId: Long? = null,
-    @SerializedName("sub_post_id")
+    @SerialName("sub_post_id")
     val subPostId: Long? = null,
-    @SerializedName("reply_user_id")
+    @SerialName("reply_user_id")
     val replyUserId: Long? = null,
-    @SerializedName("created_at")
+    @SerialName("created_at")
     val createdAt: Long = System.currentTimeMillis(),
-    @SerializedName("retry_count")
+    @SerialName("retry_count")
     val retryCount: Int = 0,
-    @SerializedName("last_error")
+    @SerialName("last_error")
     val lastError: String? = null,
 ) {
     fun targetKey(): String {
@@ -78,9 +82,9 @@ class RoomDraftOutboxStore : OutboxStore {
         val items = mutableListOf<PendingReplyItem>()
         for (row in rows) {
             val parsed = runCatching {
-                GsonUtil.getGson().fromJson(row.content, PendingReplyItem::class.java)
+                AppJson.decodeFromString<PendingReplyItem>(row.content)
             }.getOrNull()
-            if (parsed != null && !parsed.id.isNullOrBlank()) {
+            if (parsed != null && parsed.id.isNotBlank()) {
                 items.add(parsed)
             } else {
                 // Purge corrupted outbox rows so they do not linger permanently
@@ -95,7 +99,7 @@ class RoomDraftOutboxStore : OutboxStore {
     private fun putLocked(item: PendingReplyItem) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${item.id}"
         val sanitized = if (item.tbs != null) item.copy(tbs = null) else item
-        dao()?.upsertByHash(hash, GsonUtil.getGson().toJson(sanitized))
+        dao()?.upsertByHash(hash, AppJson.encodeToString(sanitized))
     }
 
     private fun removeLocked(id: String) {

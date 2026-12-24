@@ -1,56 +1,51 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class SearchPostBean {
-    @SerializedName("error_code")
-    val errorCode: String? = null
+@Serializable
+class SearchPostBean(
+    @SerialName("error_code")
+    val errorCode: String? = null,
+    @SerialName("error_msg")
+    val errorMsg: String? = null,
+    val page: PageBean? = null,
+    @SerialName("post_list")
+    val postList: List<ThreadInfoBean>? = null,
+) {
+    @Serializable
+    class PageBean(
+        @SerialName("page_size")
+        val pageSize: String? = null,
+        val offset: String? = null,
+        @SerialName("current_page")
+        val currentPage: String? = null,
+        @SerialName("total_count")
+        val totalCount: String? = null,
+        @SerialName("total_page")
+        val totalPage: String? = null,
+        @SerialName("has_more")
+        val hasMore: String? = null,
+        @SerialName("has_prev")
+        val hasPrev: String? = null,
+    )
 
-    @SerializedName("error_msg")
-    val errorMsg: String? = null
-    val page: PageBean? = null
+    @Serializable
+    class ThreadInfoBean(
+        val tid: String? = null,
+        val pid: String? = null,
+        val title: String? = null,
+        val content: String? = null,
+        val time: String? = null,
+        @SerialName("fname")
+        val forumName: String? = null,
+        val author: AuthorBean? = null,
+    )
 
-    @SerializedName("post_list")
-    val postList: List<ThreadInfoBean>? = null
-
-    class PageBean {
-        @SerializedName("page_size")
-        val pageSize: String? = null
-        val offset: String? = null
-
-        @SerializedName("current_page")
-        val currentPage: String? = null
-
-        @SerializedName("total_count")
-        val totalCount: String? = null
-
-        @SerializedName("total_page")
-        val totalPage: String? = null
-
-        @SerializedName("has_more")
-        val hasMore: String? = null
-
-        @SerializedName("has_prev")
-        val hasPrev: String? = null
-
-    }
-
-    class ThreadInfoBean {
-        val tid: String? = null
-        val pid: String? = null
-        val title: String? = null
-        val content: String? = null
-        val time: String? = null
-
-        @SerializedName("fname")
-        val forumName: String? = null
-        val author: AuthorBean? = null
-    }
-
-    class AuthorBean {
-        val name: String? = null
-
-        @SerializedName("name_show")
-        val nameShow: String? = null
-    }
+    @Serializable
+    class AuthorBean(
+        val name: String? = null,
+        @SerialName("name_show")
+        val nameShow: String? = null,
+    )
 }

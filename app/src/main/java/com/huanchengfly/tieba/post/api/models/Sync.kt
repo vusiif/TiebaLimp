@@ -1,19 +1,23 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Sync(
-    val client: Client,
-    @SerializedName("wl_config")
-    val wlConfig: WlConfig
+    val client: Client = Client(),
+    @SerialName("wl_config")
+    val wlConfig: WlConfig = WlConfig()
 ) {
+    @Serializable
     data class Client(
-        @SerializedName("client_id")
-        val clientId: String
+        @SerialName("client_id")
+        val clientId: String = ""
     )
 
+    @Serializable
     data class WlConfig(
-        @SerializedName("sample_id")
-        val sampleId: String
+        @SerialName("sample_id")
+        val sampleId: String = ""
     )
 }

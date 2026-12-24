@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.utils
 
-import com.google.gson.reflect.TypeToken
 import com.huanchengfly.tieba.post.models.database.Block
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -698,9 +697,8 @@ object BlockFilterUtil {
                 if (rawKeywords.isNullOrBlank() || rawKeywords == "[]") {
                     RuleValidationResult.Invalid("关键词不能为空")
                 } else {
-                    val listType = object : TypeToken<List<String?>>() {}.type
                     val parsed = runCatching {
-                        GsonUtil.getGson().fromJson<List<String?>>(rawKeywords, listType)
+                        AppJson.decodeFromString<List<String?>>(rawKeywords)
                     }.getOrNull()
                     if (parsed == null || parsed.isEmpty() || parsed.any { it.isNullOrBlank() }) {
                         RuleValidationResult.Invalid("关键词不能为空")

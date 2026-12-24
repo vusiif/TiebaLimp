@@ -1,38 +1,43 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.models.BaseBean
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class LikeForumResultBean(
-    @SerializedName("error_code")
-    var errorCode: String,
-    var error: ErrorInfo,
-    var info: Info,
-    var userPerm: UserPermInfo
+    @SerialName("error_code")
+    var errorCode: String = "",
+    var error: ErrorInfo = ErrorInfo(),
+    var info: Info = Info(),
+    var userPerm: UserPermInfo = UserPermInfo()
 ) : BaseBean() {
+    @Serializable
     data class UserPermInfo(
-        @SerializedName("level_id")
-        var levelId: String,
-        @SerializedName("level_name")
-        var levelName: String
+        @SerialName("level_id")
+        var levelId: String = "",
+        @SerialName("level_name")
+        var levelName: String = ""
     )
 
+    @Serializable
     data class Info(
-        @SerializedName("cur_score")
-        var curScore: String,
-        @SerializedName("levelup_score")
-        var levelUpScore: String,
-        @SerializedName("level_id")
-        var levelId: String,
-        @SerializedName("level_name")
-        var levelName: String,
-        @SerializedName("member_sum")
-        var memberSum: String
+        @SerialName("cur_score")
+        var curScore: String = "",
+        @SerialName("levelup_score")
+        var levelUpScore: String = "",
+        @SerialName("level_id")
+        var levelId: String = "",
+        @SerialName("level_name")
+        var levelName: String = "",
+        @SerialName("member_sum")
+        var memberSum: String = ""
     )
 
+    @Serializable
     data class ErrorInfo(
-        var errno: String,
-        var errmsg: String,
-        var usermsg: String
+        var errno: String = "",
+        var errmsg: String = "",
+        var usermsg: String = ""
     )
 }

@@ -1,18 +1,15 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class CheckReportBean(
     @SerialName("errno")
-    @SerializedName("errno")
-    var errorCode: Int?,
+    var errorCode: Int? = null,
     @SerialName("errmsg")
-    @SerializedName("errmsg")
-    var errorMsg: String?,
-    val data: CheckReportDataBean,
+    var errorMsg: String? = null,
+    val data: CheckReportDataBean = CheckReportDataBean(),
 ) {
     @Serializable
     data class CheckReportDataBean(

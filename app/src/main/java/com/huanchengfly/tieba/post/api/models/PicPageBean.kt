@@ -1,63 +1,68 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.JsonAdapter
-import com.google.gson.annotations.SerializedName
-import com.huanchengfly.tieba.post.api.adapters.StringToBooleanAdapter
+import com.huanchengfly.tieba.post.api.adapters.StringToBooleanSerializer
 import com.huanchengfly.tieba.post.models.BaseBean
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class PicPageBean(
-    @SerializedName("error_code")
-    val errorCode: String,
-    val forum: ForumBean,
-    @SerializedName("pic_amount")
-    val picAmount: String,
-    @SerializedName("pic_list")
-    val picList: List<PicBean>,
+    @SerialName("error_code")
+    val errorCode: String = "",
+    val forum: ForumBean = ForumBean(),
+    @SerialName("pic_amount")
+    val picAmount: String = "0",
+    @SerialName("pic_list")
+    val picList: List<PicBean> = emptyList(),
 ) : BaseBean() {
+    @Serializable
     data class ForumBean(
-        val name: String,
-        val id: String
+        val name: String = "",
+        val id: String = ""
     )
 
+    @Serializable
     data class PicBean(
-        @SerializedName("overall_index")
-        val overAllIndex: String,
-        @SerializedName("is_long_pic")
-        @JsonAdapter(StringToBooleanAdapter::class)
-        val isLongPic: Boolean,
-        @SerializedName("show_original_btn")
-        @JsonAdapter(StringToBooleanAdapter::class)
-        val showOriginalBtn: Boolean,
-        @SerializedName("is_blocked_pic")
-        @JsonAdapter(StringToBooleanAdapter::class)
-        val isBlockedPic: Boolean,
-        val img: ImgBean,
-        @SerializedName("post_id")
-        val postId: String?,
-        @SerializedName("user_id")
-        val userId: String?,
-        @SerializedName("user_name")
-        val userName: String?,
+        @SerialName("overall_index")
+        val overAllIndex: String = "",
+        @SerialName("is_long_pic")
+        @Serializable(with = StringToBooleanSerializer::class)
+        val isLongPic: Boolean = false,
+        @SerialName("show_original_btn")
+        @Serializable(with = StringToBooleanSerializer::class)
+        val showOriginalBtn: Boolean = false,
+        @SerialName("is_blocked_pic")
+        @Serializable(with = StringToBooleanSerializer::class)
+        val isBlockedPic: Boolean = false,
+        val img: ImgBean = ImgBean(),
+        @SerialName("post_id")
+        val postId: String? = null,
+        @SerialName("user_id")
+        val userId: String? = null,
+        @SerialName("user_name")
+        val userName: String? = null,
     )
 
+    @Serializable
     data class ImgBean(
-        val original: ImgInfoBean,
-        val medium: ImgInfoBean?,
-        val screen: ImgInfoBean?,
+        val original: ImgInfoBean = ImgInfoBean(),
+        val medium: ImgInfoBean? = null,
+        val screen: ImgInfoBean? = null,
     )
 
+    @Serializable
     data class ImgInfoBean(
-        val id: String,
-        val width: String?,
-        val height: String?,
-        val size: String,
-        val format: String,
-        @SerializedName("waterurl")
-        val waterUrl: String,
-        @SerializedName("big_cdn_src")
-        val bigCdnSrc: String,
-        val url: String,
-        @SerializedName("original_src")
-        val originalSrc: String,
+        val id: String = "",
+        val width: String? = null,
+        val height: String? = null,
+        val size: String = "",
+        val format: String = "",
+        @SerialName("waterurl")
+        val waterUrl: String = "",
+        @SerialName("big_cdn_src")
+        val bigCdnSrc: String = "",
+        val url: String = "",
+        @SerialName("original_src")
+        val originalSrc: String = "",
     )
 }

@@ -1,14 +1,22 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.JsonAdapter
-import com.google.gson.annotations.SerializedName
-import com.huanchengfly.tieba.post.api.adapters.ErrorMsgAdapter
+import com.huanchengfly.tieba.post.api.adapters.ErrorMsgSerializer
+import com.huanchengfly.tieba.post.api.adapters.LenientIntSerializer
 import com.huanchengfly.tieba.post.models.BaseBean
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
 data class CommonResponse(
-    @SerializedName("error_code", alternate = ["errno", "no"])
+    @Serializable(with = LenientIntSerializer::class)
+    @SerialName("error_code")
+    @JsonNames("errno", "no")
     val errorCode: Int = 0,
-    @JsonAdapter(ErrorMsgAdapter::class)
-    @SerializedName("error_msg", alternate = ["errmsg", "error"])
+    @Serializable(with = ErrorMsgSerializer::class)
+    @SerialName("error_msg")
+    @JsonNames("errmsg", "error")
     val errorMsg: String = ""
 ) : BaseBean()

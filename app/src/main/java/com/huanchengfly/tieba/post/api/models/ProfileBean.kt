@@ -1,66 +1,57 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.models.BaseBean
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class ProfileBean : BaseBean() {
-    @SerializedName("error_code")
-    val errorCode: String? = null
+@Serializable
+class ProfileBean(
+    @SerialName("error_code")
+    val errorCode: String? = null,
+    @SerialName("error_msg")
+    val errorMsg: String? = null,
+    val anti: AntiBean? = null,
+    val user: UserBean? = null,
+) : BaseBean() {
 
-    @SerializedName("error_msg")
-    val errorMsg: String? = null
-    val anti: AntiBean? = null
-    val user: UserBean? = null
+    @Serializable
+    class AntiBean(
+        val tbs: String? = null,
+    )
 
-    class AntiBean {
-        val tbs: String? = null
-    }
-
-    class UserBean {
-        val id: String? = null
-        val name: String? = null
-
-        @SerializedName("name_show")
-        val nameShow: String? = null
-        val portrait: String? = null
-        var intro: String? = null
-        val sex: String? = null
-
-        @SerializedName("post_num")
-        val postNum: String? = null
-
-        @SerializedName("repost_num")
-        val repostNum: String? = null
-
-        @SerializedName("thread_num")
-        val threadNum: String? = null
-
-        @SerializedName("tb_age")
-        val tbAge: String? = null
-
-        @SerializedName("my_like_num")
-        val myLikeNum: String? = null
-
-        @SerializedName("like_forum_num")
-        val likeForumNum: String? = null
-
-        @SerializedName("concern_num")
-        val concernNum: String? = null
-
-        @SerializedName("fans_num")
-        val fansNum: String? = null
-
-        @SerializedName("has_concerned")
-        var hasConcerned: String? = null
-            private set
-
-        @SerializedName("is_fans")
-        val isFans: String? = null
-
+    @Serializable
+    class UserBean(
+        val id: String? = null,
+        val name: String? = null,
+        @SerialName("name_show")
+        val nameShow: String? = null,
+        val portrait: String? = null,
+        var intro: String? = null,
+        val sex: String? = null,
+        @SerialName("post_num")
+        val postNum: String? = null,
+        @SerialName("repost_num")
+        val repostNum: String? = null,
+        @SerialName("thread_num")
+        val threadNum: String? = null,
+        @SerialName("tb_age")
+        val tbAge: String? = null,
+        @SerialName("my_like_num")
+        val myLikeNum: String? = null,
+        @SerialName("like_forum_num")
+        val likeForumNum: String? = null,
+        @SerialName("concern_num")
+        val concernNum: String? = null,
+        @SerialName("fans_num")
+        val fansNum: String? = null,
+        @SerialName("has_concerned")
+        var hasConcerned: String? = null,
+        @SerialName("is_fans")
+        val isFans: String? = null,
+    ) {
         fun setHasConcerned(hasConcerned: String?): UserBean {
             this.hasConcerned = hasConcerned
             return this
         }
-
     }
 }

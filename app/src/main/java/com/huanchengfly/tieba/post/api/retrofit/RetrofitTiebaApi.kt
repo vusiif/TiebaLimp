@@ -10,8 +10,6 @@ import com.huanchengfly.tieba.post.api.getUserAgent
 import com.huanchengfly.tieba.post.api.models.OAID
 import com.huanchengfly.tieba.post.api.retrofit.adapter.DeferredCallAdapterFactory
 import com.huanchengfly.tieba.post.api.retrofit.adapter.FlowCallAdapterFactory
-import com.huanchengfly.tieba.post.api.retrofit.converter.gson.GsonConverterFactory
-import com.huanchengfly.tieba.post.api.retrofit.converter.kotlinx.serialization.asConverterFactory
 import com.huanchengfly.tieba.post.api.retrofit.interceptors.AddWebCookieInterceptor
 import com.huanchengfly.tieba.post.api.retrofit.interceptors.CommonHeaderInterceptor
 import com.huanchengfly.tieba.post.api.retrofit.interceptors.CommonParamInterceptor
@@ -31,6 +29,7 @@ import com.huanchengfly.tieba.post.api.retrofit.interfaces.OfficialTiebaApi
 import com.huanchengfly.tieba.post.api.retrofit.interfaces.SofireApi
 import com.huanchengfly.tieba.post.toJson
 import com.huanchengfly.tieba.post.utils.AccountUtil
+import com.huanchengfly.tieba.post.utils.AppJson
 import com.huanchengfly.tieba.post.utils.CacheUtil.base64Encode
 import com.huanchengfly.tieba.post.utils.ClientUtils
 import com.huanchengfly.tieba.post.utils.CuidUtils
@@ -41,17 +40,18 @@ import com.huanchengfly.tieba.post.utils.UIDUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
 import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.converter.wire.WireConverterFactory
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -133,7 +133,8 @@ object RetrofitTiebaApi {
             Header.COOKIE to { "ka=open" },
             Header.PRAGMA to { "no-cache" }
         )
-    private val gsonConverterFactory = GsonConverterFactory.create()
+    private val jsonConverterFactory =
+        AppJson.asConverterFactory("application/json; charset=UTF8".toMediaType())
     private val sortAndSignInterceptor = SortAndSignInterceptor("tiebaclient!!!")
 
     val NEW_TIEBA_API: NewTiebaApi by lazy {
@@ -378,20 +379,13 @@ object RetrofitTiebaApi {
         )
     }
 
-    private val json = Json {
-        isLenient = true
-        ignoreUnknownKeys = true
-        coerceInputValues = true
-    }
-
     val SOFIRE_API: SofireApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://sofire.baidu.com/")
             .addCallAdapterFactory(DeferredCallAdapterFactory())
             .addCallAdapterFactory(FlowCallAdapterFactory.create())
             .addConverterFactory(NullOnEmptyConverterFactory())
-            .addConverterFactory(json.asConverterFactory())
-            .addConverterFactory(gsonConverterFactory)
+            .addConverterFactory(jsonConverterFactory)
             .client(baseOkHttpClient)
             .build()
             .create(SofireApi::class.java)
@@ -405,8 +399,7 @@ object RetrofitTiebaApi {
         .addCallAdapterFactory(DeferredCallAdapterFactory())
         .addCallAdapterFactory(FlowCallAdapterFactory.create())
         .addConverterFactory(NullOnEmptyConverterFactory())
-        .addConverterFactory(json.asConverterFactory())
-        .addConverterFactory(gsonConverterFactory)
+        .addConverterFactory(jsonConverterFactory)
         .client(baseOkHttpClient.newBuilder().apply {
             interceptors.forEach {
                 addInterceptor(it)

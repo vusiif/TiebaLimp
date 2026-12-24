@@ -254,9 +254,9 @@ dependencies {
 
     implementation(libs.okhttp3.core)
     implementation(libs.retrofit2.core)
+    implementation(libs.retrofit2.converter.kotlinx.serialization)
     implementation(libs.retrofit2.converter.wire)
 
-    implementation(libs.google.gson)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

@@ -10,13 +10,15 @@ import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.Block
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.util.concurrent.CopyOnWriteArrayList
 
 object BlockManager {
+    @Serializable
     data class BlockRuleDto(
-        val category: Int,
-        val type: Int,
-        val keywords: List<String>? = null,
+        val category: Int = -1,
+        val type: Int = -1,
+        val keywords: List<String?>? = null,
         val username: String? = null,
         val uid: String? = null,
         val pattern: String? = null,

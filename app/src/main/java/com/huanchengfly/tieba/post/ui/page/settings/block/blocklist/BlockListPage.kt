@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import com.google.gson.reflect.TypeToken
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.onEvent
@@ -39,8 +38,8 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
+import com.huanchengfly.tieba.post.utils.AppJson
 import com.huanchengfly.tieba.post.utils.BlockManager
-import com.huanchengfly.tieba.post.utils.GsonUtil
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -263,9 +262,8 @@ fun BlockListPage(
                                             Block.TYPE_USER_LEVEL -> "Lv.${item.minLevel}"
                                             else -> {
                                                 runCatching {
-                                                    GsonUtil.getGson().fromJson<List<String>>(
-                                                        item.keywords ?: "[]",
-                                                        object : TypeToken<List<String>>() {}.type
+                                                    AppJson.decodeFromString<List<String>>(
+                                                        item.keywords ?: "[]"
                                                     ).joinToString(" ")
                                                 }.getOrDefault("")
                                             }

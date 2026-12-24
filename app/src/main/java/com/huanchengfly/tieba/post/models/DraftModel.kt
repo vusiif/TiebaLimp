@@ -1,30 +1,35 @@
 package com.huanchengfly.tieba.post.models
 
-import com.google.gson.JsonParser
-import com.google.gson.annotations.SerializedName
-import com.huanchengfly.tieba.post.utils.GsonUtil
+import com.huanchengfly.tieba.post.utils.AppJson
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 
 /**
  * Structured rich draft holding both text, attached images, origin image setting and update timestamp.
  */
+@Serializable
 data class DraftModel(
-    @SerializedName("text")
+    @SerialName("text")
     val text: String = "",
-    @SerializedName("images")
+    @SerialName("images")
     val imageUris: List<String> = emptyList(),
-    @SerializedName("is_origin")
+    @SerialName("is_origin")
     val isOriginImage: Boolean = false,
-    @SerializedName("timestamp")
+    @SerialName("timestamp")
     val updateTimestamp: Long = System.currentTimeMillis(),
-    @SerializedName("forum_id")
+    @SerialName("forum_id")
     val forumId: Long = 0L,
-    @SerializedName("forum_name")
+    @SerialName("forum_name")
     val forumName: String = "",
-    @SerializedName("thread_id")
+    @SerialName("thread_id")
     val threadId: Long = 0L,
-    @SerializedName("post_id")
+    @SerialName("post_id")
     val postId: Long? = null,
-    @SerializedName("sub_post_id")
+    @SerialName("sub_post_id")
     val subPostId: Long? = null,
 ) {
     /**
@@ -45,7 +50,7 @@ data class DraftModel(
      * Serialize to JSON string for persistent database storage.
      */
     fun serialize(): String {
-        return GsonUtil.getGson().toJson(this)
+        return AppJson.encodeToString(this)
     }
 
     companion object {
@@ -71,18 +76,17 @@ data class DraftModel(
             val trimmed = raw.trim()
             if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
                 val parsed = runCatching {
-                    val element = JsonParser.parseString(trimmed)
-                    if (!element.isJsonObject) return@runCatching null
-                    val obj = element.asJsonObject
-                    val keys = obj.keySet()
+                    val element = AppJson.parseToJsonElement(trimmed)
+                    val obj = element as? JsonObject ?: return@runCatching null
+                    val keys = obj.keys
                     if (keys.isEmpty() || !keys.contains("text") || !keys.all { it in KNOWN_JSON_KEYS }) {
                         return@runCatching null
                     }
-                    val textEl = obj.get("text")
-                    if (textEl == null || !textEl.isJsonPrimitive || !textEl.asJsonPrimitive.isString) {
+                    val textEl = obj["text"] as? JsonPrimitive ?: return@runCatching null
+                    if (!textEl.isString) {
                         return@runCatching null
                     }
-                    GsonUtil.getGson().fromJson(obj, DraftModel::class.java)
+                    AppJson.decodeFromJsonElement<DraftModel>(obj)
                 }.getOrNull()
                 if (parsed != null) return parsed
             }

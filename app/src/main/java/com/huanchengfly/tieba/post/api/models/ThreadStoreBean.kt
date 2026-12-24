@@ -1,71 +1,76 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.models.BaseBean
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import javax.annotation.concurrent.Immutable
 
+@Serializable
 data class ThreadStoreBean(
-    @SerializedName("error_code")
+    @SerialName("error_code")
     val errorCode: String? = null,
     val error: ErrorInfo? = null,
-    @SerializedName("store_thread")
+    @SerialName("store_thread")
     val storeThread: List<ThreadStoreInfo>? = null
 ) : BaseBean() {
     @Immutable
+    @Serializable
     data class ThreadStoreInfo(
-        @SerializedName("thread_id")
-        val threadId: String,
-        val title: String,
-        @SerializedName("forum_name")
-        val forumName: String,
-        val author: AuthorInfo,
-        val media: List<MediaInfo>,
-        @SerializedName("is_deleted")
-        val isDeleted: String,
-        @SerializedName("last_time")
-        val lastTime: String,
-        val type: String,
-        val status: String,
-        @SerializedName("max_pid")
-        val maxPid: String,
-        @SerializedName("min_pid")
-        val minPid: String,
-        @SerializedName("mark_pid")
-        val markPid: String,
-        @SerializedName("mark_status")
-        val markStatus: String,
-        @SerializedName("post_no")
-        val postNo: String,
-        @SerializedName("post_no_msg")
-        val postNoMsg: String,
-        val count: String
+        @SerialName("thread_id")
+        val threadId: String = "",
+        val title: String = "",
+        @SerialName("forum_name")
+        val forumName: String = "",
+        val author: AuthorInfo = AuthorInfo(),
+        val media: List<MediaInfo> = emptyList(),
+        @SerialName("is_deleted")
+        val isDeleted: String = "",
+        @SerialName("last_time")
+        val lastTime: String = "",
+        val type: String = "",
+        val status: String = "",
+        @SerialName("max_pid")
+        val maxPid: String = "",
+        @SerialName("min_pid")
+        val minPid: String = "",
+        @SerialName("mark_pid")
+        val markPid: String = "",
+        @SerialName("mark_status")
+        val markStatus: String = "",
+        @SerialName("post_no")
+        val postNo: String = "",
+        @SerialName("post_no_msg")
+        val postNoMsg: String = "",
+        val count: String = ""
     ) : BaseBean()
 
+    @Serializable
     data class MediaInfo(
         val type: String? = null,
-        @SerializedName("small_Pic")
+        @SerialName("small_Pic")
         val smallPic: String? = null,
-        @SerializedName("big_pic")
+        @SerialName("big_pic")
         val bigPic: String? = null,
         val width: String? = null,
         val height: String? = null
     ) : BaseBean()
 
+    @Serializable
     data class AuthorInfo(
-        @SerializedName("lz_uid")
+        @SerialName("lz_uid")
         val lzUid: String? = null,
         val name: String? = null,
-        @SerializedName("name_show")
+        @SerialName("name_show")
         val nameShow: String? = null,
-        @SerializedName("user_portrait")
+        @SerialName("user_portrait")
         val userPortrait: String? = null
-
     ) : BaseBean()
 
+    @Serializable
     data class ErrorInfo(
-        @SerializedName("errno")
+        @SerialName("errno")
         val errorCode: String? = null,
-        @SerializedName("errmsg")
+        @SerialName("errmsg")
         val errorMsg: String? = null
     ) : BaseBean()
 }

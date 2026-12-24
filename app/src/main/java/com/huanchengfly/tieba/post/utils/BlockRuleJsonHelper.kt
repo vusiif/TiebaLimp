@@ -1,9 +1,9 @@
 package com.huanchengfly.tieba.post.utils
 
-import com.google.gson.reflect.TypeToken
 import com.huanchengfly.tieba.post.models.database.Block
 import com.huanchengfly.tieba.post.models.database.Block.Companion.getKeywords
 import com.huanchengfly.tieba.post.utils.BlockManager.BlockRuleDto
+import kotlinx.serialization.encodeToString
 
 object BlockRuleJsonHelper {
     fun exportRulesJson(blockList: List<Block>): String {
@@ -24,23 +24,23 @@ object BlockRuleJsonHelper {
                 forum = block.forum,
             )
         }
-        return GsonUtil.getGson().toJson(dtos)
+        return AppJson.encodeToString(dtos)
     }
 
     fun isDuplicateRule(existingList: List<Block>, newBlock: Block): Boolean {
         return existingList.any { existing ->
             existing.category == newBlock.category &&
-            existing.type == newBlock.type &&
-            existing.forum == newBlock.forum &&
-            when (newBlock.type) {
-                Block.TYPE_KEYWORD -> existing.keywords == newBlock.keywords
-                Block.TYPE_USER -> (existing.uid != null && existing.uid == newBlock.uid) ||
+                existing.type == newBlock.type &&
+                existing.forum == newBlock.forum &&
+                when (newBlock.type) {
+                    Block.TYPE_KEYWORD -> existing.keywords == newBlock.keywords
+                    Block.TYPE_USER -> (existing.uid != null && existing.uid == newBlock.uid) ||
                         (!existing.username.isNullOrBlank() && existing.username == newBlock.username)
-                Block.TYPE_REGEX -> existing.pattern == newBlock.pattern
-                Block.TYPE_USER_LEVEL -> existing.minLevel == newBlock.minLevel
-                Block.TYPE_IP_REGION -> existing.ipRegion?.trim().equals(newBlock.ipRegion?.trim(), ignoreCase = true)
-                else -> false
-            }
+                    Block.TYPE_REGEX -> existing.pattern == newBlock.pattern
+                    Block.TYPE_USER_LEVEL -> existing.minLevel == newBlock.minLevel
+                    Block.TYPE_IP_REGION -> existing.ipRegion?.trim().equals(newBlock.ipRegion?.trim(), ignoreCase = true)
+                    else -> false
+                }
         }
     }
 
@@ -49,7 +49,7 @@ object BlockRuleJsonHelper {
         return when (a.type) {
             Block.TYPE_KEYWORD -> a.keywords == b.keywords
             Block.TYPE_USER -> (a.uid != null && a.uid == b.uid) ||
-                    (!a.username.isNullOrBlank() && a.username == b.username)
+                (!a.username.isNullOrBlank() && a.username == b.username)
             Block.TYPE_REGEX -> a.pattern == b.pattern
             Block.TYPE_USER_LEVEL -> a.minLevel == b.minLevel
             Block.TYPE_IP_REGION -> a.ipRegion?.trim().equals(b.ipRegion?.trim(), ignoreCase = true)
@@ -59,10 +59,8 @@ object BlockRuleJsonHelper {
 
     fun parseRulesFromJson(json: String, existingList: List<Block>): List<Block> {
         if (json.isBlank() || json.length > 500_000) return emptyList()
-        val gson = GsonUtil.getGson()
-        val type = object : TypeToken<List<BlockRuleDto>>() {}.type
         val importedList: List<BlockRuleDto> = runCatching {
-            gson.fromJson<List<BlockRuleDto>>(json, type)
+            AppJson.decodeFromString<List<BlockRuleDto>>(json)
         }.getOrNull() ?: emptyList()
 
         if (importedList.isEmpty()) return emptyList()
@@ -74,9 +72,8 @@ object BlockRuleJsonHelper {
             val ruleType = dto.type.takeIf { it in Block.TYPE_KEYWORD..Block.TYPE_IP_REGION } ?: continue
 
             val cleanedKeywords = if (ruleType == Block.TYPE_KEYWORD) {
-                @Suppress("UNCHECKED_CAST")
-                val rawList = dto.keywords as? List<Any?> ?: continue
-                rawList.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }
+                val rawList = dto.keywords ?: continue
+                rawList.mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }
                     .takeIf { it.isNotEmpty() } ?: continue
             } else {
                 null
@@ -93,7 +90,7 @@ object BlockRuleJsonHelper {
                 Block(
                     category = category,
                     type = ruleType,
-                    keywords = cleanedKeywords?.let { gson.toJson(it) },
+                    keywords = cleanedKeywords?.let { AppJson.encodeToString(it) },
                     username = dto.username,
                     uid = dto.uid,
                     pattern = dto.pattern,

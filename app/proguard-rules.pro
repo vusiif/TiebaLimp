@@ -101,7 +101,7 @@
 # OkHttp platform used only on JVM and when Conscrypt dependency is available.
 -dontwarn okhttp3.internal.platform.ConscryptPlatform
 
-# Keep app data models and Gson DTOs while excluding Wire protos (handled below).
+# Keep app data models and serializable DTOs while excluding Wire protos (handled below).
 -keep class com.huanchengfly.tieba.post.models.** { *; }
 -keep class com.huanchengfly.tieba.post.api.models.* { *; }
 -keep class com.huanchengfly.tieba.post.api.models.*$* { *; }
@@ -110,18 +110,6 @@
 # Wire: Retrofit WireConverterFactory resolves static ADAPTER field via reflection on Message subclasses.
 -keepclassmembers,allowshrinking class * extends com.squareup.wire.Message {
     public static final com.squareup.wire.ProtoAdapter ADAPTER;
-}
-
--keep class * implements com.google.gson.JsonDeserializer {
-    *;
-}
-
--keep class * implements com.google.gson.JsonSerializer {
-    *;
-}
-
--keep class * extends com.google.gson.TypeAdapter {
-    *;
 }
 
 # uCrop
@@ -224,13 +212,5 @@
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
  -keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
 
-# Retain generic signatures of TypeToken and its subclasses with R8 version 3.0 and higher.
--keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
--keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
-
 -if interface * { @retrofit2.http.* <methods>; }
 -keep,allowobfuscation interface <1>
-
--keepclassmembers,allowobfuscation class * {
- @com.google.gson.annotations.SerializedName <fields>;
-}

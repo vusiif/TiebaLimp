@@ -29,12 +29,11 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.gson.reflect.TypeToken
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.models.database.Block
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.widgets.compose.placeholder
-import com.huanchengfly.tieba.post.utils.GsonUtil
+import com.huanchengfly.tieba.post.utils.AppJson
 
 @Composable
 fun BlockItemPlaceholder(
@@ -156,11 +155,7 @@ fun BlockItem(
 
                     else -> {
                         val keywordsList: List<String> = runCatching {
-                            GsonUtil.getGson()
-                                .fromJson<List<String>>(
-                                    item.keywords ?: "[]",
-                                    object : TypeToken<List<String>>() {}.type
-                                )
+                            AppJson.decodeFromString<List<String>>(item.keywords ?: "[]")
                         }.getOrDefault(emptyList())
                         Text(
                             text = keywordsList.joinToString(" "),

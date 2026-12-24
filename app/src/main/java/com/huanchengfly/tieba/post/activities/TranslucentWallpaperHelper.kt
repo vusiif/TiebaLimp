@@ -11,9 +11,8 @@ import kotlinx.coroutines.launch
 object TranslucentWallpaperHelper {
     private const val CACHE_KEY = "recommend_wallpapers"
 
-    @Suppress("UNCHECKED_CAST")
     fun getCachedWallpapers(context: Context): List<String>? {
-        return CacheUtil.getCache(context, CACHE_KEY, List::class.java) as? List<String>
+        return CacheUtil.getCache<List<String>>(context, CACHE_KEY)
     }
 
     fun fetchWallpapers(

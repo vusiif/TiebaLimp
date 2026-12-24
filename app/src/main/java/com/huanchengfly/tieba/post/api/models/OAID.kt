@@ -1,14 +1,16 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.App
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class OAID(
-    @SerializedName("v")
+    @SerialName("v")
     val encodedOAID: String = App.Config.encodedOAID,
-    @SerializedName("sc")
+    @SerialName("sc")
     val statusCode: Int = App.Config.statusCode,
-    @SerializedName("sup")
+    @SerialName("sup")
     val support: Int = if (App.Config.isOAIDSupported) 1 else 0,
     val isTrackLimited: Int = if (App.Config.isTrackLimited) 1 else 0
 )

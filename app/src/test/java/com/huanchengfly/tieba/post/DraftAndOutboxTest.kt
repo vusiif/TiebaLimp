@@ -1,7 +1,7 @@
 package com.huanchengfly.tieba.post
 
 import com.huanchengfly.tieba.post.models.DraftModel
-import com.huanchengfly.tieba.post.utils.GsonUtil
+import com.huanchengfly.tieba.post.toJson
 import com.huanchengfly.tieba.post.utils.OutboxStore
 import com.huanchengfly.tieba.post.utils.PendingReplyItem
 import com.huanchengfly.tieba.post.utils.ReplyOutboxManager
@@ -397,7 +397,7 @@ class DraftAndOutboxTest {
         assertTrue(rendered.contains("contentLength=${secretContent.length}"))
         assertTrue(rendered.contains("tbs=<redacted>"))
 
-        val json = GsonUtil.getGson().toJson(item)
+        val json = item.toJson()
         assertFalse(json.contains(secretTbs))
         assertFalse(json.contains("\"tbs\""))
     }

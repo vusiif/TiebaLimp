@@ -1,7 +1,6 @@
 package com.huanchengfly.tieba.post.api.models
 
 import androidx.compose.runtime.Immutable
-import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -9,83 +8,66 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SearchThreadBean(
     @SerialName("no")
-    @SerializedName("no")
-    val errorCode: Int,
+    val errorCode: Int = 0,
     @SerialName("error")
-    @SerializedName("error")
-    val errorMsg: String,
-    val data: DataBean,
+    val errorMsg: String = "",
+    val data: DataBean = DataBean(),
 ) {
     @Immutable
     @Serializable
     data class DataBean(
         @SerialName("has_more")
-        @SerializedName("has_more")
-        val hasMore: Int,
+        val hasMore: Int = 0,
         @SerialName("current_page")
-        @SerializedName("current_page")
-        val currentPage: Int,
+        val currentPage: Int = 1,
         @SerialName("post_list")
-        @SerializedName("post_list")
         val postList: List<ThreadInfoBean> = emptyList(),
     )
 
     @Immutable
     @Serializable
     data class ThreadInfoBean(
-        val tid: String,
-        val pid: String,
+        val tid: String = "",
+        val pid: String = "",
         val cid: String = "0",
-        val title: String,
-        val content: String,
-        val time: String,
+        val title: String = "",
+        val content: String = "",
+        val time: String = "",
         @SerialName("modified_time")
-        @SerializedName("modified_time")
-        val modifiedTime: Long,
+        val modifiedTime: Long = 0L,
         @SerialName("post_num")
-        @SerializedName("post_num")
-        val postNum: String,
+        val postNum: String = "0",
         @SerialName("like_num")
-        @SerializedName("like_num")
-        val likeNum: String,
+        val likeNum: String = "0",
         @SerialName("share_num")
-        @SerializedName("share_num")
-        val shareNum: String,
+        val shareNum: String = "0",
         @SerialName("forum_id")
-        @SerializedName("forum_id")
-        val forumId: String,
+        val forumId: String = "",
         @SerialName("forum_name")
-        @SerializedName("forum_name")
-        val forumName: String,
-        val user: UserInfoBean,
-        val type: Int,
+        val forumName: String = "",
+        val user: UserInfoBean = UserInfoBean(),
+        val type: Int = 0,
         @SerialName("forum_info")
-        @SerializedName("forum_info")
-        val forumInfo: ForumInfo,
+        val forumInfo: ForumInfo = ForumInfo(),
         val media: List<MediaInfo> = emptyList(),
         @SerialName("main_post")
-        @SerializedName("main_post")
         val mainPost: MainPost? = null,
         @SerialName("post_info")
-        @SerializedName("post_info")
         val postInfo: PostInfo? = null,
     )
 
     @Immutable
     @Serializable
     data class MediaInfo(
-        val type: String,
+        val type: String = "",
         val size: String? = null,
-        val width: String,
-        val height: String,
+        val width: String = "",
+        val height: String = "",
         @SerialName("water_pic")
-        @SerializedName("water_pic")
         val waterPic: String? = null,
         @SerialName("small_pic")
-        @SerializedName("small_pic")
         val smallPic: String? = null,
         @SerialName("big_pic")
-        @SerializedName("big_pic")
         val bigPic: String? = null,
         val src: String? = null,
         val vsrc: String? = null,
@@ -96,52 +78,45 @@ data class SearchThreadBean(
     @Immutable
     @Serializable
     data class MainPost(
-        val title: String,
-        val content: String,
-        val tid: Long,
-        val user: UserInfoBean,
+        val title: String = "",
+        val content: String = "",
+        val tid: Long = 0L,
+        val user: UserInfoBean = UserInfoBean(),
         @SerialName("like_num")
-        @SerializedName("like_num")
-        val likeNum: String,
+        val likeNum: String = "0",
         @SerialName("share_num")
-        @SerializedName("share_num")
-        val shareNum: String,
+        val shareNum: String = "0",
         @SerialName("post_num")
-        @SerializedName("post_num")
-        val postNum: String,
+        val postNum: String = "0",
     )
 
     @Immutable
     @Serializable
     data class PostInfo(
-        val tid: Long,
-        val pid: Long,
-        val title: String,
-        val content: String,
-        val user: UserInfoBean,
+        val tid: Long = 0L,
+        val pid: Long = 0L,
+        val title: String = "",
+        val content: String = "",
+        val user: UserInfoBean = UserInfoBean(),
     )
 
     @Immutable
     @Serializable
     data class ForumInfo(
         @SerialName("forum_name")
-        @SerializedName("forum_name")
-        val forumName: String,
-        val avatar: String,
+        val forumName: String = "",
+        val avatar: String = "",
     )
 
     @Immutable
     @Serializable
     data class UserInfoBean(
         @SerialName("user_name")
-        @SerializedName("user_name")
-        val userName: String?,
+        val userName: String? = null,
         @SerialName("show_nickname")
-        @SerializedName("show_nickname")
-        val showNickname: String?,
+        val showNickname: String? = null,
         @SerialName("user_id")
-        @SerializedName("user_id")
-        val userId: String,
-        val portrait: String?,
+        val userId: String = "",
+        val portrait: String? = null,
     )
 }

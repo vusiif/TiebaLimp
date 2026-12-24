@@ -1,19 +1,20 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
 import com.huanchengfly.tieba.post.models.BaseBean
 import com.huanchengfly.tieba.post.models.ErrorBean
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class MsgBean : ErrorBean() {
-    val message: MessageBean? = null
-
-    inner class MessageBean : BaseBean() {
-        @SerializedName("replyme")
-        val replyMe: String? = null
-
-        @SerializedName("atme")
-        val atMe: String? = null
-        val fans: String? = null
-
-    }
+@Serializable
+class MsgBean(
+    val message: MessageBean? = null,
+) : ErrorBean() {
+    @Serializable
+    class MessageBean(
+        @SerialName("replyme")
+        val replyMe: String? = null,
+        @SerialName("atme")
+        val atMe: String? = null,
+        val fans: String? = null,
+    ) : BaseBean()
 }

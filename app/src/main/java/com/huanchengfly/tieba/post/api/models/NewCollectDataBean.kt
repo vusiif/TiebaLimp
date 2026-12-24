@@ -1,11 +1,13 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class NewCollectDataBean(
-    @SerializedName("tid")
-    val threadId: String,
-    @SerializedName("pid")
-    val postId: String,
-    val status: Int
+    @SerialName("tid")
+    val threadId: String = "",
+    @SerialName("pid")
+    val postId: String = "",
+    val status: Int = 0
 )

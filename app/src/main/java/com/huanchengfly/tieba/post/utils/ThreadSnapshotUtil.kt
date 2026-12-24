@@ -7,9 +7,11 @@ import com.huanchengfly.tieba.post.models.database.ThreadSnapshot
 import com.huanchengfly.tieba.post.toJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import java.io.File
 
 object ThreadSnapshotUtil {
+    @Serializable
     data class SnapshotData(
         val threadId: Long,
         val title: String,
@@ -21,6 +23,7 @@ object ThreadSnapshotUtil {
         val posts: List<SnapshotPost>,
     )
 
+    @Serializable
     data class SnapshotPost(
         val floor: Long,
         val postId: Long,
@@ -32,6 +35,7 @@ object ThreadSnapshotUtil {
         val subPosts: List<SnapshotSubPost> = emptyList(),
     )
 
+    @Serializable
     data class SnapshotImage(
         val picUrl: String,
         val originUrl: String,
@@ -39,6 +43,7 @@ object ThreadSnapshotUtil {
         val height: Int,
     )
 
+    @Serializable
     data class SnapshotSubPost(
         val authorName: String,
         val contentText: String,

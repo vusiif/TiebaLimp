@@ -1,43 +1,46 @@
 package com.huanchengfly.tieba.post.api.models
 
 import androidx.compose.runtime.Immutable
-import com.google.gson.annotations.JsonAdapter
-import com.google.gson.annotations.SerializedName
-import com.huanchengfly.tieba.post.api.adapters.UserExactMatchAdapter
-import com.huanchengfly.tieba.post.api.adapters.UserFuzzyMatchAdapter
+import com.huanchengfly.tieba.post.api.adapters.UserExactMatchSerializer
+import com.huanchengfly.tieba.post.api.adapters.UserFuzzyMatchSerializer
 import com.huanchengfly.tieba.post.models.BaseBean
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SearchUserBean(
-    @SerializedName("no")
+    @SerialName("no")
     val errorCode: Int? = null,
-    @SerializedName("error")
+    @SerialName("error")
     val errorMsg: String? = null,
     val data: SearchUserDataBean? = null,
 ) : BaseBean() {
+    @Serializable
     data class SearchUserDataBean(
-        @SerializedName("pn")
+        @SerialName("pn")
         val pageNum: Int? = null,
-        @SerializedName("has_more")
+        @SerialName("has_more")
         val hasMore: Int = 0,
-        @JsonAdapter(UserExactMatchAdapter::class)
+        @Serializable(with = UserExactMatchSerializer::class)
         val exactMatch: UserBean? = null,
-        @JsonAdapter(UserFuzzyMatchAdapter::class)
+        @Serializable(with = UserFuzzyMatchSerializer::class)
         val fuzzyMatch: List<UserBean>? = null,
     )
 
     @Immutable
+    @Serializable
     data class UserBean(
         val id: String? = null,
         val intro: String? = null,
-        @SerializedName("user_nickname")
+        @SerialName("user_nickname")
         val userNickname: String? = null,
-        @SerializedName("show_nickname")
+        @SerialName("show_nickname")
         val showNickname: String? = null,
         val name: String? = null,
         val portrait: String? = null,
-        @SerializedName("fans_num")
+        @SerialName("fans_num")
         val fansNum: String? = null,
-        @SerializedName("has_concerned")
+        @SerialName("has_concerned")
         val hasConcerned: Int = 0,
     )
 }

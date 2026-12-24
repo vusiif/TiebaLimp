@@ -1,11 +1,13 @@
 package com.huanchengfly.tieba.post.models
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class DislikeBean(
-    @field:SerializedName("tid") var threadId: String,
-    @field:SerializedName("dislike_ids") var dislikeIds: String,
-    @field:SerializedName("fid") var forumId: String?,
-    @field:SerializedName("click_time") var clickTime: Long,
-    var extra: String
+    @SerialName("tid") var threadId: String = "",
+    @SerialName("dislike_ids") var dislikeIds: String = "",
+    @SerialName("fid") var forumId: String? = null,
+    @SerialName("click_time") var clickTime: Long = 0L,
+    var extra: String = ""
 ) : BaseBean()

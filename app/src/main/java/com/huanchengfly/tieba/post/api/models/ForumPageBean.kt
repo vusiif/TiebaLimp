@@ -1,25 +1,26 @@
 package com.huanchengfly.tieba.post.api.models
 
-import com.google.gson.annotations.JsonAdapter
-import com.google.gson.annotations.SerializedName
-import com.huanchengfly.tieba.post.api.adapters.MediaAdapter
-import com.huanchengfly.tieba.post.api.adapters.PortraitAdapter
+import com.huanchengfly.tieba.post.api.adapters.MediaListSerializer
+import com.huanchengfly.tieba.post.api.adapters.PortraitSerializer
 import com.huanchengfly.tieba.post.models.BaseBean
 import com.huanchengfly.tieba.post.models.ErrorBean
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import kotlinx.serialization.json.JsonNames
 
-class ForumPageBean : ErrorBean() {
-    var forum: ForumBean? = null
-        private set
-    var anti: AntiBean? = null
-        private set
-    var user: UserBean? = null
-    var page: PageBean? = null
-
-    @SerializedName("thread_list")
-    var threadList: List<ThreadBean>? = null
-
-    @SerializedName("user_list")
-    var userList: List<UserBean>? = null
+@Serializable
+class ForumPageBean(
+    var forum: ForumBean? = null,
+    var anti: AntiBean? = null,
+    var user: UserBean? = null,
+    var page: PageBean? = null,
+    @SerialName("thread_list")
+    var threadList: List<ThreadBean>? = null,
+    @SerialName("user_list")
+    var userList: List<UserBean>? = null,
+) : ErrorBean() {
 
     fun setForum(forum: ForumBean?): ForumPageBean {
         this.forum = forum
@@ -31,210 +32,171 @@ class ForumPageBean : ErrorBean() {
         return this
     }
 
-    class ZyqDefineBean : BaseBean() {
-        var name: String? = null
-        var link: String? = null
-    }
+    @Serializable
+    class ZyqDefineBean(
+        var name: String? = null,
+        var link: String? = null,
+    ) : BaseBean()
 
-    class ManagerBean : BaseBean() {
-        val id: String? = null
-        val name: String? = null
-    }
+    @Serializable
+    class ManagerBean(
+        val id: String? = null,
+        val name: String? = null,
+    ) : BaseBean()
 
+    @Serializable
     data class ThemeColors(
-        var day: ThemeColor,
-        var dark: ThemeColor,
-        var night: ThemeColor
+        var day: ThemeColor = ThemeColor(),
+        var dark: ThemeColor = ThemeColor(),
+        var night: ThemeColor = ThemeColor()
     ) {
+        @Serializable
         data class ThemeColor(
-            @SerializedName("common_color")
-            var commonColor: String,
-            @SerializedName("dark_color")
-            var darkColor: String,
-            @SerializedName("font_color")
-            var fontColor: String,
-            @SerializedName("light_color")
-            var lightColor: String,
+            @SerialName("common_color")
+            var commonColor: String = "",
+            @SerialName("dark_color")
+            var darkColor: String = "",
+            @SerialName("font_color")
+            var fontColor: String = "",
+            @SerialName("light_color")
+            var lightColor: String = "",
         )
     }
 
+    @Serializable
     data class ForumBean(
         val id: String? = null,
         val name: String? = null,
-
-        @SerializedName("is_like")
+        @SerialName("is_like")
         var isLike: String? = null,
-
-        @SerializedName("user_level")
+        @SerialName("user_level")
         var userLevel: String? = null,
-
-        @SerializedName("level_id")
+        @SerialName("level_id")
         var levelId: String? = null,
-
-        @SerializedName("level_name")
+        @SerialName("level_name")
         var levelName: String? = null,
-
-        @SerializedName("is_exists")
+        @SerialName("is_exists")
         var isExists: String? = null,
-
-        @SerializedName("cur_score")
+        @SerialName("cur_score")
         var curScore: String? = null,
-
-        @SerializedName("levelup_score")
+        @SerialName("levelup_score")
         var levelUpScore: String? = null,
-
-        @SerializedName("member_num")
+        @SerialName("member_num")
         var memberNum: String? = null,
-
-        @SerializedName("thread_num")
+        @SerialName("thread_num")
         var threadNum: String? = null,
-
-        @SerializedName("theme_color")
+        @SerialName("theme_color")
         var themeColor: ThemeColors? = null,
-
-        @SerializedName("post_num")
+        @SerialName("post_num")
         var postNum: String? = null,
         var managers: List<ManagerBean>? = null,
         var zyqTitle: String? = null,
         var zyqDefine: List<ZyqDefineBean>? = null,
         var zyqFriend: List<String>? = null,
-
-        @SerializedName("good_classify")
+        @SerialName("good_classify")
         var goodClassify: List<GoodClassifyBean>? = null,
         var slogan: String? = null,
         var avatar: String? = null,
         var tids: String? = null,
-        @SerializedName("sign_in_info")
+        @SerialName("sign_in_info")
         var signInInfo: SignInInfo? = null
     ) : BaseBean() {
+        @Serializable
         data class SignInInfo(
-            @SerializedName("user_info")
+            @SerialName("user_info")
             val userInfo: UserInfo? = null
         ) {
+            @Serializable
             data class UserInfo(
-                @SerializedName("is_sign_in")
+                @SerialName("is_sign_in")
                 var isSignIn: String? = null
             )
         }
     }
 
+    @Serializable
     data class GoodClassifyBean(
-        @SerializedName("class_id")
+        @SerialName("class_id")
         val classId: String? = null,
-        @SerializedName("class_name")
+        @SerialName("class_name")
         val className: String? = null
     ) : BaseBean()
 
-    class AntiBean : BaseBean() {
-        val tbs: String? = null
+    @Serializable
+    class AntiBean(
+        val tbs: String? = null,
+        @SerialName("ifpost")
+        val ifPost: String? = null,
+        @SerialName("forbid_flag")
+        val forbidFlag: String? = null,
+        @SerialName("forbid_info")
+        val forbidInfo: String? = null,
+    ) : BaseBean()
 
-        @SerializedName("ifpost")
-        val ifPost: String? = null
+    @OptIn(ExperimentalSerializationApi::class)
+    @Serializable
+    class UserBean(
+        var id: String? = null,
+        var name: String? = null,
+        @SerialName("name_show")
+        @JsonNames("nick")
+        var nameShow: String? = null,
+        @Serializable(with = PortraitSerializer::class)
+        var portrait: String? = null,
+    ) : BaseBean()
 
-        @SerializedName("forbid_flag")
-        val forbidFlag: String? = null
+    @Serializable
+    class PageBean(
+        @SerialName("page_size")
+        var pageSize: String? = null,
+        var offset: String? = null,
+        @SerialName("current_page")
+        var currentPage: String? = null,
+        @SerialName("total_count")
+        var totalCount: String? = null,
+        @SerialName("total_page")
+        var totalPage: String? = null,
+        @SerialName("has_more")
+        var hasMore: String? = null,
+        @SerialName("has_prev")
+        var hasPrev: String? = null,
+        @SerialName("cur_good_id")
+        var curGoodId: String? = null,
+    ) : BaseBean()
 
-        @SerializedName("forbid_info")
-        val forbidInfo: String? = null
-
-    }
-
-    class UserBean : BaseBean() {
-        var id: String? = null
-        var name: String? = null
-
-        @SerializedName(value = "name_show", alternate = ["nick"])
-        var nameShow: String? = null
-
-        @JsonAdapter(PortraitAdapter::class)
-        var portrait: String? = null
-
-    }
-
-    class PageBean : BaseBean() {
-        @SerializedName("page_size")
-        var pageSize: String? = null
-        var offset: String? = null
-
-        @SerializedName("current_page")
-        var currentPage: String? = null
-
-        @SerializedName("total_count")
-        var totalCount: String? = null
-
-        @SerializedName("total_page")
-        var totalPage: String? = null
-
-        @SerializedName("has_more")
-        var hasMore: String? = null
-
-        @SerializedName("has_prev")
-        var hasPrev: String? = null
-
-        @SerializedName("cur_good_id")
-        var curGoodId: String? = null
-
-    }
-
-    class ThreadBean : BaseBean() {
-        var id: String? = null
-            private set
-        var tid: String? = null
-            private set
-        var title: String? = null
-            private set
-
-        @SerializedName("reply_num")
-        var replyNum: String? = null
-            private set
-
-        @SerializedName("view_num")
-        var viewNum: String? = null
-            private set
-
-        @SerializedName("last_time")
-        var lastTime: String? = null
-            private set
-
-        @SerializedName("last_time_int")
-        var lastTimeInt: String? = null
-            private set
-
-        @SerializedName("create_time")
-        var createTime: String? = null
-            private set
-
-        @SerializedName("agree_num")
-        var agreeNum: String? = null
-            private set
-
-        @SerializedName("is_top")
-        var isTop: String? = null
-            private set
-
-        @SerializedName("is_good")
-        var isGood: String? = null
-            private set
-
-        @SerializedName("is_ntitle")
-        var isNoTitle: String? = null
-            private set
-
-        @SerializedName("author_id")
-        var authorId: String? = null
-            private set
-
-        @SerializedName("video_info")
-        var videoInfo: VideoInfoBean? = null
-            private set
-
-        @JsonAdapter(MediaAdapter::class)
-        var media: List<MediaInfoBean>? = null
-            private set
-
-        @SerializedName("abstract")
-        var abstractBeans: List<AbstractBean?>? = null
-            private set
+    @Serializable
+    class ThreadBean(
+        var id: String? = null,
+        var tid: String? = null,
+        var title: String? = null,
+        @SerialName("reply_num")
+        var replyNum: String? = null,
+        @SerialName("view_num")
+        var viewNum: String? = null,
+        @SerialName("last_time")
+        var lastTime: String? = null,
+        @SerialName("last_time_int")
+        var lastTimeInt: String? = null,
+        @SerialName("create_time")
+        var createTime: String? = null,
+        @SerialName("agree_num")
+        var agreeNum: String? = null,
+        @SerialName("is_top")
+        var isTop: String? = null,
+        @SerialName("is_good")
+        var isGood: String? = null,
+        @SerialName("is_ntitle")
+        var isNoTitle: String? = null,
+        @SerialName("author_id")
+        var authorId: String? = null,
+        @SerialName("video_info")
+        var videoInfo: VideoInfoBean? = null,
+        @Serializable(with = MediaListSerializer::class)
+        var media: List<MediaInfoBean>? = null,
+        @SerialName("abstract")
+        var abstractBeans: List<AbstractBean?>? = null,
+    ) : BaseBean() {
+        @Transient
         private var abstractString: String? = null
 
         fun setCreateTime(createTime: String?): ThreadBean {
@@ -338,43 +300,32 @@ class ForumPageBean : ErrorBean() {
         }
     }
 
-    class AbstractBean(val type: String, val text: String) : BaseBean()
+    @Serializable
+    class AbstractBean(
+        val type: String = "",
+        val text: String = "",
+    ) : BaseBean()
 
-    class MediaInfoBean : BaseBean() {
-        var type: String? = null
-            private set
-
-        @SerializedName("show_original_btn")
-        var showOriginalBtn: String? = null
-            private set
-
-        @SerializedName("is_long_pic")
-        var isLongPic: String? = null
-            private set
-
-        @SerializedName("is_gif")
-        var isGif: String? = null
-            private set
-
-        @SerializedName("big_pic")
-        var bigPic: String? = null
-            private set
-
-        @SerializedName("dynamic_pic")
-        var dynamicPic: String? = null
-            private set
-
-        @SerializedName("src_pic")
-        var srcPic: String? = null
-            private set
-
-        @SerializedName("post_id")
-        var postId: String? = null
-            private set
-
-        @SerializedName("origin_pic")
-        var originPic: String? = null
-            private set
+    @Serializable
+    class MediaInfoBean(
+        var type: String? = null,
+        @SerialName("show_original_btn")
+        var showOriginalBtn: String? = null,
+        @SerialName("is_long_pic")
+        var isLongPic: String? = null,
+        @SerialName("is_gif")
+        var isGif: String? = null,
+        @SerialName("big_pic")
+        var bigPic: String? = null,
+        @SerialName("dynamic_pic")
+        var dynamicPic: String? = null,
+        @SerialName("src_pic")
+        var srcPic: String? = null,
+        @SerialName("post_id")
+        var postId: String? = null,
+        @SerialName("origin_pic")
+        var originPic: String? = null,
+    ) : BaseBean() {
 
         fun setOriginPic(originPic: String?): MediaInfoBean {
             this.originPic = originPic
@@ -417,21 +368,18 @@ class ForumPageBean : ErrorBean() {
         }
     }
 
-    class VideoInfoBean : BaseBean() {
-        @SerializedName("video_url")
-        var videoUrl: String? = null
-            private set
-
-        @SerializedName("thumbnail_url")
-        val thumbnailUrl: String? = null
-
-        @SerializedName("origin_video_url")
-        val originVideoUrl: String? = null
-
+    @Serializable
+    class VideoInfoBean(
+        @SerialName("video_url")
+        var videoUrl: String? = null,
+        @SerialName("thumbnail_url")
+        val thumbnailUrl: String? = null,
+        @SerialName("origin_video_url")
+        val originVideoUrl: String? = null,
+    ) : BaseBean() {
         fun setVideoUrl(videoUrl: String?): VideoInfoBean {
             this.videoUrl = videoUrl
             return this
         }
-
     }
 }

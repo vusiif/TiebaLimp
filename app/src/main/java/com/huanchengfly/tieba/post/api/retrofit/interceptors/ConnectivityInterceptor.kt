@@ -25,11 +25,10 @@ open class ConnectivityInterceptor(
 
         var attempt = 0
         while (true) {
-            val response = runCatching { chain.proceed(request) }
-            val exception = response.exceptionOrNull()
-
-            if (exception == null) {
-                return response.getOrThrow()
+            val exception: IOException = try {
+                return chain.proceed(request)
+            } catch (e: IOException) {
+                e
             }
 
             val connected = networkConnectedProvider()
@@ -55,16 +54,16 @@ open class ConnectivityInterceptor(
                 (exception is SocketTimeoutException || exception is SocketException) && connected -> {
                     val timeoutMsg = runCatching { App.INSTANCE.getString(R.string.connectivity_timeout) }
                         .getOrDefault("Connection timed out")
-                    throw NoConnectivityException(timeoutMsg)
+                    throw NoConnectivityException(timeoutMsg).apply { initCause(exception) }
                 }
 
-                exception is IOException && !connected -> {
+                !connected -> {
                     val noConnMsg = runCatching { App.INSTANCE.getString(R.string.no_internet_connectivity) }
                         .getOrDefault("No network connectivity")
-                    throw NoConnectivityException(noConnMsg)
+                    throw NoConnectivityException(noConnMsg).apply { initCause(exception) }
                 }
 
-                else -> response.getOrThrow()
+                else -> throw exception
             }
         }
     }

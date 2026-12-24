@@ -21,7 +21,7 @@ interface AppHybridTiebaApi {
     @GET("/mo/q/search/forum")
     fun searchForumFlow(
         @Query("word") keyword: String,
-        @Header("Referer") referer: String = "https://tieba.baidu.com/mo/q/hybrid/search?keyword=$keyword&_webview_time=${System.currentTimeMillis()}".urlEncode(),
+        @Header("Referer") referer: String = "https://tieba.baidu.com/mo/q/hybrid/search?keyword=${keyword.urlEncode()}&_webview_time=${System.currentTimeMillis()}",
     ): Flow<SearchForumBean>
 
     @Headers(
@@ -39,7 +39,7 @@ interface AppHybridTiebaApi {
         @Query("ct") ct: Int = 1,
         @Query("is_use_zonghe") isUseZonghe: Int? = 1,
         @Query("cv") clientVersion: String = "99.9.101",
-        @Header("Referer") referer: String = "https://tieba.baidu.com/mo/q/hybrid/search?keyword=$keyword&_webview_time=${System.currentTimeMillis()}".urlEncode(),
+        @Header("Referer") referer: String = "https://tieba.baidu.com/mo/q/hybrid/search?keyword=${keyword.urlEncode()}&_webview_time=${System.currentTimeMillis()}",
     ): Flow<SearchThreadBean>
 
     @Headers(
@@ -49,7 +49,7 @@ interface AppHybridTiebaApi {
     @GET("/mo/q/search/user")
     fun searchUserFlow(
         @Query("word") keyword: String,
-        @Header("Referer") referer: String = "https://tieba.baidu.com/mo/q/hybrid/search?keyword=$keyword&_webview_time=${System.currentTimeMillis()}".urlEncode(),
+        @Header("Referer") referer: String = "https://tieba.baidu.com/mo/q/hybrid/search?keyword=${keyword.urlEncode()}&_webview_time=${System.currentTimeMillis()}",
     ): Flow<SearchUserBean>
 
     @GET("/mo/q/newtopic/topicDetail")

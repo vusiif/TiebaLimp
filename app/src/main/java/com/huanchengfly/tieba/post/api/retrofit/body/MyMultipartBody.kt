@@ -104,10 +104,12 @@ class MyMultipartBody internal constructor(
             }
 
             val contentLength = body.contentLength()
-            if (countBytes) {
-                // We can't measure the body's size without the sizes of its components.
-                byteCountBuffer!!.clear()
-                return -1L
+            if (contentLength == -1L) {
+                if (countBytes) {
+                    // We can't measure the body's size without the sizes of its components.
+                    byteCountBuffer!!.clear()
+                    return -1L
+                }
             }
 
             sink.write(CRLF)

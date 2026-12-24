@@ -9,8 +9,6 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -25,7 +23,7 @@ object WebViewHelper {
     @JvmStatic
     fun warmupAsync(context: Context) {
         if (isWarmedUp.get()) return
-        CoroutineScope(Dispatchers.Main).launch {
+        AppCoroutines.mainScope.launch {
             warmup(context)
         }
     }
@@ -56,7 +54,7 @@ object WebViewHelper {
         webView: WebView,
         context: Context,
         enableZoom: Boolean = true,
-        allowMixedContent: Boolean = true
+        allowMixedContent: Boolean = false
     ) {
         // Prevent white screen flash on dark / translucent theme
         webView.setBackgroundColor(Color.TRANSPARENT)

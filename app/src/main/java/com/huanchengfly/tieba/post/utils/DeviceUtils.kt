@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.utils
 
 import android.os.Environment
 import android.os.StatFs
+import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -9,6 +10,8 @@ import java.util.regex.Pattern
 import kotlin.math.round
 
 object DeviceUtils {
+    private const val TAG = "DeviceUtils"
+    @Volatile
     var coreNum = -1
     private const val CPU_MAX_INFO_FORMAT = "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq"
     private const val MEM_INFO_FILE = "/proc/meminfo"
@@ -90,7 +93,7 @@ object DeviceUtils {
         return try {
             File(filePath).bufferedReader().use { it.readLine() }
         } catch (e: IOException) {
-            e.printStackTrace()
+            Log.w(TAG, "Failed to read $filePath", e)
             ""
         }
     }

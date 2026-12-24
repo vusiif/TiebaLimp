@@ -121,6 +121,13 @@ object WebResourceInterceptor {
         )
     }
 
+    internal fun shouldInterceptForDiskCache(host: String, mimeType: String): Boolean {
+        if (matchesHostOrSubdomain(host, "passport.baidu.com") && mimeType == "application/javascript") {
+            return false
+        }
+        return true
+    }
+
     fun intercept(request: WebResourceRequest): WebResourceResponse? {
         if (!request.method.equals("GET", ignoreCase = true)) return null
         val uri = request.url ?: return null
@@ -134,6 +141,7 @@ object WebResourceInterceptor {
 
         val url = uri.toString()
         val mimeType = getMimeType(url) ?: return null
+        if (!shouldInterceptForDiskCache(host, mimeType)) return null
 
         return runCatching {
             val reqBuilder = Request.Builder().url(url).get()

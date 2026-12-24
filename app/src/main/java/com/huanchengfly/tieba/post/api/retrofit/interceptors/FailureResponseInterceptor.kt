@@ -7,33 +7,39 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 object FailureResponseInterceptor : Interceptor {
+    internal const val MAX_ERROR_PEEK_BYTES = 256L * 1024L
     private val gson = Gson()
+
+    internal fun shouldInspectContentType(type: String?, subtype: String?): Boolean {
+        if (type == null || subtype == null) return true
+        val lowerType = type.lowercase()
+        val lowerSubtype = subtype.lowercase()
+        return lowerSubtype.contains("json") ||
+            (lowerType == "text" && (lowerSubtype == "plain" || lowerSubtype == "html" || lowerSubtype == "javascript"))
+    }
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
         val body = response.body
         if (!response.isSuccessful || body == null || body.contentLength() == 0L) return response
+        if (body.contentLength() > MAX_ERROR_PEEK_BYTES) return response
 
-        //获取字符集
         val contentType = body.contentType()
-        val charset = if (contentType == null) {
-            Charsets.UTF_8
-        } else {
-            contentType.charset(Charsets.UTF_8)!!
+        if (!shouldInspectContentType(contentType?.type, contentType?.subtype)) {
+            return response
         }
 
-        val inputStreamReader = body.source().also {
-            it.request(Long.MAX_VALUE)
-        }.buffer.clone().inputStream().reader(charset)
-
-        val commonResponse = inputStreamReader.use {
-            runCatching {
-                gson.fromJson<CommonResponse>(
-                    gson.newJsonReader(inputStreamReader),
-                    CommonResponse::class.java
-                )
-            }.getOrNull()
-        } ?: return response
+        val charset = contentType?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
+        val commonResponse: CommonResponse = runCatching {
+            response.peekBody(MAX_ERROR_PEEK_BYTES).use { peeked ->
+                peeked.byteStream().reader(charset).use { reader ->
+                    gson.fromJson<CommonResponse>(
+                        gson.newJsonReader(reader),
+                        CommonResponse::class.java
+                    )
+                }
+            }
+        }.getOrNull() ?: return response
 
         if (commonResponse.errorCode != null && commonResponse.errorCode != 0) {
             throw TiebaApiException(commonResponse)

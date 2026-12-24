@@ -1,11 +1,14 @@
 package com.huanchengfly.tieba.post.ui.page.webview
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import android.webkit.GeolocationPermissions
 import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebView
+import androidx.core.net.toUri
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
@@ -18,6 +21,17 @@ import com.huanchengfly.tieba.post.utils.compose.launchActivityForResult
 import kotlinx.coroutines.CoroutineScope
 import java.lang.ref.WeakReference
 import java.util.UUID
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+private fun isContextAliveForDialog(context: Context): Boolean {
+    val activity = context.findActivity() ?: return false
+    return !activity.isFinishing && !activity.isDestroyed
+}
 
 class MyWebChromeClient(
     context: Context,
@@ -56,8 +70,14 @@ class MyWebChromeClient(
         if (webView == null || filePathCallback == null || fileChooserParams == null) return false
         uploadMessage?.onReceiveValue(null)
         uploadMessage = filePathCallback
-        launchActivityForResult(id, fileChooserParams.createIntent())
-        return true
+        return runCatching {
+            launchActivityForResult(id, fileChooserParams.createIntent())
+            true
+        }.getOrElse {
+            uploadMessage?.onReceiveValue(null)
+            uploadMessage = null
+            false
+        }
     }
 
     override fun onJsAlert(
@@ -66,14 +86,25 @@ class MyWebChromeClient(
         message: String?,
         result: JsResult?,
     ): Boolean {
-        DialogUtil.build(view?.context ?: context)
+        val dialogContext = view?.context ?: context
+        if (!isContextAliveForDialog(dialogContext)) {
+            result?.cancel()
+            return true
+        }
+        val origin = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
+        val builder = DialogUtil.build(dialogContext)
             .setMessage(message)
             .setPositiveButton(R.string.button_sure_default) { _, _ ->
                 result?.confirm()
             }
+            .setOnCancelListener {
+                result?.cancel()
+            }
             .setCancelable(false)
-            .create()
-            .show()
+        if (!origin.isNullOrBlank()) {
+            builder.setTitle(origin)
+        }
+        builder.create().show()
         return true
     }
 
@@ -83,16 +114,20 @@ class MyWebChromeClient(
         message: String?,
         result: JsResult,
     ): Boolean {
-        val context = view.context ?: context
+        val dialogContext = view.context ?: context
+        if (!isContextAliveForDialog(dialogContext)) {
+            result.cancel()
+            return true
+        }
         if ("ClipboardGuardCopyRequest".equals(message, ignoreCase = true)) {
-            val uri = Uri.parse(url)
-            if (uri != null && uri.host != null) {
+            val uri = url?.let { runCatching { it.toUri() }.getOrNull() }
+            if (uri != null && !uri.host.isNullOrBlank()) {
                 PermissionDialog(
-                    context,
+                    dialogContext,
                     PermissionBean(
                         PermissionDialog.CustomPermission.PERMISSION_CLIPBOARD_COPY,
                         uri.host,
-                        context.getString(
+                        dialogContext.getString(
                             R.string.title_ask_permission_clipboard_copy,
                             uri.host
                         ),
@@ -102,15 +137,21 @@ class MyWebChromeClient(
                     .setOnGrantedCallback { result.confirm() }
                     .setOnDeniedCallback { result.cancel() }
                     .show()
+            } else {
+                result.cancel()
             }
         } else {
-            DialogUtil.build(view.context)
-                .setTitle("Confirm")
+            val origin = url?.let { runCatching { it.toUri().host }.getOrNull() }
+            DialogUtil.build(dialogContext)
+                .setTitle(origin?.takeIf { it.isNotBlank() } ?: "Confirm")
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok) { _, _ ->
                     result.confirm()
                 }
                 .setNegativeButton(android.R.string.cancel) { _, _ ->
+                    result.cancel()
+                }
+                .setOnCancelListener {
                     result.cancel()
                 }
                 .create()

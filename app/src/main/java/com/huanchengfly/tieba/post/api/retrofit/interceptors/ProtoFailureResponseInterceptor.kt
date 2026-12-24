@@ -7,23 +7,23 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 object ProtoFailureResponseInterceptor : Interceptor {
+    internal const val MAX_ERROR_PEEK_BYTES = 512L * 1024L
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
         val body = response.body
         if (!response.isSuccessful || body == null || body.contentLength() == 0L) return response
-
-        val inputStream = body.source().also {
-            it.request(Long.MAX_VALUE)
-        }.buffer.clone().inputStream()
+        if (body.contentLength() > MAX_ERROR_PEEK_BYTES) return response
 
         val protoCommonResponse = try {
-            ProtoCommonResponse.ADAPTER.decode(inputStream)
-        } catch (exception: Exception) {
-            //如果返回内容解析失败, 说明它不是一个合法的 json
-            //如果在拦截器抛出 MalformedJsonException 会导致 Retrofit 的异步请求一直卡着直到超时
+            response.peekBody(MAX_ERROR_PEEK_BYTES).use { peeked ->
+                peeked.byteStream().use { inputStream ->
+                    ProtoCommonResponse.ADAPTER.decode(inputStream)
+                }
+            }
+        } catch (_: Exception) {
+            // If payload exceeds peek limit or is not valid protobuf, let Retrofit converter handle it
             return response
-        } finally {
-            inputStream.close()
         }
 
         if (protoCommonResponse.error != null && protoCommonResponse.error.error_code != 0) {

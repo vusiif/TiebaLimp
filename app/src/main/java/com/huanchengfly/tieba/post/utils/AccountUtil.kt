@@ -16,7 +16,8 @@ import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.emitGlobalEventSuspend
 import com.huanchengfly.tieba.post.models.database.Account
-import kotlinx.coroutines.CoroutineScope
+import com.huanchengfly.tieba.post.repository.FrsPageRepository
+import com.huanchengfly.tieba.post.ui.page.webview.WebResourceInterceptor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -82,11 +83,13 @@ object AccountUtil {
             // Snapshot plaintext copies before in-place decryption, then persist encrypted rows off main thread
             val snapshots = accountsToMigrate.map { acc -> acc.id.toLong() to acc.copy() }
             AppCoroutines.ioScope.launch {
-                for ((rowId, snapshot) in snapshots) {
-                    runCatching {
-                        snapshot.toEncryptedCopy().update(rowId)
-                    }.onFailure { e ->
-                        Log.e(TAG, "Failed to migrate plaintext account credentials", e)
+                accountPersistMutex.withLock {
+                    for ((rowId, snapshot) in snapshots) {
+                        runCatching {
+                            snapshot.toEncryptedCopy().update(rowId)
+                        }.onFailure { e ->
+                            Log.e(TAG, "Failed to migrate plaintext account credentials", e)
+                        }
                     }
                 }
             }
@@ -211,6 +214,13 @@ object AccountUtil {
         return switchAccount(context, account.id)
     }
 
+    private fun clearSessionCaches() {
+        runCatching { WebResourceInterceptor.clearCache() }
+        runCatching { SwrCacheManager.clearAll() }
+        runCatching { PollVoteStore.clearCache() }
+        runCatching { FrsPageRepository.clearLastResponse() }
+    }
+
     @JvmStatic
     fun switchAccount(context: Context, id: Int): Boolean {
         val account = runCatching { getAccountInfo(id) }.getOrNull() ?: return false
@@ -221,19 +231,23 @@ object AccountUtil {
             .putInt("now", id)
             .apply()
 
+        clearSessionCaches()
+
         runCatching {
             val cookieManager = CookieManager.getInstance()
             cookieManager.setAcceptCookie(true)
-            if (account.bduss.isNotBlank()) {
-                val bdussCookie = AccountCookieUtil.getBdussCookie(account.bduss)
-                cookieManager.setCookie("https://tieba.baidu.com", bdussCookie)
-                cookieManager.setCookie("https://baidu.com", bdussCookie)
+            cookieManager.removeAllCookies {
+                if (account.bduss.isNotBlank()) {
+                    val bdussCookie = AccountCookieUtil.getBdussCookie(account.bduss)
+                    cookieManager.setCookie("https://tieba.baidu.com", bdussCookie)
+                    cookieManager.setCookie("https://baidu.com", bdussCookie)
+                }
                 cookieManager.flush()
             }
         }
 
         context.sendBroadcast(Intent(ACTION_SWITCH_ACCOUNT).setPackage(context.packageName))
-        CoroutineScope(Dispatchers.Main.immediate).launch {
+        AppCoroutines.mainScope.launch {
             emitGlobalEventSuspend(GlobalEvent.AccountSwitched)
         }
         return true
@@ -283,13 +297,15 @@ object AccountUtil {
             if (rowsUpdated <= 0) {
                 return false
             }
-            account.apply {
-                this.sToken = sToken
-                this.cookie = cookie
-            }
-            mutableAllAccountsState.value = allAccounts.map { if (it.id == account.id) account else it }
-            if (currentAccount?.id == account.id) {
-                mutableCurrentAccountState.value = account
+            val savedId = account.id
+            AppCoroutines.mainScope.launch {
+                val reloaded = runCatching {
+                    where("id = ?", savedId.toString()).findFirst(Account::class.java)?.decryptSensitiveFields()
+                }.getOrNull() ?: updatedAccount
+                mutableAllAccountsState.value = allAccounts.map { if (it.id == savedId) reloaded else it }
+                if (currentAccount?.id == savedId) {
+                    mutableCurrentAccountState.value = reloaded
+                }
             }
             return true
         }
@@ -312,13 +328,14 @@ object AccountUtil {
 
         mutableCurrentAccountState.value = null
         context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit().clear().apply()
+        clearSessionCaches()
         runCatching {
             val cookieManager = CookieManager.getInstance()
             cookieManager.removeAllCookies(null)
             cookieManager.flush()
         }
         context.sendBroadcast(Intent(ACTION_SWITCH_ACCOUNT).setPackage(context.packageName))
-        CoroutineScope(Dispatchers.Main.immediate).launch {
+        AppCoroutines.mainScope.launch {
             emitGlobalEventSuspend(GlobalEvent.AccountSwitched)
         }
         Toast.makeText(context, R.string.toast_exit_account_success, Toast.LENGTH_SHORT).show()

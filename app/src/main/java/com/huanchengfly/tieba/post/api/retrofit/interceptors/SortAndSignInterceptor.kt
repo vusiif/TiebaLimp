@@ -22,9 +22,20 @@ class SortAndSignInterceptor(private val appSecret: String) : Interceptor {
 
         request = when {
             url.queryParameter("BDUSS") != null && url.queryParameter(Param.SIGN) == null -> {
-                val sortedQuery = url.query!!.split('&').sorted().joinToString(separator = "")
-                val sortedEncodedQuery =
-                    url.encodedQuery!!.split('&').sorted().joinToString(separator = "&")
+                val encodedQuery = url.encodedQuery.orEmpty()
+                val rawPairs = encodedQuery.split('&').filter { it.isNotEmpty() }
+                val sortedQuery = rawPairs
+                    .mapNotNull { pair ->
+                        val parts = pair.split('=', limit = 2)
+                        if (parts.size == 2) {
+                            "${parts[0].urlDecode()}=${parts[1].urlDecode()}"
+                        } else {
+                            null
+                        }
+                    }
+                    .sorted()
+                    .joinToString(separator = "")
+                val sortedEncodedQuery = rawPairs.sorted().joinToString(separator = "&")
                 request.newBuilder()
                     .url(
                         url.newBuilder()
@@ -47,8 +58,12 @@ class SortAndSignInterceptor(private val appSecret: String) : Interceptor {
                 val sortedEncodedRaw = body.sortedEncodedRaw()
                 val formBody = FormBody.Builder().apply {
                     sortedEncodedRaw.split('&').forEach {
-                        val (name, value) = it.split('=')
-                        addEncoded(name, value)
+                        if (it.isNotEmpty()) {
+                            val parts = it.split('=', limit = 2)
+                            if (parts.size == 2) {
+                                addEncoded(parts[0], parts[1])
+                            }
+                        }
                     }
                     addEncoded(Param.SIGN, calculateSign(body.sortedRaw(false), appSecret))
                 }.build()

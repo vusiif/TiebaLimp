@@ -1,12 +1,21 @@
 package com.huanchengfly.tieba.post.api
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import org.json.JSONObject
+import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+class QrLoginFatalException(val errno: Int, message: String) : IllegalStateException(message)
 
 sealed class QrLoginState {
     object Loading : QrLoginState()
@@ -86,6 +95,35 @@ object BaiduQrLoginHelper {
             .addQueryParameter("tpl", "tb")
             .build()
 
+    private suspend fun executeCancellable(request: Request): Response =
+        suspendCancellableCoroutine { continuation ->
+            val call = client.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (continuation.isActive) {
+                        continuation.resumeWithException(e)
+                    }
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    if (continuation.isActive) {
+                        continuation.resume(response)
+                    } else {
+                        response.close()
+                    }
+                }
+            })
+        }
+
+    internal fun normalizeQrImgUrl(raw: String): String {
+        return when {
+            raw.startsWith("https://", ignoreCase = true) -> raw
+            raw.startsWith("http://", ignoreCase = true) -> "https://" + raw.substring(7)
+            else -> "https://$raw"
+        }
+    }
+
     suspend fun fetchQrCode(): Result<QrCodeData> = withContext(Dispatchers.IO) {
         runCatching {
             val url = buildGetQrCodeUrl(System.currentTimeMillis())
@@ -96,15 +134,15 @@ object BaiduQrLoginHelper {
                 .get()
                 .build()
 
-            client.newCall(request).execute().use { response ->
+            executeCancellable(request).use { response ->
+                if (!response.isSuccessful) {
+                    throw IllegalStateException("Failed to get qrcode, HTTP ${response.code}")
+                }
                 val responseBody = response.body?.string().orEmpty()
                 val json = JSONObject(responseBody)
                 val errno = json.optInt("errno", -1)
                 if (errno == 0) {
-                    var rawImgUrl = json.getString("imgurl")
-                    if (!rawImgUrl.startsWith("http://") && !rawImgUrl.startsWith("https://")) {
-                        rawImgUrl = "https://$rawImgUrl"
-                    }
+                    val rawImgUrl = normalizeQrImgUrl(json.getString("imgurl"))
                     val sign = json.getString("sign")
                     QrCodeData(imgUrl = rawImgUrl, sign = sign)
                 } else {
@@ -128,7 +166,10 @@ object BaiduQrLoginHelper {
                 .get()
                 .build()
 
-            client.newCall(request).execute().use { response ->
+            executeCancellable(request).use { response ->
+                if (!response.isSuccessful) {
+                    throw IllegalStateException("Unicast HTTP error: ${response.code}")
+                }
                 val responseBody = response.body?.string().orEmpty()
                 if (responseBody.isBlank()) return@runCatching null
 
@@ -152,7 +193,7 @@ object BaiduQrLoginHelper {
                     // Timeout / still waiting
                     null
                 } else if (errno != 0) {
-                    throw IllegalStateException("Unicast returned error errno: $errno")
+                    throw QrLoginFatalException(errno, "Unicast returned error errno: $errno")
                 } else {
                     null
                 }
@@ -170,7 +211,10 @@ object BaiduQrLoginHelper {
                 .get()
                 .build()
 
-            client.newCall(request).execute().use { response ->
+            executeCancellable(request).use { response ->
+                if (!response.isSuccessful) {
+                    throw IllegalStateException("Failed to exchange QR token, HTTP ${response.code}")
+                }
                 val setCookies = response.headers("Set-Cookie")
                 val cookieMap = mutableMapOf<String, String>()
                 for (header in setCookies) {

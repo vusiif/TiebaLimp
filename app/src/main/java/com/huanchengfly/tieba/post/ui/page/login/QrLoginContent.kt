@@ -26,11 +26,13 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,12 +46,14 @@ import com.github.panpf.sketch.compose.AsyncImage
 import com.github.panpf.sketch.request.DisplayRequest
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.BaiduQrLoginHelper
+import com.huanchengfly.tieba.post.api.QrLoginFatalException
 import com.huanchengfly.tieba.post.api.QrLoginState
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.onGlobalEvent
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.ImageUtil
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -57,13 +61,21 @@ import kotlinx.coroutines.isActive
 fun QrLoginContent(
     modifier: Modifier = Modifier,
     refreshTrigger: Int,
-    onSuccess: (bduss: String, sToken: String, cookieStr: String, baiduId: String?, onError: (String) -> Unit) -> Unit,
+    onSuccess: (verifyScope: CoroutineScope, bduss: String, sToken: String, cookieStr: String, baiduId: String?, onError: (String) -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
+    val verifyScope = rememberCoroutineScope()
     var qrState by remember { mutableStateOf<QrLoginState>(QrLoginState.Loading) }
     var localRefreshCount by remember { mutableIntStateOf(0) }
     var currentSessionId by remember { mutableIntStateOf(0) }
     val currentOnSuccess = rememberUpdatedState(onSuccess)
+    var isDisposed by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isDisposed = true
+        }
+    }
 
     onGlobalEvent<GlobalEvent.AccountSwitched> {
         val state = qrState
@@ -95,6 +107,11 @@ fun QrLoginContent(
             val pollRes = BaiduQrLoginHelper.pollStatusOnce(qrData.sign)
             if (!isActive || currentSessionId != sessionId) return@LaunchedEffect
             if (pollRes.isFailure) {
+                val err = pollRes.exceptionOrNull()
+                if (err is QrLoginFatalException) {
+                    qrState = QrLoginState.Expired
+                    break
+                }
                 consecutiveErrors++
                 if (consecutiveErrors >= 5) {
                     qrState = QrLoginState.Error(context.getString(R.string.tip_qrcode_network_error))
@@ -118,14 +135,17 @@ fun QrLoginContent(
                         sToken = tokenResult.sToken,
                         cookieStr = tokenResult.cookieStr,
                     )
-                    currentOnSuccess.value(
-                        tokenResult.bduss,
-                        tokenResult.sToken,
-                        tokenResult.cookieStr,
-                        tokenResult.baiduId
-                    ) { errorMessage ->
-                        if (currentSessionId == sessionId) {
-                            qrState = QrLoginState.Error(errorMessage)
+                    if (!isDisposed) {
+                        currentOnSuccess.value(
+                            verifyScope,
+                            tokenResult.bduss,
+                            tokenResult.sToken,
+                            tokenResult.cookieStr,
+                            tokenResult.baiduId
+                        ) { errorMessage ->
+                            if (!isDisposed && currentSessionId == sessionId) {
+                                qrState = QrLoginState.Error(errorMessage)
+                            }
                         }
                     }
                     break

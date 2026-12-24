@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.util.Base64
+import android.util.Log
 import com.huanchengfly.tieba.post.api.models.SofireResponseData
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
 import com.huanchengfly.tieba.post.toMD5
@@ -14,11 +15,11 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.Locale
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import kotlin.random.Random
 
 @Serializable
 data class SofireRequestBody(
@@ -26,17 +27,43 @@ data class SofireRequestBody(
     val moduleSection: List<Map<String, String>>
 )
 
+private val secureRandom = SecureRandom()
+private const val RANDOM_CHAR_POOL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
 fun generateRandomString(length: Int): String {
-    val charPool: List<Char> = ('a'..'z') + ('A'..'Z') + ('0'..'9')
-    return (1..length)
-        .map { Random.nextInt(0, charPool.size) }
-        .map(charPool::get)
-        .joinToString("")
+    return buildString(length) {
+        repeat(length) {
+            append(RANDOM_CHAR_POOL[secureRandom.nextInt(RANDOM_CHAR_POOL.length)])
+        }
+    }
 }
 
 object SofireUtils {
+    private const val TAG = "SofireUtils"
     const val DEFAULT_APP_KEY = "200033"
     const val DEFAULT_SECRET_KEY = "ea737e4f435b53786043369d2e5ace4f"
+    private const val MD5_DIGEST_SIZE = 16
+    private val json = Json { ignoreUnknownKeys = true }
+
+    internal fun decryptAndVerifyPayload(
+        rawPayload: ByteArray,
+        resSkey: ByteArray,
+        iv: IvParameterSpec,
+    ): String {
+        if (rawPayload.size <= MD5_DIGEST_SIZE) {
+            throw SecurityException("Sofire payload too short: ${rawPayload.size}")
+        }
+        val ciphertext = rawPayload.copyOfRange(0, rawPayload.size - MD5_DIGEST_SIZE)
+        val trailingDigest = rawPayload.copyOfRange(rawPayload.size - MD5_DIGEST_SIZE, rawPayload.size)
+        val decryptCipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        decryptCipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(resSkey, "AES"), iv)
+        val plaintext = decryptCipher.doFinal(ciphertext)
+        val expectedDigest = MessageDigest.getInstance("MD5").digest(plaintext)
+        if (!MessageDigest.isEqual(expectedDigest, trailingDigest)) {
+            throw SecurityException("Sofire response MD5 integrity check failed")
+        }
+        return plaintext.decodeToString()
+    }
 
     fun fetchZid(): Flow<String> {
         val appKey = DEFAULT_APP_KEY
@@ -45,10 +72,10 @@ object SofireUtils {
         val cuidMd5 = cuid.toMD5().lowercase()
         val currTime = "${System.currentTimeMillis() / 1000}"
         val reqBody =
-            Json.encodeToString(SofireRequestBody(listOf(mapOf("zid" to cuid)))).gzipCompress()
+            json.encodeToString(SofireRequestBody(listOf(mapOf("zid" to cuid)))).gzipCompress()
         val randomKey = generateRandomString(16)
         val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        val iv = IvParameterSpec(0.toChar().toString().repeat(16).encodeToByteArray())
+        val iv = IvParameterSpec(ByteArray(16))
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(randomKey.toByteArray(), "AES"), iv)
         val encBody = cipher.doFinal(reqBody)
         val reqBodyMd5Digest = MessageDigest.getInstance("MD5").apply { update(reqBody) }.digest()
@@ -81,16 +108,14 @@ object SofireUtils {
                     16,
                     32
                 )
-                cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(resSkey, "AES"), iv)
-                val decode = Base64.decode(it.data, Base64.DEFAULT).dropLast(16).toByteArray()
-                val json = Json { ignoreUnknownKeys = true }
+                val rawPayload = Base64.decode(it.data, Base64.DEFAULT)
                 val decryptData = json.decodeFromString<SofireResponseData>(
-                    cipher.doFinal(decode).decodeToString()
+                    decryptAndVerifyPayload(rawPayload, resSkey, iv)
                 )
                 decryptData.token
             }
             .catch {
-                it.printStackTrace()
+                runCatching { Log.w(TAG, "Failed to fetch Sofire ZID", it) }
                 emit("")
             }
     }

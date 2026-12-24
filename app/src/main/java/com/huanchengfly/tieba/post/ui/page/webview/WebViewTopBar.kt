@@ -71,13 +71,17 @@ fun WebViewTopBar(
                     }
                     DropdownMenuItem(
                         onClick = {
-                            val uri = currentUrl.toUri()
-                            context.startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    uri
-                                )
-                            )
+                            if (isSafeHttpUrl(currentUrl)) {
+                                runCatching {
+                                    val uri = currentUrl.toUri()
+                                    context.startActivity(
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            uri
+                                        )
+                                    )
+                                }
+                            }
                             dismiss()
                         }
                     ) {

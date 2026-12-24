@@ -18,6 +18,15 @@ import java.util.UUID
  * Helper class handling remote Baidu account synchronization flow and persistence.
  */
 object AccountSyncHelper {
+    private fun buildFallbackCookie(bduss: String, sToken: String): String {
+        return buildString {
+            append("BDUSS=").append(bduss)
+            if (sToken.isNotBlank()) {
+                append("; STOKEN=").append(sToken)
+            }
+        }
+    }
+
     fun updateAccount(
         account: Account,
         loginBean: LoginBean,
@@ -50,13 +59,15 @@ object AccountSyncHelper {
             .map<Any, Unit> { Unit }
             .catch { emit(Unit) }
 
+        val resolvedCookie = cookie?.takeIf { it.isNotBlank() } ?: buildFallbackCookie(bduss, sToken)
+
         return TiebaApi.getInstance()
             .loginFlow(bduss, sToken)
             .zip(initNickNameFlow) { loginBean, _ ->
                 AccountUtil.getAccountInfoByUid(loginBean.user.id)?.copy(
                     bduss = bduss,
                     sToken = sToken,
-                    cookie = cookie ?: AccountCookieUtil.getBdussCookie(bduss),
+                    cookie = resolvedCookie,
                 )?.apply {
                     updateAccount(this, loginBean)
                 } ?: Account(
@@ -66,26 +77,35 @@ object AccountSyncHelper {
                     tbs = loginBean.anti.tbs,
                     portrait = loginBean.user.portrait,
                     sToken = sToken,
-                    cookie = cookie ?: AccountCookieUtil.getBdussCookie(bduss),
+                    cookie = resolvedCookie,
                     uuid = UUID.randomUUID().toString(),
                 )
             }
             .zip(SofireUtils.fetchZid().catch { emit("") }) { account, zid ->
-                account.apply { this.zid = zid }
+                if (zid.isNotBlank()) {
+                    account.apply { this.zid = zid }
+                } else {
+                    account
+                }
             }
             .flatMapConcat { account ->
-                TiebaApi.getInstance()
-                    .getUserInfoFlow(account.uid.toLong(), account.bduss, account.sToken)
-                    .map { checkNotNull(it.data_?.user) }
-                    .map { user ->
-                        account.apply {
-                            nameShow = user.nameShow
-                            portrait = user.portrait
+                val uidLong = account.uid.toLongOrNull()
+                if (uidLong == null) {
+                    kotlinx.coroutines.flow.flowOf(account)
+                } else {
+                    TiebaApi.getInstance()
+                        .getUserInfoFlow(uidLong, account.bduss, account.sToken)
+                        .map { checkNotNull(it.data_?.user) }
+                        .map { user ->
+                            account.apply {
+                                nameShow = user.nameShow
+                                portrait = user.portrait
+                            }
                         }
-                    }
-                    .catch {
-                        emit(account)
-                    }
+                        .catch {
+                            emit(account)
+                        }
+                }
             }
             .onEach { account ->
                 if (persist) {

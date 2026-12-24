@@ -264,10 +264,10 @@ fun LoginPage(
                 LoginMode.QR_CODE -> {
                     QrLoginContent(
                         refreshTrigger = qrRefreshTrigger,
-                        onSuccess = { bduss, sToken, cookieStr, baiduId, onError ->
+                        onSuccess = { verifyScope, bduss, sToken, cookieStr, baiduId, onError ->
                             saveAccountAndFinish(
                                 context = context,
-                                coroutineScope = coroutineScope,
+                                coroutineScope = verifyScope,
                                 snackbarHostState = snackbarHostState,
                                 navigator = navigator,
                                 bduss = bduss,
@@ -292,7 +292,12 @@ fun LoginPage(
                             modifier = Modifier.fillMaxSize(),
                             navigator = webViewNavigator,
                             onCreated = {
-                                WebViewHelper.applyDefaultSettings(it, context, enableZoom = false)
+                                WebViewHelper.applyDefaultSettings(
+                                    it,
+                                    context,
+                                    enableZoom = false,
+                                    allowMixedContent = false,
+                                )
                             },
                             onDispose = {
                                 WebViewHelper.destroyWebView(it)

@@ -21,7 +21,7 @@ object CookieInterceptor : Interceptor {
                         ignoreCase = true
                     ) && ClientUtils.baiduId.isNullOrEmpty()
                 ) {
-                    AppCoroutines.mainScope.launch {
+                    AppCoroutines.ioScope.launch {
                         ClientUtils.saveBaiduId(App.INSTANCE, cookieValue)
                     }
                 }

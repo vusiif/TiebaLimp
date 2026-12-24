@@ -113,6 +113,17 @@ open class MyWebViewClient(
                                 .build()
                                 .launchUrl(context, newUri)
                         }.onFailure {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        newUri
+                                    ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                )
+                            }
+                        }
+                    } else {
+                        runCatching {
                             context.startActivity(
                                 Intent(
                                     Intent.ACTION_VIEW,
@@ -120,13 +131,6 @@ open class MyWebViewClient(
                                 ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                             )
                         }
-                    } else {
-                        context.startActivity(
-                            Intent(
-                                Intent.ACTION_VIEW,
-                                newUri
-                            ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        )
                     }
                     true
                 }
@@ -193,10 +197,10 @@ open class MyWebViewClient(
     open fun injectCookies(url: String) {
         if (!isSafeHttpUrl(url)) return
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        if (!uri.scheme.equals("https", ignoreCase = true)) return
         val host = uri.host?.lowercase() ?: return
-        val isTrustedBaiduHost =
-            matchesHostOrSubdomain(host, "baidu.com") || matchesHostOrSubdomain(host, "tieba.com")
-        if (!isTrustedBaiduHost) return
+        val isTrustedCookieHost = isInternalHost(host) || matchesHostOrSubdomain(host, "passport.baidu.com")
+        if (!isTrustedCookieHost) return
 
         val cookieStr = CookieManager.getInstance().getCookie(url) ?: ""
         val cookies = AccountUtil.parseCookie(cookieStr)

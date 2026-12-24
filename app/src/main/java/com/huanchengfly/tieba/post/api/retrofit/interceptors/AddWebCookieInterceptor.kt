@@ -1,11 +1,34 @@
 package com.huanchengfly.tieba.post.api.retrofit.interceptors
 
 import com.huanchengfly.tieba.post.api.Header
+import com.huanchengfly.tieba.post.ui.page.webview.matchesHostOrSubdomain
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import okhttp3.Interceptor
 import okhttp3.Response
 
 object AddWebCookieInterceptor : Interceptor {
+    internal fun isTrustedCookieHost(host: String): Boolean {
+        return matchesHostOrSubdomain(host, "baidu.com") || matchesHostOrSubdomain(host, "tieba.com")
+    }
+
+    internal fun mergeCookies(existingCookie: String?, accountCookie: String?): String {
+        val merged = LinkedHashMap<String, String>()
+        listOf(existingCookie, accountCookie).forEach { raw ->
+            if (!raw.isNullOrBlank()) {
+                raw.split(";").forEach { segment ->
+                    val trimmed = segment.trim()
+                    if (trimmed.isNotEmpty()) {
+                        val parts = trimmed.split("=", limit = 2)
+                        if (parts.size == 2 && parts[0].isNotBlank()) {
+                            merged[parts[0].trim()] = parts[1].trim()
+                        }
+                    }
+                }
+            }
+        }
+        return merged.entries.joinToString("; ") { "${it.key}=${it.value}" }
+    }
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         var headers = request.headers
@@ -21,11 +44,17 @@ object AddWebCookieInterceptor : Interceptor {
                 .build()
         }
 
-        if (addCookie) {
-            headers = headers.newBuilder()
-                .removeAll(Header.COOKIE)
-                .add(Header.COOKIE, AccountUtil.getCookie() ?: "")
-                .build()
+        if (addCookie && isTrustedCookieHost(httpUrl.host)) {
+            val existingCookie = headers.values(Header.COOKIE)
+                .filter { it.isNotBlank() }
+                .joinToString("; ")
+            val merged = mergeCookies(existingCookie, AccountUtil.getCookie())
+            if (merged.isNotBlank()) {
+                headers = headers.newBuilder()
+                    .removeAll(Header.COOKIE)
+                    .add(Header.COOKIE, merged)
+                    .build()
+            }
         }
 
         return chain.proceed(

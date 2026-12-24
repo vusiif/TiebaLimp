@@ -34,12 +34,32 @@
         domain="sharedpref"
         path="appData.xml" />
     <exclude
+        domain="sharedpref"
+        path="draft.xml" />
+    <exclude
+        domain="sharedpref"
+        path="settings.xml" />
+    <exclude
+        domain="sharedpref"
+        path="webview_info.xml" />
+    <exclude
+        domain="sharedpref"
+        path="database_optimizer.xml" />
+    <exclude
         domain="file"
         path="error"
         tools:ignore="FullBackupContent" />
     <exclude
         domain="file"
         path="crash_logs"
+        tools:ignore="FullBackupContent" />
+    <exclude
+        domain="file"
+        path="swr_cache"
+        tools:ignore="FullBackupContent" />
+    <exclude
+        domain="file"
+        path="snapshots"
         tools:ignore="FullBackupContent" />
     <exclude
         domain="file"

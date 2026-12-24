@@ -1,28 +1,47 @@
 import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+import java.util.Properties
 
 plugins {
-    autowire(libs.plugins.com.android.application)
-    autowire(libs.plugins.kotlin.android)
-    autowire(libs.plugins.kotlin.compose)
-    autowire(libs.plugins.kotlin.serialization)
-    autowire(libs.plugins.kotlin.parcelize)
-    autowire(libs.plugins.hilt.android)
-    autowire(libs.plugins.kotlin.ksp)
-    autowire(libs.plugins.com.squareup.wire)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.kotlin.ksp)
+    alias(libs.plugins.wire)
 }
+
+fun loadPropertiesFile(file: File): Properties = Properties().apply {
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+val appProps = loadPropertiesFile(rootProject.file("application.properties"))
+val keystoreProps = loadPropertiesFile(rootProject.file("keystore.properties"))
 
 val sha: String? = System.getenv("GITHUB_SHA")
 val isCI: String? = System.getenv("CI")
 val isSelfBuild = isCI.isNullOrEmpty() || !isCI.equals("true", ignoreCase = true)
-val applicationVersionCode = property.versionCode
-var applicationVersionName = property.versionName
-val isPerVersion = property.isPreRelease
+val applicationVersionCode = appProps.getProperty("versionCode")?.toInt()
+    ?: error("Missing versionCode in application.properties")
+var applicationVersionName = appProps.getProperty("versionName")
+    ?: error("Missing versionName in application.properties")
+val isPerVersion = appProps.getProperty("isPreRelease").toBoolean()
 if (isPerVersion) {
-    applicationVersionName += "-${property.preReleaseName}.${property.preReleaseVer}"
+    val preReleaseName = appProps.getProperty("preReleaseName").orEmpty()
+    val preReleaseVer = appProps.getProperty("preReleaseVer").orEmpty()
+    applicationVersionName += "-$preReleaseName.$preReleaseVer"
 }
 if (!isSelfBuild && !sha.isNullOrEmpty()) {
     applicationVersionName += "+${sha.take(7)}"
 }
+
+val keystoreFile = keystoreProps.getProperty("keystore.file").orEmpty()
+val keystorePassword = keystoreProps.getProperty("keystore.password").orEmpty()
+val keystoreKeyAlias = keystoreProps.getProperty("keystore.key.alias").orEmpty()
+val keystoreKeyPassword = keystoreProps.getProperty("keystore.key.password").orEmpty()
 
 wire {
     sourcePath {
@@ -38,7 +57,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.huanchengfly.tieba.post"
-        minSdk = 21
+        minSdk = 26
         //noinspection OldTargetApi
         targetSdk = 35
         versionCode = applicationVersionCode
@@ -54,12 +73,12 @@ android {
         buildConfig = true
     }
     signingConfigs {
-        if (property.keystore.file.isNotBlank()) {
+        if (keystoreFile.isNotBlank()) {
             create("config") {
-                storeFile = file(File(rootDir, property.keystore.file))
-                storePassword = property.keystore.password
-                keyAlias = property.keystore.key.alias
-                keyPassword = property.keystore.key.password
+                storeFile = file(File(rootDir, keystoreFile))
+                storePassword = keystorePassword
+                keyAlias = keystoreKeyAlias
+                keyPassword = keystoreKeyPassword
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
@@ -91,11 +110,11 @@ android {
         jvmTarget = "17"
         freeCompilerArgs += listOf(
             "-P",
-            "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=" + project.buildDir.absolutePath + "/compose_metrics"
+            "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=" + layout.buildDirectory.get().asFile.absolutePath + "/compose_metrics"
         )
         freeCompilerArgs += listOf(
             "-P",
-            "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=" + project.buildDir.absolutePath + "/compose_metrics"
+            "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=" + layout.buildDirectory.get().asFile.absolutePath + "/compose_metrics"
         )
         freeCompilerArgs += listOf(
             "-P", "plugin:androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath=" +
@@ -134,117 +153,111 @@ android {
 }
 
 dependencies {
-    //Local Files
-//    implementation fileTree(include: ["*.jar"], dir: "libs")
+    implementation(libs.godaddy.color.picker)
 
-    implementation(godaddy.color.picker)
+    implementation(libs.airbnb.lottie)
+    implementation(libs.airbnb.lottieCompose)
 
-    implementation(airbnb.lottie)
-    implementation(airbnb.lottie.compose)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.collections.immutable)
 
-    implementation(kotlinx.serialization.json)
-    implementation(kotlinx.collections.immutable)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
 
-    implementation(androidx.media3.exoplayer)
-    implementation(androidx.media3.ui)
+    implementation(libs.compose.destinations.core)
+    ksp(libs.compose.destinations.ksp)
 
-    implementation(compose.destinations.core)
-    ksp(compose.destinations.ksp)
+    implementation(libs.androidx.navigation.compose)
 
-    implementation(androidx.navigation.compose)
+    api(libs.wire.runtime)
 
-    api(wire.runtime)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
+    ksp(libs.androidx.hilt.compiler)
 
-    implementation(hilt.android)
-    ksp(hilt.compiler)
-    implementation(androidx.hilt.navigation.compose)
-    ksp(androidx.hilt.compiler)
+    implementation(libs.accompanist.drawablepainter)
 
-    implementation(accompanist.drawablepainter)
+    implementation(libs.sketch.core)
+    implementation(libs.sketch.compose)
+    implementation(libs.sketch.ext.compose)
+    implementation(libs.sketch.gif)
+    implementation(libs.sketch.okhttp)
 
-    implementation(sketch.core)
-    implementation(sketch.compose)
-    implementation(sketch.ext.compose)
-    implementation(sketch.gif)
-    implementation(sketch.okhttp)
+    implementation(libs.zoomimage.compose.sketch)
 
-    implementation(zoomimage.compose.sketch)
+    implementation(platform(libs.compose.bom))
+    androidTestImplementation(platform(libs.compose.bom))
 
-    implementation(platform(compose.bom))
-    androidTestImplementation(platform(compose.bom))
-
-    debugRuntimeOnly(compose.runtime.tracing)
-    implementation(compose.animation)
-    implementation(compose.animation.graphics)
-    implementation(compose.material)
-    implementation(compose.material.icons.core)
-    // Optional - Add full set of material icons
-    implementation(compose.material.icons.extended)
-    implementation(compose.ui.util)
+    debugRuntimeOnly(libs.compose.runtime.tracing)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.animationGraphics)
+    implementation(libs.compose.material)
+    implementation(libs.compose.materialIconsCore)
+    implementation(libs.compose.materialIconsExtended)
+    implementation(libs.compose.ui.util)
 
     // Android Studio Preview support
-    implementation(compose.ui.tooling.preview)
-    debugImplementation(compose.ui.tooling)
+    implementation(libs.compose.ui.toolingPreview)
+    debugImplementation(libs.compose.ui.tooling)
 
     // UI Tests
-    androidTestImplementation(compose.ui.test.junit4)
-    debugRuntimeOnly(compose.ui.test.manifest)
+    androidTestImplementation(libs.compose.ui.testJunit4)
+    debugRuntimeOnly(libs.compose.ui.testManifest)
 
-    implementation(androidx.constraintlayout.compose)
+    implementation(libs.androidx.constraintlayoutCompose)
 
-    implementation(github.oaid)
+    implementation(libs.github.oaid)
 
-    implementation(org.jetbrains.annotations)
+    implementation(libs.jetbrains.annotations)
 
-    implementation(kotlin.stdlib)
-    implementation(kotlin.reflect)
+    implementation(libs.kotlin.stdlib)
+    implementation(libs.kotlin.reflect)
 
-    implementation(kotlinx.coroutines.core)
-    implementation(kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
 
-    implementation(androidx.lifecycle.runtime)
-    implementation(androidx.lifecycle.viewmodel)
-    implementation(androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    //AndroidX
-    implementation(androidx.activity)
-    implementation(androidx.activity.compose)
-    implementation(androidx.appcompat)
-    implementation(androidx.annotation)
-    implementation(androidx.browser)
-    implementation(androidx.constraintlayout)
-    implementation(androidx.core)
-    implementation(androidx.core.splashscreen)
-    implementation(androidx.datastore.preferences)
-    implementation(androidx.gridlayout)
-    implementation(androidx.palette)
-    implementation(androidx.window)
-    implementation(androidx.startup.runtime)
+    // AndroidX
+    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.annotation)
+    implementation(libs.androidx.browser)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.gridlayout)
+    implementation(libs.androidx.palette)
+    implementation(libs.androidx.window)
+    implementation(libs.androidx.startup.runtime)
 
-    //Test
-    testImplementation(junit.junit)
-    testImplementation(kotlinx.coroutines.test)
-    androidTestImplementation(androidx.test.core)
-    androidTestImplementation(androidx.test.ext.junit)
-    androidTestImplementation(androidx.test.rules)
-    androidTestImplementation(androidx.test.espresso.core)
-    androidTestRuntimeOnly(androidx.test.runner)
+    // Test
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestRuntimeOnly(libs.androidx.test.runner)
 
-    //Glide removed, unified to Sketch 3
+    implementation(libs.google.material)
 
-    implementation(google.material)
+    implementation(libs.okhttp3.core)
+    implementation(libs.retrofit2.core)
+    implementation(libs.retrofit2.converter.wire)
 
-    implementation(okhttp3.core)
-    implementation(retrofit2.core)
-    implementation(retrofit2.converter.wire)
+    implementation(libs.google.gson)
+    implementation(libs.litepal.kotlin)
+    implementation(libs.jaredrummler.colorpicker)
 
-    implementation(google.gson)
-    implementation(org.litepal.android.kotlin)
-    implementation(com.jaredrummler.colorpicker)
+    implementation(libs.github.matisse)
+    implementation(libs.subsampling.scale.image.view)
+    implementation(libs.xx.permissions)
 
-    implementation(github.matisse)
-    implementation(subsampling.scale.image.view)
-    implementation(xx.permissions)
-
-    implementation(com.github.yalantis.ucrop)
+    implementation(libs.ucrop)
 }

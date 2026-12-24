@@ -1,0 +1,150 @@
+[versions]
+agp = "8.13.2"
+kotlin = "2.0.21"
+ksp = "2.0.21-1.0.28"
+hilt = "2.52"
+wire = "4.9.3"
+accompanist = "0.34.0"
+sketch = "3.3.0"
+zoomimage = "1.0.1"
+composeBom = "2024.10.01"
+composeRuntimeTracing = "1.0.0-beta01"
+composeDestinations = "1.10.2"
+navigationCompose = "2.7.7"
+androidxHilt = "1.2.0"
+media3 = "1.4.1"
+coroutines = "1.9.0"
+serializationJson = "1.7.3"
+collectionsImmutable = "0.3.7"
+lottie = "6.3.0"
+godaddyColorPicker = "0.7.0"
+googleMaterial = "1.11.0"
+constraintlayoutCompose = "1.0.1"
+constraintlayout = "2.1.4"
+activity = "1.9.3"
+oaid = "4.2.4"
+jetbrainsAnnotations = "24.1.0"
+lifecycle = "2.8.7"
+appcompat = "1.6.1"
+annotation = "1.7.1"
+core = "1.13.1"
+coreSplashscreen = "1.0.1"
+gridlayout = "1.0.0"
+browser = "1.7.0"
+palette = "1.0.0"
+window = "1.2.0"
+startup = "1.1.1"
+datastore = "1.1.1"
+okhttp = "4.12.0"
+retrofit = "2.11.0"
+gson = "2.10.1"
+litepal = "3.0.0"
+jaredrummlerColorpicker = "1.1.0"
+matisse = "0.5.3-20220115"
+subsamplingScaleImageView = "3.10.0"
+xxPermissions = "18.6"
+ucrop = "2.2.8"
+junit = "4.13.2"
+androidxTestCore = "1.5.0"
+androidxTestRules = "1.5.0"
+androidxTestRunner = "1.5.2"
+androidxTestExtJunit = "1.1.5"
+espressoCore = "3.5.1"
+
+[libraries]
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-runtime-tracing = { group = "androidx.compose.runtime", name = "runtime-tracing", version.ref = "composeRuntimeTracing" }
+compose-animation = { group = "androidx.compose.animation", name = "animation" }
+compose-animationGraphics = { group = "androidx.compose.animation", name = "animation-graphics" }
+compose-material = { group = "androidx.compose.material", name = "material" }
+compose-materialIconsCore = { group = "androidx.compose.material", name = "material-icons-core" }
+compose-materialIconsExtended = { group = "androidx.compose.material", name = "material-icons-extended" }
+compose-ui-util = { group = "androidx.compose.ui", name = "ui-util" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-toolingPreview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+compose-ui-testJunit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+compose-ui-testManifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+
+compose-destinations-core = { group = "io.github.raamcosta.compose-destinations", name = "animations-core", version.ref = "composeDestinations" }
+compose-destinations-ksp = { group = "io.github.raamcosta.compose-destinations", name = "ksp", version.ref = "composeDestinations" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "androidxHilt" }
+androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidxHilt" }
+
+wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
+okhttp3-core = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+retrofit2-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofit2-converter-wire = { group = "com.squareup.retrofit2", name = "converter-wire", version.ref = "retrofit" }
+
+accompanist-drawablepainter = { group = "com.google.accompanist", name = "accompanist-drawablepainter", version.ref = "accompanist" }
+
+sketch-core = { group = "io.github.panpf.sketch3", name = "sketch", version.ref = "sketch" }
+sketch-compose = { group = "io.github.panpf.sketch3", name = "sketch-compose", version.ref = "sketch" }
+sketch-ext-compose = { group = "io.github.panpf.sketch3", name = "sketch-extensions-compose", version.ref = "sketch" }
+sketch-gif = { group = "io.github.panpf.sketch3", name = "sketch-gif", version.ref = "sketch" }
+sketch-okhttp = { group = "io.github.panpf.sketch3", name = "sketch-okhttp", version.ref = "sketch" }
+zoomimage-compose-sketch = { group = "io.github.panpf.zoomimage", name = "zoomimage-compose-sketch", version.ref = "zoomimage" }
+
+androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+
+airbnb-lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
+airbnb-lottieCompose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
+godaddy-color-picker = { group = "com.godaddy.android.colorpicker", name = "compose-color-picker", version.ref = "godaddyColorPicker" }
+jaredrummler-colorpicker = { group = "com.jaredrummler", name = "colorpicker", version.ref = "jaredrummlerColorpicker" }
+
+kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
+kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
+kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "collectionsImmutable" }
+jetbrains-annotations = { group = "org.jetbrains", name = "annotations", version.ref = "jetbrainsAnnotations" }
+
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
+androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-constraintlayoutCompose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayoutCompose" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+androidx-gridlayout = { group = "androidx.gridlayout", name = "gridlayout", version.ref = "gridlayout" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-palette = { group = "androidx.palette", name = "palette-ktx", version.ref = "palette" }
+androidx-startup-runtime = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
+androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
+google-material = { group = "com.google.android.material", name = "material", version.ref = "googleMaterial" }
+
+google-gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+litepal-kotlin = { group = "org.litepal.android", name = "kotlin", version.ref = "litepal" }
+github-oaid = { group = "com.github.gzu-liyujiang", name = "Android_CN_OAID", version.ref = "oaid" }
+github-matisse = { group = "com.github.lwj1994", name = "Matisse", version.ref = "matisse" }
+subsampling-scale-image-view = { group = "com.davemorrissey.labs", name = "subsampling-scale-image-view-androidx", version.ref = "subsamplingScaleImageView" }
+xx-permissions = { group = "com.github.getActivity", name = "XXPermissions", version.ref = "xxPermissions" }
+ucrop = { group = "com.github.yalantis", name = "ucrop", version.ref = "ucrop" }
+
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
+androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "androidxTestRules" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+wire = { id = "com.squareup.wire", version.ref = "wire" }

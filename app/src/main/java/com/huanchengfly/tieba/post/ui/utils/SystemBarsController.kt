@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
@@ -26,7 +27,7 @@ class SystemBarsController(
     private val window: Window?,
 ) {
     private val insetsController: WindowInsetsControllerCompat? =
-        window?.let { WindowInsetsControllerCompat(it, view) }
+        window?.let { WindowCompat.getInsetsController(it, view) }
 
     var isStatusBarVisible: Boolean
         get() = ViewCompat.getRootWindowInsets(view)

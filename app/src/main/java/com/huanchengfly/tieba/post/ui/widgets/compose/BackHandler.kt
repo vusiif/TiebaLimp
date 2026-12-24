@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.LocalDestination
-import com.ramcosta.composedestinations.spec.DestinationSpec
+import com.ramcosta.composedestinations.spec.TypedDestinationSpec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun MyBackHandler(
     enabled: Boolean,
-    currentScreen: DestinationSpec<*>? = null,
+    currentScreen: TypedDestinationSpec<*>? = null,
     onBack: () -> Unit,
 ) {
     val currentDestination = LocalDestination.current
@@ -46,7 +46,7 @@ fun MyBackHandler(
 @Composable
 fun MyPredictiveBackHandler(
     enabled: Boolean = true,
-    currentScreen: DestinationSpec<*>? = null,
+    currentScreen: TypedDestinationSpec<*>? = null,
     onBack: suspend (progress: Flow<BackEventCompat>) -> Unit,
 ) {
     val currentDestination = LocalDestination.current
@@ -60,7 +60,7 @@ fun MyPredictiveBackHandler(
 @Composable
 fun PredictiveBackBox(
     enabled: Boolean = true,
-    currentScreen: DestinationSpec<*>? = null,
+    currentScreen: TypedDestinationSpec<*>? = null,
     onBackConfirm: (reset: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,

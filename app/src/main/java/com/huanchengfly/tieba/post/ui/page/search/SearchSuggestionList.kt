@@ -43,7 +43,7 @@ fun SearchSuggestionList(
             key = { it }
         ) {
             Container(
-                modifier = Modifier.animateItemPlacement()
+                modifier = Modifier.animateItem()
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

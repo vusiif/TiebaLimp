@@ -1,21 +1,21 @@
 [versions]
 agp = "8.13.2"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.28"
-hilt = "2.52"
+kotlin = "2.3.20"
+ksp = "2.3.16"
+hilt = "2.58"
 wire = "4.9.3"
 accompanist = "0.34.0"
 sketch = "3.3.0"
 zoomimage = "1.0.1"
 composeBom = "2024.10.01"
 composeRuntimeTracing = "1.0.0-beta01"
-composeDestinations = "1.10.2"
-navigationCompose = "2.7.7"
+composeDestinations = "2.3.0"
+navigationCompose = "2.9.5"
 androidxHilt = "1.2.0"
 media3 = "1.4.1"
-coroutines = "1.9.0"
-serializationJson = "1.7.3"
-collectionsImmutable = "0.3.7"
+coroutines = "1.11.0"
+serializationJson = "1.12.0"
+collectionsImmutable = "0.4.0"
 lottie = "6.3.0"
 godaddyColorPicker = "0.7.0"
 googleMaterial = "1.11.0"
@@ -65,7 +65,8 @@ compose-ui-toolingPreview = { group = "androidx.compose.ui", name = "ui-tooling-
 compose-ui-testJunit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 compose-ui-testManifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 
-compose-destinations-core = { group = "io.github.raamcosta.compose-destinations", name = "animations-core", version.ref = "composeDestinations" }
+compose-destinations-core = { group = "io.github.raamcosta.compose-destinations", name = "core", version.ref = "composeDestinations" }
+compose-destinations-bottomSheet = { group = "io.github.raamcosta.compose-destinations", name = "bottom-sheet", version.ref = "composeDestinations" }
 compose-destinations-ksp = { group = "io.github.raamcosta.compose-destinations", name = "ksp", version.ref = "composeDestinations" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 

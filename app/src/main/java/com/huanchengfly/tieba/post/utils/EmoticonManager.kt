@@ -325,6 +325,9 @@ object EmoticonManager {
         return remember(id) { getEmoticonUri(context, id) }
     }
 
+    internal fun buildEmoticonRemoteUrl(id: String): String =
+        "https://tb2.bdstatic.com/tb/editor/images/client/$id.png"
+
     private suspend fun fetchEmoticons(context: Context) {
         emoticonIds.forEach {
             val resId = getEmoticonResId(context, it)
@@ -332,7 +335,7 @@ object EmoticonManager {
             if (resId == 0 && !emoticonFile.exists()) {
                 val loadEmoticonResult = LoadRequest(
                     context,
-                    "https://static.tieba.baidu.com/tb/editor/images/client/$it.png"
+                    buildEmoticonRemoteUrl(it)
                 ).execute()
                 if (loadEmoticonResult is LoadResult.Success) {
                     ImageUtil.bitmapToFile(

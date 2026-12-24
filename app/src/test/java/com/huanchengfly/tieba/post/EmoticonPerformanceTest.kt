@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import com.huanchengfly.tieba.post.utils.EmoticonManager
 import com.huanchengfly.tieba.post.utils.EmoticonUtil
 import com.huanchengfly.tieba.post.utils.EmoticonUtil.emoticonString
 import org.junit.Assert.assertEquals
@@ -100,5 +101,12 @@ class EmoticonPerformanceTest {
         assertEquals(result1.text, result2.text)
         // After clear, new instance is generated
         assertEquals(result1, result2)
+    }
+
+    @Test
+    fun testBuildEmoticonRemoteUrl_usesValidHttpsBdstaticHost() {
+        val url = EmoticonManager.buildEmoticonRemoteUrl("image_emoticon125")
+        assertEquals("https://tb2.bdstatic.com/tb/editor/images/client/image_emoticon125.png", url)
+        assertFalse(url.contains("static.tieba.baidu.com"))
     }
 }

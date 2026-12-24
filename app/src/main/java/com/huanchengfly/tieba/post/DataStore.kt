@@ -17,7 +17,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.preference.PreferenceDataStore
 import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
 import kotlinx.coroutines.Dispatchers
@@ -208,88 +207,3 @@ fun DataStore<Preferences>.getFloat(key: String, defaultValue: Float): Float =
 
 fun DataStore<Preferences>.getLong(key: String, defaultValue: Long): Long =
     readPreference(longPreferencesKey(key), defaultValue)
-
-class DataStorePreference : PreferenceDataStore() {
-    override fun putString(key: String, value: String?) {
-        dataStoreScope.launch {
-            App.INSTANCE.dataStore.edit {
-                if (value == null) {
-                    it.remove(stringPreferencesKey(key))
-                } else {
-                    it[stringPreferencesKey(key)] = value
-                }
-            }
-        }
-    }
-
-    override fun putStringSet(key: String, values: MutableSet<String>?) {
-        dataStoreScope.launch {
-            App.INSTANCE.dataStore.edit {
-                if (values == null) {
-                    it.remove(stringSetPreferencesKey(key))
-                } else {
-                    it[stringSetPreferencesKey(key)] = values
-                }
-            }
-        }
-    }
-
-    override fun putInt(key: String, value: Int) {
-        dataStoreScope.launch {
-            App.INSTANCE.dataStore.edit {
-                it[intPreferencesKey(key)] = value
-            }
-        }
-    }
-
-    override fun putLong(key: String, value: Long) {
-        dataStoreScope.launch {
-            App.INSTANCE.dataStore.edit {
-                it[longPreferencesKey(key)] = value
-            }
-        }
-    }
-
-    override fun putFloat(key: String, value: Float) {
-        dataStoreScope.launch {
-            App.INSTANCE.dataStore.edit {
-                it[floatPreferencesKey(key)] = value
-            }
-        }
-    }
-
-    override fun putBoolean(key: String, value: Boolean) {
-        dataStoreScope.launch {
-            App.INSTANCE.dataStore.edit {
-                it[booleanPreferencesKey(key)] = value
-            }
-        }
-    }
-
-    override fun getString(key: String, defValue: String?): String? {
-        return App.INSTANCE.dataStore.getString(key) ?: defValue
-    }
-
-    override fun getStringSet(
-        key: String,
-        defValues: MutableSet<String>?
-    ): MutableSet<String>? {
-        return App.INSTANCE.dataStore.getStringSet(key, defValues)
-    }
-
-    override fun getInt(key: String, defValue: Int): Int {
-        return App.INSTANCE.dataStore.getInt(key, defValue)
-    }
-
-    override fun getLong(key: String, defValue: Long): Long {
-        return App.INSTANCE.dataStore.getLong(key, defValue)
-    }
-
-    override fun getFloat(key: String, defValue: Float): Float {
-        return App.INSTANCE.dataStore.getFloat(key, defValue)
-    }
-
-    override fun getBoolean(key: String, defValue: Boolean): Boolean {
-        return App.INSTANCE.dataStore.getBoolean(key, defValue)
-    }
-}

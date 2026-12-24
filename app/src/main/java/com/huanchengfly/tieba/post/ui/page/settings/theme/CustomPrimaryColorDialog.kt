@@ -49,7 +49,6 @@ import com.godaddy.android.colorpicker.harmony.ColorHarmonyMode
 import com.godaddy.android.colorpicker.harmony.HarmonyColorPicker
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
-import com.huanchengfly.tieba.post.components.dialogs.CustomThemeDialog
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.widgets.compose.Dialog
 import com.huanchengfly.tieba.post.ui.widgets.compose.DialogNegativeButton
@@ -58,6 +57,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.DialogState
 import com.huanchengfly.tieba.post.utils.ThemeUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.extension.toHexString
+import java.util.Locale
 
 @Composable
 fun CustomPrimaryColorDialog(
@@ -87,7 +87,7 @@ fun CustomPrimaryColorDialog(
                 onClick = {
                     val finalStatusBarFontDark = customStatusBarFontDark || !customToolbarPrimaryColor
                     context.appPreferences.customPrimaryColor =
-                        CustomThemeDialog.toString(customPrimaryColor.toArgb())
+                        String.format(Locale.US, "#%08x", customPrimaryColor.toArgb())
                     context.appPreferences.toolbarPrimaryColor = customToolbarPrimaryColor
                     context.appPreferences.customStatusBarFontDark = finalStatusBarFontDark
                     onColorSaved(customPrimaryColor)

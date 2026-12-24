@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.github.panpf.sketch.compose.AsyncImage
+import com.github.panpf.sketch.AsyncImage
 import com.github.panpf.sketch.fetch.newFileUri
 import com.github.panpf.sketch.fetch.newResourceUri
 import com.huanchengfly.tieba.post.R
@@ -100,7 +100,7 @@ fun CustomThemeEntranceRow(
                         newResourceUri(R.drawable.user_header)
                     }
                 AsyncImage(
-                    imageUri = previewImageUri,
+                    uri = previewImageUri,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

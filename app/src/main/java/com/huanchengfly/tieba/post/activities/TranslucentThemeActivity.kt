@@ -14,10 +14,21 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import androidx.annotation.ColorInt
+import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
 import androidx.palette.graphics.Palette
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.godaddy.android.colorpicker.HsvColor
+import com.godaddy.android.colorpicker.harmony.ColorHarmonyMode
+import com.godaddy.android.colorpicker.harmony.HarmonyColorPicker
 import com.huanchengfly.tieba.post.App.Companion.translucentBackground
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.adapters.TranslucentThemeColorAdapter
@@ -41,13 +52,10 @@ import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.registerPickMediasLauncher
 import com.huanchengfly.tieba.post.utils.requestPermission
 import com.huanchengfly.tieba.post.utils.shouldUsePhotoPicker
-import com.jaredrummler.android.colorpicker.ColorPickerDialog
-import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import com.yalantis.ucrop.UCrop
 import java.io.File
 
-class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBarChangeListener,
-    ColorPickerDialogListener {
+class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBarChangeListener {
     private var mUri: Uri? = null
     private var alpha = 0
     private var blur = 0
@@ -211,12 +219,10 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
         }
     }
 
-    override fun onColorSelected(dialogId: Int, color: Int) {
+    private fun onPrimaryColorSelected(@ColorInt color: Int) {
         appPreferences.translucentPrimaryColor = toString(color)
         ThemeUtils.refreshUI(this, this)
     }
-
-    override fun onDialogDismissed(dialogId: Int) {}
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
@@ -280,19 +286,29 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
                 selectImageLauncher.launch(PickMediasRequest(mediaType = PickMediasRequest.ImageOnly))
             }
             R.id.custom_color -> {
-                val primaryColorPicker = ColorPickerDialog.newBuilder()
-                    .setDialogTitle(R.string.title_color_picker_primary)
-                    .setDialogType(ColorPickerDialog.TYPE_CUSTOM)
-                    .setShowAlphaSlider(true)
-                    .setDialogId(0)
-                    .setAllowPresets(false)
-                    .setColor(ThemeUtils.getColorById(this, R.color.default_color_primary))
-                    .create()
-                primaryColorPicker.setColorPickerDialogListener(this)
-                primaryColorPicker.show(
-                    supportFragmentManager,
-                    "ColorPicker_TranslucentThemePrimaryColor"
-                )
+                var selectedColor = ThemeUtils.getColorById(this, R.color.default_color_primary)
+                val pickerView = ComposeView(this).apply {
+                    setContent {
+                        HarmonyColorPicker(
+                            harmonyMode = ColorHarmonyMode.ANALOGOUS,
+                            color = HsvColor.from(Color(selectedColor)),
+                            onColorChanged = { hsv ->
+                                selectedColor = hsv.toColor().toArgb()
+                            },
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .sizeIn(maxWidth = 320.dp, maxHeight = 320.dp)
+                        )
+                    }
+                }
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.title_color_picker_primary)
+                    .setView(pickerView)
+                    .setPositiveButton(R.string.button_finish) { _, _ ->
+                        onPrimaryColorSelected(selectedColor)
+                    }
+                    .setNegativeButton(R.string.button_cancel, null)
+                    .show()
             }
             R.id.dark_color -> {
                 appPreferences.translucentBackgroundTheme = TRANSLUCENT_THEME_DARK

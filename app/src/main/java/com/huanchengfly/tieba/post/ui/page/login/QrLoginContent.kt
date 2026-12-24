@@ -43,8 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.github.panpf.sketch.compose.AsyncImage
-import com.github.panpf.sketch.request.DisplayRequest
+import com.github.panpf.sketch.AsyncImage
+import com.github.panpf.sketch.request.ImageRequest
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.BaiduQrLoginHelper
 import com.huanchengfly.tieba.post.api.QrLoginFatalException
@@ -209,7 +209,7 @@ fun QrLoginContent(
                             contentAlignment = Alignment.Center
                         ) {
                             AsyncImage(
-                                request = DisplayRequest(context, imgUrl) {
+                                request = ImageRequest(context, imgUrl) {
                                     crossfade()
                                 },
                                 contentDescription = "Baidu QR Code",

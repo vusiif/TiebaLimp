@@ -5,7 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
-import com.github.panpf.sketch.sketch
+import com.github.panpf.sketch.SingletonSketch
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,20 +47,12 @@ object ImageCacheUtil {
         try {
             if (Looper.myLooper() == Looper.getMainLooper()) {
                 ioScope.launch {
-                    context.sketch
-                        .downloadCache
-                        .clear()
-                    context.sketch
-                        .resultCache
-                        .clear()
+                    SingletonSketch.get(context).downloadCache.clear()
+                    SingletonSketch.get(context).resultCache.clear()
                 }
             } else {
-                context.sketch
-                    .downloadCache
-                    .clear()
-                context.sketch
-                    .resultCache
-                    .clear()
+                SingletonSketch.get(context).downloadCache.clear()
+                SingletonSketch.get(context).resultCache.clear()
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -73,20 +65,10 @@ object ImageCacheUtil {
     fun clearImageMemoryCache(context: Context) {
         try {
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                context.sketch
-                    .memoryCache
-                    .clear()
-                context.sketch
-                    .bitmapPool
-                    .clear()
+                SingletonSketch.get(context).memoryCache.clear()
             } else {
                 Handler(Looper.getMainLooper()).post {
-                    context.sketch
-                        .memoryCache
-                        .clear()
-                    context.sketch
-                        .bitmapPool
-                        .clear()
+                    SingletonSketch.get(context).memoryCache.clear()
                 }
             }
         } catch (e: Exception) {
@@ -119,7 +101,7 @@ object ImageCacheUtil {
     fun getCacheSize(context: Context): String {
         try {
             val legacyCacheSize = legacyCacheDirs(context).sumOf { getFolderSize(it) }.toDouble()
-            val sketchCacheSize = context.sketch.run { downloadCache.size + resultCache.size }
+            val sketchCacheSize = SingletonSketch.get(context).run { downloadCache.size + resultCache.size }
             return getFormatSize(legacyCacheSize + sketchCacheSize)
         } catch (e: Exception) {
             e.printStackTrace()

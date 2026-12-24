@@ -4,9 +4,10 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
-import com.github.panpf.sketch.request.LoadRequest
-import com.github.panpf.sketch.request.LoadResult
-import com.github.panpf.sketch.request.execute
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.asDrawable
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.request.ImageResult
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.toastShort
@@ -27,11 +28,12 @@ object TranslucentThemeCropHelper {
     ) {
         progressView?.visibility = View.VISIBLE
         scope.launch {
-            val result = LoadRequest(activity, sourceUri.toString()).execute()
-            if (result is LoadResult.Success) {
+            val result = SingletonSketch.get(activity).execute(ImageRequest(activity, sourceUri.toString()))
+            if (result is ImageResult.Success) {
                 progressView?.visibility = View.GONE
+                val bitmap = ImageUtil.drawableToBitmap(result.image.asDrawable(activity.resources))
                 val file = ImageUtil.bitmapToFile(
-                    result.bitmap,
+                    bitmap,
                     File(activity.cacheDir, "origin_background.jpg")
                 )
                 val sourceFileUri = Uri.fromFile(file)
@@ -59,7 +61,7 @@ object TranslucentThemeCropHelper {
                         setCompressionFormat(Bitmap.CompressFormat.JPEG)
                     })
                     .start(activity)
-            } else if (result is LoadResult.Error) {
+            } else if (result is ImageResult.Error) {
                 progressView?.visibility = View.GONE
                 activity.toastShort(R.string.text_load_failed)
             }

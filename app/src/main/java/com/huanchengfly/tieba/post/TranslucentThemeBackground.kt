@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.github.panpf.sketch.compose.AsyncImage
+import com.github.panpf.sketch.AsyncImage
 import com.github.panpf.sketch.fetch.newFileUri
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.utils.ThemeUtil
@@ -30,7 +30,7 @@ fun TranslucentThemeBackground(
             )
             val backgroundUri by remember { derivedStateOf { newFileUri(backgroundPath) } }
             AsyncImage(
-                imageUri = backgroundUri,
+                uri = backgroundUri,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop

@@ -133,10 +133,6 @@
     *;
 }
 
-# Matisse
--dontwarn com.zhihu.matisse.**
--keep class com.zhihu.matisse.**{*;}
-
 # uCrop
 -dontwarn com.yalantis.ucrop**
 -keep class com.yalantis.ucrop** { *; }

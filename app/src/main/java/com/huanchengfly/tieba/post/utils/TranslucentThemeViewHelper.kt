@@ -6,10 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.asDrawable
 import com.github.panpf.sketch.fetch.newFileUri
-import com.github.panpf.sketch.request.DisplayRequest
-import com.github.panpf.sketch.request.DisplayResult
-import com.github.panpf.sketch.request.execute
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.request.ImageResult
 import com.github.panpf.sketch.resize.Scale
 import com.google.android.material.appbar.AppBarLayout
 import com.huanchengfly.tieba.post.App.Companion.translucentBackground
@@ -116,14 +117,17 @@ object TranslucentThemeViewHelper {
             return
         }
         activity.launch {
-            val result = DisplayRequest(activity, newFileUri(backgroundFilePath)) {
-                resizeScale(Scale.CENTER_CROP)
-            }.execute()
-            if (result is DisplayResult.Success) {
-                if (useCache) {
-                    translucentBackground = result.drawable
+            val result = SingletonSketch.get(activity).execute(
+                ImageRequest(activity, newFileUri(backgroundFilePath)) {
+                    scale(Scale.CENTER_CROP)
                 }
-                view.background = result.drawable
+            )
+            if (result is ImageResult.Success) {
+                val drawable = result.image.asDrawable(activity.resources)
+                if (useCache) {
+                    translucentBackground = drawable
+                }
+                view.background = drawable
             } else {
                 view.setBackgroundColor(Color.BLACK)
             }

@@ -4,8 +4,8 @@ kotlin = "2.3.20"
 ksp = "2.3.16"
 hilt = "2.61"
 wire = "7.2.1"
-sketch = "3.3.0"
-zoomimage = "1.0.1"
+sketch = "4.7.0"
+zoomimage = "1.7.0"
 composeBom = "2026.12.00"
 composeRuntimeTracing = "1.0.0-beta01"
 composeDestinations = "2.3.0"
@@ -34,14 +34,11 @@ palette = "1.0.0"
 window = "1.5.1"
 startup = "1.2.0"
 datastore = "1.3.0"
-okhttp = "4.12.0"
-retrofit = "2.11.0"
+okhttp = "5.5.1"
+retrofit = "3.0.0"
 gson = "2.10.1"
 litepal = "3.0.0"
-jaredrummlerColorpicker = "1.1.0"
-matisse = "0.5.3-20220115"
-subsamplingScaleImageView = "3.10.0"
-xxPermissions = "18.6"
+xxPermissions = "28.3"
 ucrop = "2.2.8"
 junit = "4.13.2"
 androidxTestCore = "1.5.0"
@@ -78,12 +75,14 @@ okhttp3-core = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = 
 retrofit2-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit2-converter-wire = { group = "com.squareup.retrofit2", name = "converter-wire", version.ref = "retrofit" }
 
-sketch-core = { group = "io.github.panpf.sketch3", name = "sketch", version.ref = "sketch" }
-sketch-compose = { group = "io.github.panpf.sketch3", name = "sketch-compose", version.ref = "sketch" }
-sketch-ext-compose = { group = "io.github.panpf.sketch3", name = "sketch-extensions-compose", version.ref = "sketch" }
-sketch-gif = { group = "io.github.panpf.sketch3", name = "sketch-gif", version.ref = "sketch" }
-sketch-okhttp = { group = "io.github.panpf.sketch3", name = "sketch-okhttp", version.ref = "sketch" }
-zoomimage-compose-sketch = { group = "io.github.panpf.zoomimage", name = "zoomimage-compose-sketch", version.ref = "zoomimage" }
+sketch-compose = { group = "io.github.panpf.sketch4", name = "sketch-compose", version.ref = "sketch" }
+sketch-view = { group = "io.github.panpf.sketch4", name = "sketch-view", version.ref = "sketch" }
+sketch-ext-compose = { group = "io.github.panpf.sketch4", name = "sketch-extensions-compose", version.ref = "sketch" }
+sketch-animated-gif = { group = "io.github.panpf.sketch4", name = "sketch-animated-gif", version.ref = "sketch" }
+sketch-animated-webp = { group = "io.github.panpf.sketch4", name = "sketch-animated-webp", version.ref = "sketch" }
+sketch-animated-heif = { group = "io.github.panpf.sketch4", name = "sketch-animated-heif", version.ref = "sketch" }
+sketch-http-okhttp = { group = "io.github.panpf.sketch4", name = "sketch-http-okhttp", version.ref = "sketch" }
+zoomimage-compose-sketch = { group = "io.github.panpf.zoomimage", name = "zoomimage-compose-sketch4", version.ref = "zoomimage" }
 
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
@@ -91,7 +90,6 @@ androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.re
 airbnb-lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
 airbnb-lottieCompose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 godaddy-color-picker = { group = "com.godaddy.android.colorpicker", name = "compose-color-picker", version.ref = "godaddyColorPicker" }
-jaredrummler-colorpicker = { group = "com.jaredrummler", name = "colorpicker", version.ref = "jaredrummlerColorpicker" }
 
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
@@ -124,8 +122,6 @@ google-material = { group = "com.google.android.material", name = "material", ve
 google-gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 litepal-kotlin = { group = "org.litepal.android", name = "kotlin", version.ref = "litepal" }
 github-oaid = { group = "com.github.gzu-liyujiang", name = "Android_CN_OAID", version.ref = "oaid" }
-github-matisse = { group = "com.github.lwj1994", name = "Matisse", version.ref = "matisse" }
-subsampling-scale-image-view = { group = "com.davemorrissey.labs", name = "subsampling-scale-image-view-androidx", version.ref = "subsamplingScaleImageView" }
 xx-permissions = { group = "com.github.getActivity", name = "XXPermissions", version.ref = "xxPermissions" }
 ucrop = { group = "com.github.yalantis", name = "ucrop", version.ref = "ucrop" }
 

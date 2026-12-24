@@ -181,11 +181,13 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    implementation(libs.sketch.core)
     implementation(libs.sketch.compose)
+    implementation(libs.sketch.view)
     implementation(libs.sketch.ext.compose)
-    implementation(libs.sketch.gif)
-    implementation(libs.sketch.okhttp)
+    implementation(libs.sketch.animated.gif)
+    implementation(libs.sketch.animated.webp)
+    implementation(libs.sketch.animated.heif)
+    implementation(libs.sketch.http.okhttp)
 
     implementation(libs.zoomimage.compose.sketch)
 
@@ -256,10 +258,7 @@ dependencies {
 
     implementation(libs.google.gson)
     implementation(libs.litepal.kotlin)
-    implementation(libs.jaredrummler.colorpicker)
 
-    implementation(libs.github.matisse)
-    implementation(libs.subsampling.scale.image.view)
     implementation(libs.xx.permissions)
 
     implementation(libs.ucrop)

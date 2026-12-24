@@ -56,12 +56,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import com.github.panpf.sketch.compose.AsyncImage
-import com.github.panpf.sketch.compose.rememberAsyncImageState
+import com.github.panpf.sketch.AsyncImage
+import com.github.panpf.sketch.rememberAsyncImageState
 import com.github.panpf.sketch.request.Depth
-import com.github.panpf.sketch.request.DisplayRequest
-import com.github.panpf.sketch.request.DisplayResult
-import com.github.panpf.sketch.stateimage.ThumbnailMemoryCacheStateImage
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.request.ImageResult
+import com.github.panpf.sketch.state.ThumbnailMemoryCacheStateImage
+import com.github.panpf.sketch.state.asStateImage
 import com.github.panpf.sketch.transform.MaskTransformation
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
@@ -167,11 +168,11 @@ private fun PreviewImage(
             }
 
             val request = remember(imageUri) {
-                DisplayRequest(context, imageUri)
+                ImageRequest(context, imageUri)
             }
 
             val originRequest = remember(imageUri, originImageUri) {
-                DisplayRequest(context, originImageUri ?: imageUri) {
+                ImageRequest(context, originImageUri ?: imageUri) {
                     placeholder(ThumbnailMemoryCacheStateImage(imageUri))
                     crossfade(fadeStart = false)
                 }
@@ -255,7 +256,7 @@ fun NetworkImage(
     var shouldLoad by remember { mutableStateOf(shouldLoadImage(context, skipNetworkCheck)) }
     val state = rememberAsyncImageState()
     val isError by remember {
-        derivedStateOf { state.result is DisplayResult.Error }
+        derivedStateOf { state.result is ImageResult.Error }
     }
     val enableClick by remember {
         derivedStateOf { photoViewData != null || !shouldLoad || isError }
@@ -278,8 +279,8 @@ fun NetworkImage(
     }
 
     val request = remember(imageUri, shouldLoad, colorMask, placeholderDrawable) {
-        DisplayRequest(context, imageUri) {
-            placeholder(placeholderDrawable)
+        ImageRequest(context, imageUri) {
+            placeholder(placeholderDrawable.asStateImage("network_image_placeholder_$isNightMode"))
             crossfade()
             if (!shouldLoad) {
                 depth(Depth.LOCAL)
@@ -293,7 +294,7 @@ fun NetworkImage(
     val imageAspectRatio by remember {
         derivedStateOf {
             with(state.result) {
-                if (this is DisplayResult.Success && imageInfo.width > 0) {
+                if (this is ImageResult.Success && imageInfo.width > 0) {
                     imageInfo.height.toFloat() / imageInfo.width
                 } else {
                     0f

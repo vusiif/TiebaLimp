@@ -23,10 +23,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.github.panpf.sketch.compose.AsyncImage
+import com.github.panpf.sketch.AsyncImage
 import com.github.panpf.sketch.fetch.newResourceUri
-import com.github.panpf.sketch.request.DisplayRequest
+import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.resize.Precision
+import com.github.panpf.sketch.state.asStateImage
 import com.huanchengfly.tieba.post.utils.ImageUtil
 
 object Sizes {
@@ -137,8 +138,8 @@ fun Avatar(
     }
 
     val request = remember(data, context, targetPx) {
-        DisplayRequest(context, data) {
-            placeholder(ImageUtil.getPlaceHolder(context, 0))
+        ImageRequest(context, data) {
+            placeholder(ImageUtil.getPlaceHolder(context, 0).asStateImage("avatar_placeholder_0"))
             crossfade()
             resize(targetPx, targetPx, Precision.LESS_PIXELS)
         }
@@ -162,8 +163,8 @@ fun Avatar(
     val context = LocalContext.current
 
     val request = remember(data, context) {
-        DisplayRequest(context, newResourceUri(data)) {
-            placeholder(ImageUtil.getPlaceHolder(context, 0))
+        ImageRequest(context, newResourceUri(data)) {
+            placeholder(ImageUtil.getPlaceHolder(context, 0).asStateImage("avatar_placeholder_0"))
             crossfade()
         }
     }

@@ -20,9 +20,10 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.github.panpf.sketch.request.LoadRequest
-import com.github.panpf.sketch.request.LoadResult
-import com.github.panpf.sketch.request.execute
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.asDrawable
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.request.ImageResult
 import com.google.android.material.snackbar.Snackbar
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
@@ -355,10 +356,11 @@ suspend fun requestPinShortcut(
     onFailure: (String) -> Unit = {}
 ) {
     if (ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {
-        val imageResult = LoadRequest(context, iconImageUri).execute()
-        if (imageResult is LoadResult.Success) {
+        val imageResult = SingletonSketch.get(context).execute(ImageRequest(context, iconImageUri))
+        if (imageResult is ImageResult.Success) {
+            val bitmap = ImageUtil.drawableToBitmap(imageResult.image.asDrawable(context.resources))
             val shortcutInfo = ShortcutInfoCompat.Builder(context, shortcutId)
-                .setIcon(IconCompat.createWithBitmap(imageResult.bitmap))
+                .setIcon(IconCompat.createWithBitmap(bitmap))
                 .setIntent(shortcutIntent)
                 .setShortLabel(label)
                 .build()

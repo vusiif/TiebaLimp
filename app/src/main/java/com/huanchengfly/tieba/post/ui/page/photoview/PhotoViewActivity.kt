@@ -62,12 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.github.panpf.sketch.compose.rememberAsyncImageState
-import com.github.panpf.sketch.request.DisplayRequest
+import com.github.panpf.sketch.rememberAsyncImageState
+import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.request.LoadState
-import com.github.panpf.sketch.stateimage.ThumbnailMemoryCacheStateImage
+import com.github.panpf.sketch.state.ThumbnailMemoryCacheStateImage
 import com.github.panpf.zoomimage.SketchZoomAsyncImage
-import com.github.panpf.zoomimage.compose.rememberZoomState
+import com.github.panpf.zoomimage.rememberSketchZoomState
 import com.github.panpf.zoomimage.compose.zoom.ZoomAnimationSpec
 import com.github.panpf.zoomimage.zoom.ReadMode
 import com.huanchengfly.tieba.post.R
@@ -122,21 +122,20 @@ private fun ViewPhoto(
             }
         }
         val request = remember(context, imageUri, thumbnailUri) {
-            DisplayRequest(context, imageUri) {
+            ImageRequest(context, imageUri) {
                 if (!thumbnailUri.isNullOrBlank()) {
                     placeholder(ThumbnailMemoryCacheStateImage(thumbnailUri))
                 }
                 crossfade()
             }
         }
-        val zoomState = rememberZoomState()
+        val zoomState = rememberSketchZoomState()
         LaunchedEffect(zoomState) {
-            zoomState.zoomable.readMode = ReadMode.Default
-            zoomState.zoomable.threeStepScale = true
-            zoomState.zoomable.rubberBandScale = true
-            zoomState.zoomable.animationSpec = ZoomAnimationSpec.Default.copy(durationMillis = 280)
-            zoomState.subsampling.disabledTileBitmapReuse = false
-            zoomState.subsampling.disabledTileBitmapCache = false
+            zoomState.zoomable.setReadMode(ReadMode.Default)
+            zoomState.zoomable.setThreeStepScale(true)
+            zoomState.zoomable.setRubberBandScale(true)
+            zoomState.zoomable.setAnimationSpec(ZoomAnimationSpec.Default.copy(durationMillis = 280))
+            zoomState.subsampling.setDisabledTileImageCache(false)
         }
         SketchZoomAsyncImage(
             request = request,
@@ -144,8 +143,8 @@ private fun ViewPhoto(
             modifier = Modifier.fillMaxSize(),
             onTap = onTap,
             onLongPress = onLongPress,
-            imageState = state,
-            state = zoomState,
+            state = state,
+            zoomState = zoomState,
         )
         if (showProgress) {
             Box(

@@ -6,7 +6,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import com.github.panpf.sketch.request.PauseLoadWhenScrollingDrawableDecodeInterceptor
+import com.github.panpf.sketch.request.PauseLoadWhenScrollingInterceptor
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.util.IdentityHashMap
 
@@ -24,7 +24,7 @@ object ScrollPauseCoordinator {
 
     @Volatile
     private var sink: (Boolean) -> Unit = { scrolling ->
-        PauseLoadWhenScrollingDrawableDecodeInterceptor.scrolling = scrolling
+        PauseLoadWhenScrollingInterceptor.scrolling = scrolling
     }
 
     /** Number of owners that currently report an in-progress scroll. */
@@ -59,7 +59,7 @@ object ScrollPauseCoordinator {
         synchronized(lock) {
             activeOwners.clear()
             sink = newSink ?: { scrolling ->
-                PauseLoadWhenScrollingDrawableDecodeInterceptor.scrolling = scrolling
+                PauseLoadWhenScrollingInterceptor.scrolling = scrolling
             }
         }
     }

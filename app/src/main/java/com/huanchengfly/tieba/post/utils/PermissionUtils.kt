@@ -1,8 +1,9 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.content.Context
-import com.hjq.permissions.OnPermissionCallback
 import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
+import com.hjq.permissions.permission.base.IPermission
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.toastShort
 
@@ -48,6 +49,23 @@ object PermissionUtils {
     const val READ_MEDIA_IMAGES = "android.permission.READ_MEDIA_IMAGES"
     const val POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
 
+    internal fun toIPermissions(permissions: List<String>): List<IPermission> =
+        permissions.mapNotNull { permission ->
+            when (permission) {
+                POST_NOTIFICATIONS -> PermissionLists.getPostNotificationsPermission()
+                READ_MEDIA_IMAGES -> PermissionLists.getReadMediaImagesPermission()
+                READ_EXTERNAL_STORAGE -> PermissionLists.getReadExternalStoragePermission()
+                WRITE_EXTERNAL_STORAGE -> PermissionLists.getWriteExternalStoragePermission()
+                CAMERA -> PermissionLists.getCameraPermission()
+                RECORD_AUDIO -> PermissionLists.getRecordAudioPermission()
+                ACCESS_FINE_LOCATION -> PermissionLists.getAccessFineLocationPermission()
+                ACCESS_COARSE_LOCATION -> PermissionLists.getAccessCoarseLocationPermission()
+                ACCESS_BACKGROUND_LOCATION -> PermissionLists.getAccessBackgroundLocationPermission()
+                READ_PHONE_STATE -> PermissionLists.getReadPhoneStatePermission()
+                else -> null
+            }
+        }
+
     /**
      * Turn permissions into text.
      */
@@ -85,27 +103,21 @@ object PermissionUtils {
         onGranted: () -> Unit,
         onDenied: (() -> Unit)? = null
     ) {
-        if (XXPermissions.isGranted(context, permissionData.permissions)) {
+        val mappedPermissions = toIPermissions(permissionData.permissions)
+        if (mappedPermissions.isEmpty() || XXPermissions.isGrantedPermissions(context, mappedPermissions)) {
             onGranted()
         } else {
             XXPermissions.with(context)
-                .permission(permissionData.permissions)
-                .interceptor(ShowPermissionTipInterceptor(permissionData))
-                .request(object : OnPermissionCallback {
-                    override fun onGranted(permissions: List<String>, all: Boolean) {
-                        if (all) {
-                            onGranted()
-                        } else {
-                            context.toastShort(deniedToast)
-                            onDenied?.invoke()
-                        }
-                    }
-
-                    override fun onDenied(permissions: List<String>, never: Boolean) {
+                .permissions(mappedPermissions)
+                .description(ShowPermissionTipDescription(permissionData))
+                .request { _, deniedList ->
+                    if (deniedList.isEmpty()) {
+                        onGranted()
+                    } else {
                         context.toastShort(deniedToast)
                         onDenied?.invoke()
                     }
-                })
+                }
         }
     }
 

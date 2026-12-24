@@ -35,7 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.github.panpf.sketch.compose.AsyncImage
+import com.github.panpf.sketch.AsyncImage
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDrawablePainter
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
@@ -127,7 +127,7 @@ internal fun ImagePanel(
             ) { index, imageUri ->
                 Box {
                     AsyncImage(
-                        imageUri = imageUri,
+                        uri = imageUri,
                         contentDescription = stringResource(id = R.string.desc_image),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier

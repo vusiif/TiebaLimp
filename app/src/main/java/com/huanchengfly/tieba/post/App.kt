@@ -18,9 +18,9 @@ import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import com.github.gzuliyujiang.oaid.DeviceID
+import com.github.panpf.sketch.PlatformContext
+import com.github.panpf.sketch.SingletonSketch
 import com.github.panpf.sketch.Sketch
-import com.github.panpf.sketch.SketchFactory
-import com.github.panpf.sketch.sketch
 import com.huanchengfly.tieba.post.api.retrofit.TiebaDns
 import com.huanchengfly.tieba.post.components.ClipBoardLinkDetector
 import com.huanchengfly.tieba.post.components.OAIDGetter
@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 import org.litepal.LitePal
 
 @HiltAndroidApp
-class App : Application(), SketchFactory {
+class App : Application(), SingletonSketch.Factory {
 
     @Volatile
     private var isIsolatedProcess: Boolean = false
@@ -301,5 +301,5 @@ class App : Application(), SketchFactory {
             AppThemeDelegate.getColorByAttr(context, attrId, theme)
     }
 
-    override fun createSketch(): Sketch = AppSketchFactory.createSketch(this)
+    override fun createSketch(context: PlatformContext): Sketch = AppSketchFactory.createSketch(context)
 }

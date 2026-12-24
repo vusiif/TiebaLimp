@@ -1,23 +1,17 @@
 package com.huanchengfly.tieba.post.utils
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.ext.SdkExtensions.getExtensionVersion
-import android.provider.MediaStore
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.huanchengfly.tieba.post.App
-import com.huanchengfly.tieba.post.R
-import com.huanchengfly.tieba.post.findActivity
-import com.zhihu.matisse.Matisse
-import com.zhihu.matisse.MimeType
-import com.huanchengfly.tieba.post.components.SketchImageEngine
-import com.zhihu.matisse.ui.MatisseActivity
 
 fun AppCompatActivity.registerPickMediasLauncher(callback: (PickMediasResult) -> Unit): ActivityResultLauncher<PickMediasRequest> {
     return registerForActivityResult(
@@ -42,8 +36,6 @@ fun shouldUsePhotoPicker(): Boolean {
 }
 
 fun Intent.getClipDataUris(): List<Uri> {
-    // Use a LinkedHashSet to maintain any ordering that may be
-    // present in the ClipData
     val resultSet = LinkedHashSet<Uri>()
     data?.let { data ->
         resultSet.add(data)
@@ -60,13 +52,6 @@ fun Intent.getClipDataUris(): List<Uri> {
         }
     }
     return resultSet.toList()
-}
-
-@SuppressLint("NewApi")
-private fun getMaxItems() = if (shouldUsePhotoPicker()) {
-    MediaStore.getPickImagesMaxLimit()
-} else {
-    Integer.MAX_VALUE
 }
 
 data class PickMediasRequest(
@@ -93,6 +78,15 @@ data class PickMediasRequest(
                 is ImageAndVideo -> null
             }
         }
+
+        internal fun toVisualMediaType(input: MediaType): ActivityResultContracts.PickVisualMedia.VisualMediaType {
+            return when (input) {
+                is ImageOnly -> ActivityResultContracts.PickVisualMedia.ImageOnly
+                is VideoOnly -> ActivityResultContracts.PickVisualMedia.VideoOnly
+                is SingleMimeType -> ActivityResultContracts.PickVisualMedia.SingleMimeType(input.mimeType)
+                is ImageAndVideo -> ActivityResultContracts.PickVisualMedia.ImageAndVideo
+            }
+        }
     }
 }
 
@@ -103,52 +97,45 @@ data class PickMediasResult(
 
 object PickMediasContract : ActivityResultContract<PickMediasRequest, PickMediasResult>() {
     private var curRequestId: String? = null
+    private var curMaxItems: Int = 1
 
     val hasCurrentRequest: Boolean
         get() = curRequestId != null
 
     override fun createIntent(context: Context, input: PickMediasRequest): Intent {
         curRequestId = input.id
+        curMaxItems = input.maxItems.coerceAtLeast(1)
         if (shouldUsePhotoPicker()) {
-            return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
-                type = PickMediasRequest.getMimeType(input.mediaType)
-                if (input.maxItems > 1) {
-                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, input.maxItems)
-                }
+            val visualRequest = PickVisualMediaRequest(PickMediasRequest.toVisualMediaType(input.mediaType))
+            return if (curMaxItems > 1) {
+                ActivityResultContracts.PickMultipleVisualMedia(curMaxItems).createIntent(context, visualRequest)
+            } else {
+                ActivityResultContracts.PickVisualMedia().createIntent(context, visualRequest)
             }
         }
-        val mimeType: Set<MimeType> = when (val mediaType = input.mediaType) {
-            is PickMediasRequest.ImageOnly -> MimeType.ofImage()
-            is PickMediasRequest.VideoOnly -> MimeType.ofVideo()
-            is PickMediasRequest.SingleMimeType -> setOf(MimeType.valueOf(mediaType.mimeType))
-            is PickMediasRequest.ImageAndVideo -> MimeType.ofAll()
-        }
-        val activity = context.findActivity()
-            ?: return Intent(Intent.ACTION_GET_CONTENT).apply {
-                type = PickMediasRequest.getMimeType(input.mediaType)
-                addCategory(Intent.CATEGORY_OPENABLE)
-                if (input.maxItems > 1) {
-                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                }
+        return Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            val mimeType = PickMediasRequest.getMimeType(input.mediaType)
+            if (mimeType != null) {
+                type = mimeType
+            } else {
+                type = "*/*"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
             }
-        Matisse.from(activity)
-            .choose(mimeType)
-            .theme(if (ThemeUtil.isNightMode()) R.style.Matisse_Dracula else R.style.Matisse_Zhihu)
-            .countable(input.maxItems > 1)
-            .maxSelectable(input.maxItems)
-            .imageEngine(SketchImageEngine())
-        return Intent(context, MatisseActivity::class.java)
+            if (curMaxItems > 1) {
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }
+        }
     }
 
     override fun parseResult(resultCode: Int, intent: Intent?): PickMediasResult {
-        val id = curRequestId + ""
+        val id = curRequestId.orEmpty()
+        val maxItems = curMaxItems
         curRequestId = null
+        curMaxItems = 1
         if (resultCode != Activity.RESULT_OK || intent == null) {
             return PickMediasResult(id, emptyList())
         }
-        if (shouldUsePhotoPicker()) {
-            return PickMediasResult(id, intent.getClipDataUris())
-        }
-        return PickMediasResult(id, Matisse.obtainResult(intent))
+        return PickMediasResult(id, intent.getClipDataUris().take(maxItems))
     }
 }

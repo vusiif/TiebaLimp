@@ -8,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
-import com.github.panpf.sketch.request.DownloadRequest
-import com.github.panpf.sketch.request.enqueue
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.request.ImageRequest
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.api.models.protos.Media
 import com.huanchengfly.tieba.post.arch.ImmutableHolder
@@ -81,7 +81,7 @@ object ImagePreloader {
             return
         }
         runCatching {
-            DownloadRequest(context, url).enqueue()
+            SingletonSketch.get(context).enqueueDownload(ImageRequest(context, url))
         }
     }
 

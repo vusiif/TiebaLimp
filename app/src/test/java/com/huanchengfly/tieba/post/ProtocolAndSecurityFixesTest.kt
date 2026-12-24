@@ -76,7 +76,7 @@ class ProtocolAndSecurityFixesTest {
     private class FakeChain(
         private val request: Request,
         private val handler: (Request, Int) -> Response,
-    ) : Interceptor.Chain {
+    ) : BaseFakeChain() {
         var callCount = 0
 
         override fun request(): Request = request
@@ -85,15 +85,6 @@ class ProtocolAndSecurityFixesTest {
             callCount++
             return handler(request, callCount)
         }
-
-        override fun connection(): Connection? = null
-        override fun call(): Call = throw UnsupportedOperationException()
-        override fun connectTimeoutMillis(): Int = 1000
-        override fun withConnectTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-        override fun readTimeoutMillis(): Int = 1000
-        override fun withReadTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
-        override fun writeTimeoutMillis(): Int = 1000
-        override fun withWriteTimeout(timeout: Int, unit: TimeUnit): Interceptor.Chain = this
     }
 
     // --- Protocol fixes ---

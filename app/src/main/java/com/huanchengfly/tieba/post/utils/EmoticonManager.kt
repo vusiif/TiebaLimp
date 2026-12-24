@@ -22,12 +22,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.github.panpf.sketch.compose.AsyncImage
+import com.github.panpf.sketch.AsyncImage
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.asDrawable
 import com.github.panpf.sketch.fetch.newFileUri
 import com.github.panpf.sketch.fetch.newResourceUri
-import com.github.panpf.sketch.request.LoadRequest
-import com.github.panpf.sketch.request.LoadResult
-import com.github.panpf.sketch.request.execute
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.request.ImageResult
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDrawablePainter
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
@@ -155,7 +156,7 @@ object EmoticonManager {
                     placeholder = placeholder,
                     children = {
                         AsyncImage(
-                            imageUri = rememberEmoticonUri(id = id),
+                            uri = rememberEmoticonUri(id = id),
                             contentDescription = stringResource(
                                 id = R.string.emoticon,
                                 getEmoticonNameById(id) ?: ""
@@ -333,13 +334,18 @@ object EmoticonManager {
             val resId = getEmoticonResId(context, it)
             val emoticonFile = getEmoticonFile(it)
             if (resId == 0 && !emoticonFile.exists()) {
-                val loadEmoticonResult = LoadRequest(
-                    context,
-                    buildEmoticonRemoteUrl(it)
-                ).execute()
-                if (loadEmoticonResult is LoadResult.Success) {
+                val loadEmoticonResult = SingletonSketch.get(context).execute(
+                    ImageRequest(
+                        context,
+                        buildEmoticonRemoteUrl(it)
+                    )
+                )
+                if (loadEmoticonResult is ImageResult.Success) {
+                    val bitmap = ImageUtil.drawableToBitmap(
+                        loadEmoticonResult.image.asDrawable(context.resources)
+                    )
                     ImageUtil.bitmapToFile(
-                        loadEmoticonResult.bitmap,
+                        bitmap,
                         emoticonFile,
                         Bitmap.CompressFormat.PNG
                     )

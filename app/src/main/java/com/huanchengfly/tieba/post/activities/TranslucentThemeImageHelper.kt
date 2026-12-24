@@ -5,11 +5,12 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.view.View
 import androidx.palette.graphics.Palette
-import com.github.panpf.sketch.request.DisplayRequest
-import com.github.panpf.sketch.request.DisplayResult
-import com.github.panpf.sketch.request.execute
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.asDrawable
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.request.ImageResult
 import com.github.panpf.sketch.resize.Scale
-import com.huanchengfly.tieba.post.components.transformations.SketchBlurTransformation
+import com.github.panpf.sketch.transform.BlurTransformation
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 import com.huanchengfly.tieba.post.utils.ImageUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
@@ -37,18 +38,21 @@ object TranslucentThemeImageHelper {
             return
         }
         scope.launch {
-            val result = DisplayRequest(activity, uri.toString()) {
-                resizeScale(Scale.CENTER_CROP)
-                if (blur > 0) {
-                    transformations(SketchBlurTransformation(blur))
+            val result = SingletonSketch.get(activity).execute(
+                ImageRequest(activity, uri.toString()) {
+                    scale(Scale.CENTER_CROP)
+                    if (blur > 0) {
+                        transformations(BlurTransformation(blur))
+                    }
                 }
-            }.execute()
-            if (result is DisplayResult.Success) {
-                result.drawable.alpha = alpha
-                backgroundView.background = result.drawable
-                val palette = Palette.from(ImageUtil.drawableToBitmap(result.drawable)).generate()
+            )
+            if (result is ImageResult.Success) {
+                val drawable = result.image.asDrawable(activity.resources)
+                drawable.alpha = alpha
+                backgroundView.background = drawable
+                val palette = Palette.from(ImageUtil.drawableToBitmap(drawable)).generate()
                 progressView.visibility = View.GONE
-                onSuccess(result.drawable, palette)
+                onSuccess(drawable, palette)
             }
         }
     }
@@ -71,15 +75,18 @@ object TranslucentThemeImageHelper {
         }
         progressView.visibility = View.VISIBLE
         scope.launch {
-            val result = DisplayRequest(activity, uri.toString()) {
-                resizeScale(Scale.CENTER_CROP)
-                if (blur > 0) {
-                    transformations(SketchBlurTransformation(blur))
+            val result = SingletonSketch.get(activity).execute(
+                ImageRequest(activity, uri.toString()) {
+                    scale(Scale.CENTER_CROP)
+                    if (blur > 0) {
+                        transformations(BlurTransformation(blur))
+                    }
                 }
-            }.execute()
-            if (result is DisplayResult.Success) {
-                result.drawable.alpha = alpha
-                val bitmap = ImageUtil.drawableToBitmap(result.drawable)
+            )
+            if (result is ImageResult.Success) {
+                val drawable = result.image.asDrawable(activity.resources)
+                drawable.alpha = alpha
+                val bitmap = ImageUtil.drawableToBitmap(drawable)
                 val file = withContext(Dispatchers.IO) {
                     ImageUtil.compressImage(
                         bitmap,

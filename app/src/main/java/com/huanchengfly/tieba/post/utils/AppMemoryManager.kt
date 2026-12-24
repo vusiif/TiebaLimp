@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.util.Log
-import com.github.panpf.sketch.sketch
+import com.github.panpf.sketch.SingletonSketch
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.AppThemeDelegate
 import com.huanchengfly.tieba.post.api.retrofit.TiebaDns
@@ -136,10 +136,14 @@ object AppMemoryManager {
 
     private fun trimImageCaches(context: Context, level: Int) {
         runCatching {
-            context.sketch.memoryCache.trim(level)
-        }
-        runCatching {
-            context.sketch.bitmapPool.trim(level)
+            val memoryCache = SingletonSketch.get(context).memoryCache
+            val targetSize = when (classifyTrimLevel(level)) {
+                TrimAction.COMPLETE -> 0L
+                TrimAction.SEVERE -> memoryCache.maxSize / 4
+                TrimAction.BACKGROUND -> memoryCache.maxSize / 2
+                TrimAction.RUNNING_LOW -> (memoryCache.maxSize * 3) / 4
+            }
+            memoryCache.trim(targetSize)
         }
     }
 
@@ -155,8 +159,7 @@ object AppMemoryManager {
     }
 
     private fun purgeAllCaches(context: Context) {
-        runCatching { context.sketch.memoryCache.clear() }
-        runCatching { context.sketch.bitmapPool.clear() }
+        runCatching { SingletonSketch.get(context).memoryCache.clear() }
         purgeTransientCaches()
         runCatching { MediaPlaybackCoordinator.releaseAll() }
         runCatching { AppThemeDelegate.clearCache() }

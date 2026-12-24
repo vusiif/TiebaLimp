@@ -13,17 +13,18 @@ import android.webkit.URLUtil
 import android.widget.ImageView
 import androidx.annotation.IntDef
 import androidx.core.content.ContextCompat
-import com.github.panpf.sketch.disposeDisplay
+import com.github.panpf.sketch.SingletonSketch
+import com.github.panpf.sketch.disposeLoad
 import com.github.panpf.sketch.request.Depth
-import com.github.panpf.sketch.request.DisplayRequest
-import com.github.panpf.sketch.request.enqueue
+import com.github.panpf.sketch.request.ImageRequest
+import com.github.panpf.sketch.state.asStateImage
+import com.github.panpf.sketch.target.ImageViewTarget
 import com.github.panpf.sketch.transform.CircleCropTransformation
 import com.github.panpf.sketch.transform.RoundedCornersTransformation
 import com.huanchengfly.tieba.post.App.Companion.INSTANCE
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.dpToPxFloat
 import com.huanchengfly.tieba.post.utils.ThemeUtil.isNightMode
-import com.zhihu.matisse.MimeType
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -109,7 +110,7 @@ object ImageUtil {
     ) = ImageDownloader.download(context, url, forShare, taskCallback)
 
     fun getPicId(picUrl: String?): String {
-        val fileName = URLUtil.guessFileName(picUrl, null, MimeType.JPEG.toString())
+        val fileName = URLUtil.guessFileName(picUrl, null, "image/jpeg")
         return fileName.replace(".jpg", "")
     }
 
@@ -133,7 +134,7 @@ object ImageUtil {
     }
 
     fun clear(imageView: ImageView?) {
-        imageView?.disposeDisplay()
+        imageView?.disposeLoad()
     }
 
     @Volatile
@@ -205,31 +206,31 @@ object ImageUtil {
                 (imageLoadSettings == SETTINGS_SMART_LOAD && NetworkUtil.isUnmeteredWifi(imageView.context))
             ) {
                 imageView.setTag(R.id.image_load_tag, true)
-                DisplayRequest.Builder(imageView.context, url)
+                ImageRequest.Builder(imageView.context, url)
             } else {
                 imageView.setTag(R.id.image_load_tag, false)
-                DisplayRequest.Builder(imageView.context, url).depth(Depth.LOCAL)
+                ImageRequest.Builder(imageView.context, url).depth(Depth.LOCAL)
             }
         when (type) {
             LOAD_TYPE_SMALL_PIC -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, radius))
+                .placeholder(getPlaceHolder(imageView.context, radius).asStateImage("ph_small_$radius"))
                 .transformations(RoundedCornersTransformation(radius.dpToPxFloat()))
 
             LOAD_TYPE_AVATAR -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, 6f))
+                .placeholder(getPlaceHolder(imageView.context, 6f).asStateImage("ph_avatar_6"))
                 .transformations(RoundedCornersTransformation(6f.dpToPxFloat()))
 
             LOAD_TYPE_NO_RADIUS -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, 0f))
+                .placeholder(getPlaceHolder(imageView.context, 0f).asStateImage("ph_none_0"))
 
             LOAD_TYPE_ALWAYS_ROUND -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, 100f))
+                .placeholder(getPlaceHolder(imageView.context, 100f).asStateImage("ph_round_100"))
                 .transformations(CircleCropTransformation())
         }
         if (!noTransition) {
             requestBuilder.crossfade()
         }
-        requestBuilder.target(imageView).build().enqueue()
+        SingletonSketch.get(imageView.context).enqueue(requestBuilder.target(ImageViewTarget(imageView)).build())
     }
 
     @JvmStatic

@@ -2,6 +2,13 @@ name: Build, Deploy
 
 on: [ push, pull_request ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -63,6 +70,16 @@ jobs:
           echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
           echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
 
+      - name: Check Signing Configuration
+        id: check_signing
+        run: |
+          if [ -f "keystore.properties" ]; then
+            echo "is_signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release keystore not configured; APK output will be unsigned."
+          fi
+
       - name: Upload Release Package
         uses: actions/upload-artifact@v7
         with:
@@ -76,22 +93,64 @@ jobs:
           path: ./app/build/outputs/mapping/release
 
       - name: Post to channel
-        if: contains(github.event.head_commit.message, '[skip post]') == false && github.event_name != 'pull_request'
+        if: contains(github.event.head_commit.message, '[skip post]') == false && github.event_name != 'pull_request' && steps.check_signing.outputs.is_signed == 'true'
         env:
           CHANNEL_ID: ${{ secrets.CHANNEL_DEV_ID }}
           BOT_TOKEN: ${{ secrets.BOT_DEV_TOKEN }}
           COMMIT_URL: ${{ github.event.head_commit.url }}
-          COMMIT_MESSAGE: |+
-            ```
-            ${{ github.event.head_commit.message }}
-            ```
-
-            构建分支：[${{ github.ref }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }})
-            构建版本：[${{ github.sha }}]("$COMMIT_URL")
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          REF_NAME: ${{ github.ref_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
           ACTION_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -n "$BOT_TOKEN" ] && [ -n "$CHANNEL_ID" ]; then
-            export RELEASE=$(find ./app/build/outputs/apk/release -name "*.apk")
-            ESCAPED=`python3 -c 'import json,os,urllib.parse; msg = json.dumps(os.environ["COMMIT_MESSAGE"]); print(urllib.parse.quote(msg if len(msg) <= 1024 else json.dumps(os.environ["COMMIT_URL"])))'`
-            curl -v "https://api.telegram.org/bot${BOT_TOKEN}/sendMediaGroup?chat_id=${CHANNEL_ID}&media=%5B%7B%22type%22%3A%22document%22%2C%22media%22%3A%22attach%3A%2F%2Frelease%22%2C%22parse_mode%22%3A%22MarkdownV2%22%2C%22caption%22%3A${ESCAPED}%7D%5D&reply_markup=%7B%22inline_keyboard%22%3A%20%5B%5B%7B%22text%22%3A%20%22%E5%9C%A8+Github+%E4%B8%8A%E6%9F%A5%E7%9C%8B%22%2C%20%22url%22%3A%20${ACTION_URL}%7D%5D%5D%7D" -F release="@$RELEASE"
+            RELEASE=$(find ./app/build/outputs/apk/release -maxdepth 1 -type f -name "*.apk" | sort | head -n 1)
+            if [ -z "$RELEASE" ]; then
+              echo "::warning::No release APK found to post."
+              exit 0
+            fi
+            PAYLOAD_JSON=$(python3 - <<'PY'
+          import html, json, os
+
+          commit_msg = os.environ.get("COMMIT_MESSAGE", "")
+          commit_url = os.environ.get("COMMIT_URL", "")
+          ref = os.environ.get("REF", "")
+          ref_name = os.environ.get("REF_NAME", "")
+          sha = os.environ.get("SHA", "")
+          repo_url = os.environ.get("REPO_URL", "")
+          action_url = os.environ.get("ACTION_URL", "")
+
+          branch_url = f"{repo_url}/tree/{ref_name}"
+          caption = (
+              f"<pre>{html.escape(commit_msg)}</pre>\n\n"
+              f"构建分支：<a href=\"{html.escape(branch_url, quote=True)}\">{html.escape(ref)}</a>\n"
+              f"构建版本：<a href=\"{html.escape(commit_url, quote=True)}\">{html.escape(sha)}</a>"
+          )
+          if len(caption) > 1024:
+              caption = f"构建版本：<a href=\"{html.escape(commit_url, quote=True)}\">{html.escape(sha)}</a>"
+
+          media = [{
+              "type": "document",
+              "media": "attach://release",
+              "parse_mode": "HTML",
+              "caption": caption,
+          }]
+          reply_markup = {
+              "inline_keyboard": [[{
+                  "text": "在 GitHub 上查看",
+                  "url": action_url,
+              }]]
+          }
+          print(json.dumps({"media": json.dumps(media), "reply_markup": json.dumps(reply_markup)}))
+          PY
+            )
+            MEDIA_JSON=$(printf '%s' "$PAYLOAD_JSON" | jq -r '.media')
+            MARKUP_JSON=$(printf '%s' "$PAYLOAD_JSON" | jq -r '.reply_markup')
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMediaGroup" \
+              -F "chat_id=${CHANNEL_ID}" \
+              -F "media=${MEDIA_JSON}" \
+              -F "reply_markup=${MARKUP_JSON}" \
+              -F "release=@${RELEASE}"
           fi

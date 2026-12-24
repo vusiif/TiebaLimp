@@ -2,28 +2,6 @@
 <issues format="6" by="lint 8.13.2" type="baseline" client="gradle" dependencies="false" name="AGP (8.13.2)" variant="all" version="8.13.2">
 
     <issue
-        id="MissingPermission"
-        message="Setting Exact alarms with `setExactAndAllowWhileIdle` requires the `SCHEDULE_EXACT_ALARM` permission or power exemption from user; it is intended for applications where the user knowingly schedules actions to happen at a precise time such as alarms, clocks, calendars, etc. Check out the javadoc on this permission to make sure your use case is valid."
-        errorLine1="                alarmManager.setExactAndAllowWhileIdle("
-        errorLine2="                ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/TiebaUtil.kt"
-            line="76"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="MissingPermission"
-        message="Setting Exact alarms with `setExact` requires the `SCHEDULE_EXACT_ALARM` permission or power exemption from user; it is intended for applications where the user knowingly schedules actions to happen at a precise time such as alarms, clocks, calendars, etc. Check out the javadoc on this permission to make sure your use case is valid."
-        errorLine1="                alarmManager.setExact("
-        errorLine2="                ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/TiebaUtil.kt"
-            line="82"
-            column="17"/>
-    </issue>
-
-    <issue
         id="GestureBackNavigation"
         message="`onBackPressed` is no longer called for back gestures; migrate to AndroidX&apos;s backward compatible `OnBackPressedDispatcher`"
         errorLine1="    override fun onBackPressed() {"
@@ -112,28 +90,6 @@
     </issue>
 
     <issue
-        id="DiscouragedPrivateApi"
-        message="Reflective access to getListenerInfo, which is not part of the public SDK and therefore likely to change in future Android releases"
-        errorLine1="            val getListenerInfoMethod = viewClazz.getDeclaredMethod(&quot;getListenerInfo&quot;)"
-        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/KeyEventManager.kt"
-            line="39"
-            column="41"/>
-    </issue>
-
-    <issue
-        id="DiscouragedPrivateApi"
-        message="Reflective access to mOnKeyListener, which is not part of the public SDK and therefore likely to change in future Android releases"
-        errorLine1="            val mOnKeyListenerField = listenerInfoClazz.getDeclaredField(&quot;mOnKeyListener&quot;)"
-        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/KeyEventManager.kt"
-            line="40"
-            column="39"/>
-    </issue>
-
-    <issue
         id="InlinedApi"
         message="Field requires version 2 of the R Extensions SDK (current min is 0): `android.provider.MediaStore#ACTION_PICK_IMAGES`"
         errorLine1="            return Intent(MediaStore.ACTION_PICK_IMAGES).apply {"
@@ -153,28 +109,6 @@
             file="src/main/java/com/huanchengfly/tieba/post/utils/ImagePicker.kt"
             line="115"
             column="30"/>
-    </issue>
-
-    <issue
-        id="PrivateApi"
-        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
-        errorLine1="            val listenerInfoClazz = Class.forName(&quot;android.view.View.ListenerInfo&quot;)"
-        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/KeyEventManager.kt"
-            line="38"
-            column="37"/>
-    </issue>
-
-    <issue
-        id="PrivateApi"
-        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
-        errorLine1="            Class&lt;?> layoutParams = Class.forName(&quot;android.view.MiuiWindowManager$LayoutParams&quot;);"
-        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/StatusBarUtil.java"
-            line="23"
-            column="37"/>
     </issue>
 
     <issue
@@ -725,28 +659,6 @@
             file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
             line="32"
             column="13"/>
-    </issue>
-
-    <issue
-        id="StaticFieldLeak"
-        message="Do not place Android context classes in static fields (static reference to `VoicePlayerView` which has field `time` pointing to `TextView`); this is a memory leak"
-        errorLine1="            @JvmStatic"
-        errorLine2="            ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt"
-            line="448"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="StaticFieldLeak"
-        message="Do not place Android context classes in static fields (static reference to `VoicePlayerView` which has field `time` pointing to `TextView`); this is a memory leak"
-        errorLine1="        @JvmStatic"
-        errorLine2="        ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt"
-            line="463"
-            column="9"/>
     </issue>
 
     <issue

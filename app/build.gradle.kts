@@ -22,7 +22,7 @@ if (isPerVersion) {
     applicationVersionName += "-${property.preReleaseName}.${property.preReleaseVer}"
 }
 if (!isSelfBuild && !sha.isNullOrEmpty()) {
-    applicationVersionName += "+${sha.substring(0, 7)}"
+    applicationVersionName += "+${sha.take(7)}"
 }
 
 wire {
@@ -82,7 +82,6 @@ android {
             )
             isDebuggable = false
             isJniDebuggable = false
-            multiDexEnabled = true
         }
     }
     compileOptions {
@@ -178,7 +177,7 @@ dependencies {
     implementation(platform(compose.bom))
     androidTestImplementation(platform(compose.bom))
 
-    runtimeOnly(compose.runtime.tracing)
+    debugRuntimeOnly(compose.runtime.tracing)
     implementation(compose.animation)
     implementation(compose.animation.graphics)
     implementation(compose.material)
@@ -248,7 +247,7 @@ dependencies {
     implementation(com.jaredrummler.colorpicker)
 
     implementation(github.matisse)
-    compileOnly(subsampling.scale.image.view)
+    implementation(subsampling.scale.image.view)
     implementation(xx.permissions)
 
     implementation(com.github.yalantis.ucrop)

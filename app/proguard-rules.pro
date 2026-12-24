@@ -1,21 +1,6 @@
-# 代码混淆压缩比，在0~7之间
--optimizationpasses 5
-# 混合时不使用大小写混合，混合后的类名为小写
--dontusemixedcaseclassnames
-# 指定不去忽略非公共库的类
--dontskipnonpubliclibraryclasses
-# 不做预校验，preverify是proguard的四个步骤之一，Android不需要preverify，去掉这一步能够加快混淆速度。
--dontpreverify
--verbose
-
-#google推荐算法
--optimizations !code/simplification/arithmetic,!code/simplification/cast,!field/*,!class/merging/*
-# 避免混淆Annotation、内部类、泛型、匿名类
--keepattributes *Annotation*,InnerClasses,Signature,EnclosingMethod,Exceptions
-# 重命名抛出异常时的文件名称
+# Preserve annotations, generics, inner classes, and stack trace line numbers.
+-keepattributes *Annotation*,RuntimeVisibleAnnotations,AnnotationDefault,InnerClasses,Signature,EnclosingMethod,Exceptions,SourceFile,LineNumberTable
 -renamesourcefileattribute Source
-# 抛出异常时保留代码行号
--keepattributes SourceFile,LineNumberTable
 
 # 保持自定义控件类不被混淆
 -keepclassmembers class * extends android.view.View {
@@ -73,13 +58,11 @@
    java.lang.Object readResolve();
 }
 
-#assume no side effects:删除android.util.Log输出的日志
+# Strip verbose/debug/info logs in release while keeping warnings and errors for diagnostics.
 -assumenosideeffects class android.util.Log {
     public static *** v(...);
     public static *** d(...);
     public static *** i(...);
-    public static *** w(...);
-    public static *** e(...);
 }
 
 # WebView
@@ -109,9 +92,6 @@
 # Ignore JSR 305 annotations for embedding nullability information.
 -dontwarn javax.annotation.**
 
-# JSR 305 annotations are for embedding nullability information.
--dontwarn javax.annotation.**
-
 # A resource is loaded with a relative path so the package of this class must be preserved.
 -keepnames class okhttp3.internal.publicsuffix.PublicSuffixDatabase
 
@@ -121,20 +101,15 @@
 # OkHttp platform used only on JVM and when Conscrypt dependency is available.
 -dontwarn okhttp3.internal.platform.ConscryptPlatform
 
--keep class cn.jzvd.*{*;}
-
+# Keep app data models and Gson DTOs while excluding Wire protos (handled below).
 -keep class com.huanchengfly.tieba.post.models.** { *; }
--keep class com.huanchengfly.tieba.post.api.models.** { *; }
+-keep class com.huanchengfly.tieba.post.api.models.* { *; }
+-keep class com.huanchengfly.tieba.post.api.models.*$* { *; }
+-keep class com.huanchengfly.tieba.post.api.models.web.** { *; }
 
--keep public class com.huanchengfly.tieba.post.utils.TiebaLiteJavaScript { *; }
-
--dontwarn com.yanzhenjie.permission.**
-
--keep public class * implements com.bumptech.glide.module.GlideModule
--keep public class * extends com.bumptech.glide.module.AppGlideModule
--keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
-  **[] $VALUES;
-  public *;
+# Wire: Retrofit WireConverterFactory resolves static ADAPTER field via reflection on Message subclasses.
+-keepclassmembers,allowshrinking class * extends com.squareup.wire.Message {
+    public static final com.squareup.wire.ProtoAdapter ADAPTER;
 }
 
 # LitePal相关
@@ -150,12 +125,17 @@
     *;
 }
 
+-keep class * implements com.google.gson.JsonSerializer {
+    *;
+}
+
+-keep class * extends com.google.gson.TypeAdapter {
+    *;
+}
+
 # Matisse
--dontwarn com.squareup.picasso.**
 -dontwarn com.zhihu.matisse.**
 -keep class com.zhihu.matisse.**{*;}
-
--keep class com.lijiankun24.** { *; }
 
 # uCrop
 -dontwarn com.yalantis.ucrop**
@@ -163,38 +143,28 @@
 -keep interface com.yalantis.ucrop** { *; }
 
 # kotlin
--keep class kotlin.** { *; }
 -keep class kotlin.Metadata { *; }
--dontwarn kotlin.**
--keepclassmembers class **$WhenMappings {
-    <fields>;
-}
 -keepclassmembers class kotlin.Metadata {
     public <methods>;
 }
--assumenosideeffects class kotlin.jvm.internal.Intrinsics {
-    static void checkParameterIsNotNull(java.lang.Object, java.lang.String);
+-keepclassmembers class **$WhenMappings {
+    <fields>;
 }
+-dontwarn kotlin.**
 
+# MonetTestPage reflects on TonalPalette declaredMemberProperties.
+-keep class kotlin.reflect.jvm.internal.ReflectionFactoryImpl { *; }
+-keep class com.huanchengfly.tieba.post.ui.common.theme.compose.TonalPalette { *; }
 
-# OkHttp3
+# OkHttp3 / Retrofit (rely on library consumer ProGuard rules)
 -dontwarn okhttp3.logging.**
--keep class okhttp3.internal.**{*;}
 -dontwarn okio.**
-
-# Retrofit
 -dontwarn retrofit2.**
--keep class retrofit2.** { *; }
--keep class com.alibaba.android.vlayout.ExposeLinearLayoutManagerEx { *; }
 -keep class androidx.recyclerview.widget.RecyclerView$LayoutManager { *; }
 -keep class androidx.recyclerview.widget.RecyclerView$LayoutParams { *; }
 -keep class androidx.recyclerview.widget.RecyclerView$ViewHolder { *; }
 -keep class androidx.recyclerview.widget.ChildHelper { *; }
 -keep class androidx.recyclerview.widget.ChildHelper$Bucket { *; }
-
--keep class com.huanchengfly.tieba.post.plugins.** { *; }
-
--keep class com.squareup.wire.** { *; }
 
 # Keep `Companion` object fields of serializable classes.
 # This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.
@@ -220,8 +190,7 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# @Serializable and @Polymorphic are used at runtime for polymorphic serialization.
--keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+# Serializer lookup rules for kotlinx.serialization (consumer rules also applied).
 
 # Serializer for classes with named companion objects are retrieved using `getDeclaredClasses`.
 # If you have any, uncomment and replace classes with those containing named companion objects.
@@ -271,9 +240,6 @@
 # Retain generic signatures of TypeToken and its subclasses with R8 version 3.0 and higher.
 -keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
-
--keep,allowobfuscation,allowshrinking class com.billy.android.preloader.** { *; }
--keep,allowobfuscation,allowshrinking class com.huanchengfly.tieba.post.utils.preload.** { *; }
 
 -if interface * { @retrofit2.http.* <methods>; }
 -keep,allowobfuscation interface <1>

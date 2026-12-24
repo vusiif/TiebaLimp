@@ -47,6 +47,7 @@ import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.HistoryUtil
 import com.huanchengfly.tieba.post.utils.LazyListImagePreloadEffect
 import com.huanchengfly.tieba.post.utils.StringUtil
+import kotlinx.collections.immutable.persistentListOf
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -75,11 +76,11 @@ fun HistoryListPage(
     )
     val todayHistoryData by viewModel.uiState.collectPartialAsState(
         prop1 = HistoryListUiState::todayHistoryData,
-        initial = emptyList()
+        initial = persistentListOf()
     )
     val beforeHistoryData by viewModel.uiState.collectPartialAsState(
         prop1 = HistoryListUiState::beforeHistoryData,
-        initial = emptyList()
+        initial = persistentListOf()
     )
 
     val context = LocalContext.current
@@ -116,11 +117,12 @@ fun HistoryListPage(
                 }
 
                 HistoryUtil.TYPE_THREAD -> {
+                    val threadId = it.data.toLongOrNull() ?: return@remember
                     val extra =
                         if (it.extras != null) it.extras.fromJson<ThreadHistoryInfoBean>() else null
                     navigator.navigate(
                         ThreadPageDestination(
-                            it.data.toLong(),
+                            threadId,
                             postId = extra?.pid?.toLongOrNull() ?: 0L,
                             seeLz = extra?.isSeeLz ?: false,
                             from = ThreadPageFrom.FROM_HISTORY

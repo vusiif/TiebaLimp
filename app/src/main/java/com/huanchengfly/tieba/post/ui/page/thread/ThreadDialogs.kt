@@ -2,17 +2,15 @@ package com.huanchengfly.tieba.post.ui.page.thread
 
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.TiebaApi
-import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorMessage
-import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.toastShort
 import com.huanchengfly.tieba.post.ui.widgets.compose.ConfirmDialog
 import com.huanchengfly.tieba.post.ui.widgets.compose.DialogState
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
@@ -24,27 +22,26 @@ fun UpdateCollectMarkDialog(
     lastVisibilityPostId: Long,
     onNavUp: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
+    val appContext = LocalContext.current.applicationContext
     ConfirmDialog(
         dialogState = dialogState,
         onConfirm = {
-            coroutineScope.launch {
-                onNavUp()
-                if (lastVisibilityPostId != 0L) {
+            if (lastVisibilityPostId != 0L) {
+                AppCoroutines.mainScope.launch {
                     TiebaApi.getInstance()
                         .addStoreFlow(threadId, lastVisibilityPostId)
                         .catch {
-                            context.toastShort(
+                            appContext.toastShort(
                                 R.string.message_update_collect_mark_failed,
                                 it.getErrorMessage()
                             )
                         }
                         .collect {
-                            context.toastShort(R.string.message_update_collect_mark_success)
+                            appContext.toastShort(R.string.message_update_collect_mark_success)
                         }
                 }
             }
+            onNavUp()
         },
         onCancel = onNavUp
     ) {
@@ -55,7 +52,7 @@ fun UpdateCollectMarkDialog(
 @Composable
 fun ConfirmDeletePostDialog(
     dialogState: DialogState,
-    deletePost: ImmutableHolder<Post>?,
+    deleteTarget: DeleteTarget?,
     curForumId: Long?,
     onDeleteThread: () -> Unit,
     onDeletePost: (postId: Long) -> Unit,
@@ -64,19 +61,27 @@ fun ConfirmDeletePostDialog(
         dialogState = dialogState,
         onConfirm = {
             curForumId ?: return@ConfirmDialog
-            if (deletePost == null) {
-                onDeleteThread()
-            } else {
-                onDeletePost(deletePost.get { id })
+            when (deleteTarget) {
+                DeleteTarget.Thread -> onDeleteThread()
+                is DeleteTarget.PostItem -> onDeletePost(deleteTarget.post.get { id })
+                null -> Unit
             }
         }
     ) {
         Text(
-            text = stringResource(
-                id = R.string.message_confirm_delete,
-                if (deletePost == null) stringResource(id = R.string.this_thread)
-                else stringResource(id = R.string.tip_post_floor, deletePost.get { floor })
-            )
+            text = when (deleteTarget) {
+                DeleteTarget.Thread -> stringResource(
+                    id = R.string.message_confirm_delete,
+                    stringResource(id = R.string.this_thread)
+                )
+
+                is DeleteTarget.PostItem -> stringResource(
+                    id = R.string.message_confirm_delete,
+                    stringResource(id = R.string.tip_post_floor, deleteTarget.post.get { floor })
+                )
+
+                null -> ""
+            }
         )
     }
 }

@@ -31,11 +31,14 @@ import com.huanchengfly.tieba.post.utils.requestPermission
 import com.huanchengfly.tieba.post.utils.shouldUsePhotoPicker
 import com.yalantis.ucrop.UCrop
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @AndroidEntryPoint
@@ -45,8 +48,9 @@ class EditProfileActivity : BaseActivity() {
             if (it.resultCode == Activity.RESULT_OK) {
                 viewModel.send(EditProfileIntent.UploadPortrait(File(cacheDir, "cropped_portrait")))
             } else if (it.resultCode == UCrop.RESULT_ERROR) {
-                val cropError = UCrop.getError(it.data!!)
-                cropError!!.printStackTrace()
+                val cropError = it.data?.let { data -> UCrop.getError(data) }
+                cropError?.printStackTrace()
+                toastShort(cropError?.localizedMessage ?: getString(R.string.toast_upload_image_failed, ""))
             }
         }
 
@@ -54,56 +58,67 @@ class EditProfileActivity : BaseActivity() {
         registerPickMediasLauncher { (_, uris) ->
             if (uris.isNotEmpty()) {
                 val sourceUri = uris[0]
-                runCatching {
-                    val tempSourceFile = File(cacheDir, "temp_avatar.jpg")
-                    contentResolver.openInputStream(sourceUri)?.use { input ->
-                        tempSourceFile.outputStream().use { output ->
-                            input.copyTo(output)
+                lifecycleScope.launch {
+                    val copiedFile = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val tempSourceFile = File(cacheDir, "temp_avatar.jpg")
+                            val input = contentResolver.openInputStream(sourceUri)
+                                ?: error("Cannot open selected image")
+                            input.use { stream ->
+                                tempSourceFile.outputStream().use { output ->
+                                    stream.copyTo(output)
+                                }
+                            }
+                            tempSourceFile
                         }
                     }
-                    val sourceFileUri = Uri.fromFile(tempSourceFile)
-                    val destUri = Uri.fromFile(File(cacheDir, "cropped_portrait"))
-                    val intent = UCrop.of(sourceFileUri, destUri)
-                        .withAspectRatio(1f, 1f)
-                        .withOptions(UCrop.Options().apply {
-                            setShowCropFrame(true)
-                            setShowCropGrid(true)
-                            setStatusBarColor(
-                                ColorUtils.getDarkerColor(
+                    copiedFile.onSuccess { tempSourceFile ->
+                        val sourceFileUri = Uri.fromFile(tempSourceFile)
+                        val destUri = Uri.fromFile(File(cacheDir, "cropped_portrait"))
+                        val intent = UCrop.of(sourceFileUri, destUri)
+                            .withAspectRatio(1f, 1f)
+                            .withOptions(UCrop.Options().apply {
+                                setShowCropFrame(true)
+                                setShowCropGrid(true)
+                                setStatusBarColor(
+                                    ColorUtils.getDarkerColor(
+                                        ThemeUtils.getColorByAttr(
+                                            this@EditProfileActivity,
+                                            R.attr.colorPrimary
+                                        )
+                                    )
+                                )
+                                setToolbarColor(
                                     ThemeUtils.getColorByAttr(
                                         this@EditProfileActivity,
                                         R.attr.colorPrimary
                                     )
                                 )
-                            )
-                            setToolbarColor(
-                                ThemeUtils.getColorByAttr(
-                                    this@EditProfileActivity,
-                                    R.attr.colorPrimary
+                                setToolbarWidgetColor(
+                                    ThemeUtils.getColorByAttr(
+                                        this@EditProfileActivity,
+                                        R.attr.colorTextOnPrimary
+                                    )
                                 )
-                            )
-                            setToolbarWidgetColor(
-                                ThemeUtils.getColorByAttr(
-                                    this@EditProfileActivity,
-                                    R.attr.colorTextOnPrimary
+                                setActiveControlsWidgetColor(
+                                    ThemeUtils.getColorByAttr(
+                                        this@EditProfileActivity,
+                                        R.attr.colorAccent
+                                    )
                                 )
-                            )
-                            setActiveControlsWidgetColor(
-                                ThemeUtils.getColorByAttr(
-                                    this@EditProfileActivity,
-                                    R.attr.colorAccent
+                                setLogoColor(
+                                    ThemeUtils.getColorByAttr(
+                                        this@EditProfileActivity,
+                                        R.attr.colorPrimary
+                                    )
                                 )
-                            )
-                            setLogoColor(
-                                ThemeUtils.getColorByAttr(
-                                    this@EditProfileActivity,
-                                    R.attr.colorPrimary
-                                )
-                            )
-                            setCompressionFormat(Bitmap.CompressFormat.JPEG)
-                        })
-                        .getIntent(this@EditProfileActivity)
-                    uCropLauncher.launch(intent)
+                                setCompressionFormat(Bitmap.CompressFormat.JPEG)
+                            })
+                            .getIntent(this@EditProfileActivity)
+                        uCropLauncher.launch(intent)
+                    }.onFailure { err ->
+                        toastShort(err.localizedMessage ?: getString(R.string.toast_upload_image_failed, ""))
+                    }
                 }
             }
         }
@@ -140,8 +155,13 @@ class EditProfileActivity : BaseActivity() {
                 PageEditProfile(viewModel, onBackPressed = { onBackPressed() })
             }
         }
-        handler.post {
-            intents.onEach(viewModel::send).launchIn(lifecycleScope)
+        if (!viewModel.initialized) {
+            handler.post {
+                if (!viewModel.initialized) {
+                    viewModel.initialized = true
+                    intents.onEach(viewModel::send).launchIn(lifecycleScope)
+                }
+            }
         }
         viewModel.uiEventFlow
             .filterIsInstance<EditProfileEvent>()

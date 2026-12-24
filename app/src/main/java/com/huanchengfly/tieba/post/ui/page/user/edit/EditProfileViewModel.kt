@@ -57,11 +57,12 @@ class EditProfileViewModel @Inject constructor() :
 
         private fun EditProfileIntent.Init.toPartialChangeFlow(): Flow<EditProfilePartialChange.Init> {
             val account = AccountUtil.currentAccount
-            return if (account == null) {
+            val uidLong = account?.uid?.toLongOrNull()
+            return if (account == null || uidLong == null) {
                 flowOf<EditProfilePartialChange.Init>(EditProfilePartialChange.Init.Fail("not logged in!"))
             } else {
                 TiebaApi.getInstance()
-                    .userProfileFlow(account.uid.toLong())
+                    .userProfileFlow(uidLong)
                     .map<ProfileResponse, EditProfilePartialChange.Init> { profile ->
                         val user = checkNotNull(profile.data_?.user)
                         account.apply {
@@ -130,7 +131,7 @@ class EditProfileViewModel @Inject constructor() :
                     else
                         EditProfilePartialChange.UploadPortrait.Fail(it.errorMsg)
                 }
-                .onStart { EditProfilePartialChange.UploadPortrait.Uploading }
+                .onStart { emit(EditProfilePartialChange.UploadPortrait.Uploading) }
                 .catch {
                     if (it.getErrorCode() == 300003) {
                         emit(EditProfilePartialChange.UploadPortrait.Success(it.getErrorMessage()))
@@ -150,11 +151,12 @@ class EditProfileViewModel @Inject constructor() :
 
             EditProfilePartialChange.Submit.Success -> EditProfileEvent.Submit.Result(
                 true,
-                changed = false
+                changed = true
             )
 
             EditProfilePartialChange.Submit.SuccessWithoutChange -> EditProfileEvent.Submit.Result(
-                true
+                true,
+                changed = false
             )
 
             EditProfilePartialChange.UploadPortrait.Start -> EditProfileEvent.UploadPortrait.Pick
@@ -235,8 +237,9 @@ sealed class EditProfilePartialChange : PartialChange<EditProfileState> {
                     portrait = account.portrait,
                     name = account.name,
                     nickName = account.nameShow ?: account.name,
-                    sex = account.sex?.toInt() ?: 0,
-                    birthdayTime = account.birthdayTime?.toLong()?.times(1000L) ?: 0L,
+                    sex = account.sex?.toIntOrNull() ?: 0,
+                    birthdayShowStatus = account.birthdayShowStatus == "true" || account.birthdayShowStatus == "1",
+                    birthdayTime = account.birthdayTime?.toLongOrNull()?.times(1000L) ?: 0L,
                     tbAge = account.tbAge ?: "0",
                     intro = account.intro ?: ""
                 )
@@ -257,7 +260,8 @@ sealed class EditProfilePartialChange : PartialChange<EditProfileState> {
                     sex = sex,
                     birthdayTime = birthdayTime,
                     birthdayShowStatus = birthdayShowStatus,
-                    intro = intro
+                    intro = intro,
+                    nickName = nickName
                 )
 
                 Success -> oldState.copy(isSubmitting = false)

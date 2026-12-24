@@ -56,6 +56,10 @@ fun SearchThreadPage(
         prop1 = SearchThreadUiState::isLoadingMore,
         initial = false
     )
+    val isLoadMoreError by viewModel.uiState.collectPartialAsState(
+        prop1 = SearchThreadUiState::isLoadMoreError,
+        initial = false
+    )
     val error by viewModel.uiState.collectPartialAsState(
         prop1 = SearchThreadUiState::error,
         initial = null
@@ -125,7 +129,13 @@ fun SearchThreadPage(
         ) {
             LoadMoreLayout(
                 isLoading = isLoadingMore,
+                isError = isLoadMoreError,
                 onLoadMore = {
+                    viewModel.send(
+                        SearchThreadUiIntent.LoadMore(keyword, currentPage, sortType)
+                    )
+                },
+                onRetry = {
                     viewModel.send(
                         SearchThreadUiIntent.LoadMore(keyword, currentPage, sortType)
                     )

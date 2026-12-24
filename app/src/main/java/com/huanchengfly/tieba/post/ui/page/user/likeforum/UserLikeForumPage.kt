@@ -67,6 +67,10 @@ fun UserLikeForumPage(
         prop1 = UserLikeForumUiState::isLoadingMore,
         initial = false
     )
+    val isLoadMoreError by viewModel.uiState.collectPartialAsState(
+        prop1 = UserLikeForumUiState::isLoadMoreError,
+        initial = false
+    )
     val error by viewModel.uiState.collectPartialAsState(
         prop1 = UserLikeForumUiState::error,
         initial = null
@@ -92,7 +96,7 @@ fun UserLikeForumPage(
     }
 
     onGlobalEvent<GlobalEvent.Refresh>(
-        filter = { it.key == "user_profile" }
+        filter = { it.key == "user_profile_$uid" }
     ) {
         viewModel.send(UserLikeForumUiIntent.Refresh(uid))
     }
@@ -119,7 +123,11 @@ fun UserLikeForumPage(
         Box(modifier = pullRefreshModifier) {
             LoadMoreLayout(
                 isLoading = isLoadingMore,
+                isError = isLoadMoreError,
                 onLoadMore = {
+                    viewModel.send(UserLikeForumUiIntent.LoadMore(uid, currentPage))
+                },
+                onRetry = {
                     viewModel.send(UserLikeForumUiIntent.LoadMore(uid, currentPage))
                 },
                 loadEnd = !hasMore,

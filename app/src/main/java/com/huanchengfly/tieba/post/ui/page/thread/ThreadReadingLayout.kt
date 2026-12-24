@@ -63,6 +63,7 @@ fun ThreadReadingLayout(
     forumId: Long?,
     curForumId: Long?,
     curSortType: Int,
+    currentPageMin: Int = 0,
     currentPageMax: Int,
     totalPage: Int,
     nextPagePostId: Long,
@@ -110,6 +111,7 @@ fun ThreadReadingLayout(
                 images = galleryImages,
                 hasMore = hasMore,
                 isLoadingMore = isLoadingMore,
+                isLoadMoreError = isLoadMoreError,
                 onLoadMore = {
                     if (hasMore) {
                         viewModel.send(
@@ -136,7 +138,11 @@ fun ThreadReadingLayout(
                         val indexInData = data.indexOfFirst { it.post.get { id } == targetPid }
                         if (indexInData != -1) {
                             coroutineScope.launch {
-                                val baseOffset = 2 + (if (hasPrevious) 1 else 0)
+                                val baseOffset = computeThreadListBaseOffset(
+                                    hasPrevious = hasPrevious,
+                                    curSortType = curSortType,
+                                    latestPostsCount = latestPosts.size
+                                )
                                 lazyListState.animateScrollToItem(baseOffset + indexInData)
                             }
                         } else {
@@ -368,6 +374,7 @@ fun ThreadReadingLayout(
                     highlightedFloor = highlightedFloor,
                     isSeeLz = isSeeLz,
                     curSortType = curSortType,
+                    currentPageMin = currentPageMin,
                     currentPageMax = currentPageMax,
                     latestPosts = latestPosts,
                     hasPrevious = hasPrevious,

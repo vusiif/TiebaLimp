@@ -346,8 +346,8 @@ sealed interface ForumThreadListPartialChange : PartialChange<ForumThreadListUiS
         ): ImmutableList<ThreadItemData> {
             return map { data ->
                 val (thread) = data
-                if (thread.get { id } == threadId) {
-                    ThreadItemData(thread.getImmutable { updateAgreeStatus(hasAgree) })
+                if (data.id == threadId) {
+                    data.copy(thread = thread.getImmutable { updateAgreeStatus(hasAgree) })
                 } else data
             }.toImmutableList()
         }
@@ -425,10 +425,12 @@ sealed interface ForumThreadListUiEvent : UiEvent {
 
     data class Refresh(
         val isGood: Boolean,
-        val sortType: Int
+        val sortType: Int,
+        val forumName: String = "",
     ) : ForumThreadListUiEvent
 
     data class BackToTop(
-        val isGood: Boolean
+        val isGood: Boolean,
+        val forumName: String = "",
     ) : ForumThreadListUiEvent
 }

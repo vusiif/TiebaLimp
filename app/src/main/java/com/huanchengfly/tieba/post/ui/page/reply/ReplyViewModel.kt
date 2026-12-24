@@ -36,7 +36,9 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
+import java.io.File
 import javax.inject.Inject
 
 enum class ReplyPanelType {
@@ -151,17 +153,24 @@ class ReplyViewModel @Inject constructor() :
                 }
         }
 
-        private fun ReplyUiIntent.UploadImages.producePartialChange() =
-            ImageUploader(forumName)
-                .uploadImages(
-                    imageUris.map {
-                        FileUtil.getRealPathFromUri(
-                            App.INSTANCE,
-                            Uri.parse(it)
-                        )
-                    },
-                    isOriginImage
-                )
+        private fun ReplyUiIntent.UploadImages.producePartialChange(): Flow<ReplyPartialChange.UploadImages> {
+            val tempFiles = mutableListOf<File>()
+            val resolvedPaths = imageUris.map { rawUri ->
+                val uri = Uri.parse(rawUri)
+                if (uri.scheme == "file" && !uri.path.isNullOrBlank()) {
+                    uri.path!!
+                } else {
+                    val tempFile = FileUtil.copyUriToTempFile(App.INSTANCE, uri, prefix = "upload_")
+                    if (tempFile != null) {
+                        tempFiles.add(tempFile)
+                        tempFile.absolutePath
+                    } else {
+                        FileUtil.getRealPathFromUri(App.INSTANCE, uri)
+                    }
+                }
+            }
+            return ImageUploader(forumName)
+                .uploadImages(resolvedPaths, isOriginImage)
                 .map<List<UploadPictureResultBean>, ReplyPartialChange.UploadImages> {
                     ReplyPartialChange.UploadImages.Success(it)
                 }
@@ -174,6 +183,12 @@ class ReplyViewModel @Inject constructor() :
                         )
                     )
                 }
+                .onCompletion {
+                    tempFiles.forEach { file ->
+                        runCatching { file.delete() }
+                    }
+                }
+        }
 
         private fun ReplyUiIntent.SwitchPanel.producePartialChange() =
             flowOf(ReplyPartialChange.SwitchPanel(panelType))
@@ -302,7 +317,11 @@ sealed interface ReplyPartialChange : PartialChange<ReplyUiState> {
     ) : ReplyPartialChange {
         override fun reduce(oldState: ReplyUiState): ReplyUiState =
             oldState.copy(
-                selectedImageList = imageUris.toImmutableList(),
+                selectedImageList = if (oldState.selectedImageList.isEmpty()) {
+                    imageUris.toImmutableList()
+                } else {
+                    oldState.selectedImageList
+                },
                 isOriginImage = isOriginImage
             )
     }

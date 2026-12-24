@@ -15,6 +15,9 @@ import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
 import com.huanchengfly.tieba.post.arch.wrapImmutable
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -111,7 +114,7 @@ sealed interface ThreadStorePartialChange : PartialChange<ThreadStoreUiState> {
             Start -> oldState.copy(isRefreshing = true)
             is Success -> oldState.copy(
                 isRefreshing = false,
-                data = data,
+                data = data.distinctBy { it.threadId }.toImmutableList(),
                 currentPage = 0,
                 hasMore = hasMore,
                 error = null
@@ -136,7 +139,7 @@ sealed interface ThreadStorePartialChange : PartialChange<ThreadStoreUiState> {
             Start -> oldState.copy(isLoadingMore = true)
             is Success -> oldState.copy(
                 isLoadingMore = false,
-                data = oldState.data + data,
+                data = (oldState.data + data).distinctBy { it.threadId }.toImmutableList(),
                 currentPage = currentPage,
                 hasMore = hasMore
             )
@@ -158,7 +161,7 @@ sealed interface ThreadStorePartialChange : PartialChange<ThreadStoreUiState> {
     sealed class Delete : ThreadStorePartialChange {
         override fun reduce(oldState: ThreadStoreUiState): ThreadStoreUiState = when (this) {
             is Failure -> oldState
-            is Success -> oldState.copy(data = oldState.data.filterNot { it.threadId == threadId })
+            is Success -> oldState.copy(data = oldState.data.filterNot { it.threadId == threadId }.toImmutableList())
         }
 
         data class Success(
@@ -176,7 +179,7 @@ data class ThreadStoreUiState(
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = true,
     val currentPage: Int = 1,
-    val data: List<ThreadStoreBean.ThreadStoreInfo> = emptyList(),
+    val data: ImmutableList<ThreadStoreBean.ThreadStoreInfo> = persistentListOf(),
     val error: ImmutableHolder<Throwable>? = null
 ) : UiState
 

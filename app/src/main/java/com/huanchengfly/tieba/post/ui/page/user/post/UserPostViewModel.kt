@@ -142,6 +142,7 @@ sealed interface UserPostPartialChange : PartialChange<UserPostUiState> {
         override fun reduce(oldState: UserPostUiState): UserPostUiState = when (this) {
             is Start -> oldState.copy(
                 isRefreshing = true,
+                isLoadMoreError = false,
             )
 
             is Success -> {
@@ -150,6 +151,7 @@ sealed interface UserPostPartialChange : PartialChange<UserPostUiState> {
                 }.toData()
                 oldState.copy(
                     isRefreshing = false,
+                    isLoadMoreError = false,
                     error = null,
                     currentPage = currentPage,
                     hasMore = hasMore,
@@ -182,6 +184,7 @@ sealed interface UserPostPartialChange : PartialChange<UserPostUiState> {
         override fun reduce(oldState: UserPostUiState): UserPostUiState = when (this) {
             is Start -> oldState.copy(
                 isLoadingMore = true,
+                isLoadMoreError = false,
             )
 
             is Success -> {
@@ -190,6 +193,7 @@ sealed interface UserPostPartialChange : PartialChange<UserPostUiState> {
                 }.toImmutableList()
                 oldState.copy(
                     isLoadingMore = false,
+                    isLoadMoreError = false,
                     error = null,
                     currentPage = currentPage,
                     hasMore = hasMore,
@@ -199,7 +203,7 @@ sealed interface UserPostPartialChange : PartialChange<UserPostUiState> {
 
             is Failure -> oldState.copy(
                 isLoadingMore = false,
-                error = error.wrapImmutable()
+                isLoadMoreError = true,
             )
         }
 
@@ -291,6 +295,7 @@ sealed interface UserPostPartialChange : PartialChange<UserPostUiState> {
 data class UserPostUiState(
     val isRefreshing: Boolean = true,
     val isLoadingMore: Boolean = false,
+    val isLoadMoreError: Boolean = false,
     val error: ImmutableHolder<Throwable>? = null,
 
     val currentPage: Int = 1,

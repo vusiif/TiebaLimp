@@ -5,12 +5,17 @@ import com.huanchengfly.tieba.post.api.TiebaApi
 import com.huanchengfly.tieba.post.api.models.protos.topicList.NewTopicList
 import com.huanchengfly.tieba.post.api.models.protos.topicList.TopicListResponse
 import com.huanchengfly.tieba.post.arch.BaseViewModel
+import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.arch.PartialChange
 import com.huanchengfly.tieba.post.arch.PartialChangeProducer
 import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
+import com.huanchengfly.tieba.post.arch.wrapImmutable
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -56,9 +61,13 @@ sealed interface HotTopicListUiIntent : UiIntent {
 sealed interface HotTopicListPartialChange : PartialChange<HotTopicListUiState> {
     sealed class Load : HotTopicListPartialChange {
         override fun reduce(oldState: HotTopicListUiState): HotTopicListUiState = when (this) {
-            Start -> oldState.copy(isRefreshing = true)
-            is Success -> oldState.copy(isRefreshing = false, topicList = topicList)
-            is Failure -> oldState.copy(isRefreshing = false)
+            Start -> oldState.copy(isRefreshing = true, error = null)
+            is Success -> oldState.copy(
+                isRefreshing = false,
+                error = null,
+                topicList = topicList.distinctBy { it.topic_id }.toImmutableList()
+            )
+            is Failure -> oldState.copy(isRefreshing = false, error = error.wrapImmutable())
         }
 
         object Start : Load()
@@ -75,5 +84,6 @@ sealed interface HotTopicListPartialChange : PartialChange<HotTopicListUiState> 
 
 data class HotTopicListUiState(
     val isRefreshing: Boolean = true,
-    val topicList: List<NewTopicList> = emptyList()
+    val topicList: ImmutableList<NewTopicList> = persistentListOf(),
+    val error: ImmutableHolder<Throwable>? = null,
 ) : UiState

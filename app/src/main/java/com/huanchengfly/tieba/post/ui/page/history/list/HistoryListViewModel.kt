@@ -12,6 +12,9 @@ import com.huanchengfly.tieba.post.models.database.History
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.HistoryUtil
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -79,25 +82,25 @@ private class HistoryListPartialChangeProducer(val type: Int) :
         HistoryUtil.getFlow(type, 0)
             .map<List<History>, HistoryListPartialChange.Refresh> { histories ->
                 HistoryListPartialChange.Refresh.Success(
-                    histories.filter { DateTimeUtils.isToday(it.timestamp) },
-                    histories.filterNot { DateTimeUtils.isToday(it.timestamp) },
+                    histories.filter { DateTimeUtils.isToday(it.timestamp) }.distinctBy { it.id },
+                    histories.filterNot { DateTimeUtils.isToday(it.timestamp) }.distinctBy { it.id },
                     histories.size == HistoryUtil.PAGE_SIZE,
                 )
             }
-            .catch { HistoryListPartialChange.Refresh.Failure(it) }
+            .catch { emit(HistoryListPartialChange.Refresh.Failure(it)) }
 
     private fun HistoryListUiIntent.LoadMore.producePartialChange() =
         HistoryUtil.getFlow(type, page)
             .map<List<History>, HistoryListPartialChange.LoadMore> { histories ->
                 HistoryListPartialChange.LoadMore.Success(
-                    histories.filter { DateTimeUtils.isToday(it.timestamp) },
-                    histories.filterNot { DateTimeUtils.isToday(it.timestamp) },
+                    histories.filter { DateTimeUtils.isToday(it.timestamp) }.distinctBy { it.id },
+                    histories.filterNot { DateTimeUtils.isToday(it.timestamp) }.distinctBy { it.id },
                     histories.size == HistoryUtil.PAGE_SIZE,
                     page
                 )
             }
-            .onStart { HistoryListPartialChange.LoadMore.Start }
-            .catch { HistoryListPartialChange.LoadMore.Failure(it) }
+            .onStart { emit(HistoryListPartialChange.LoadMore.Start) }
+            .catch { emit(HistoryListPartialChange.LoadMore.Failure(it)) }
 
     private fun HistoryListUiIntent.Delete.producePartialChange() =
         flow { emit(LitePal.deleteAll<History>("id = ?", "$id")) }
@@ -122,8 +125,8 @@ sealed interface HistoryListUiIntent : UiIntent {
 sealed interface HistoryListPartialChange : PartialChange<HistoryListUiState> {
     object DeleteAll : HistoryListPartialChange {
         override fun reduce(oldState: HistoryListUiState): HistoryListUiState = oldState.copy(
-            todayHistoryData = emptyList(),
-            beforeHistoryData = emptyList(),
+            todayHistoryData = persistentListOf(),
+            beforeHistoryData = persistentListOf(),
             currentPage = 0,
             hasMore = false,
             isLoadingMore = false,
@@ -135,8 +138,8 @@ sealed interface HistoryListPartialChange : PartialChange<HistoryListUiState> {
         override fun reduce(oldState: HistoryListUiState): HistoryListUiState = when (this) {
             is Failure -> oldState
             is Success -> oldState.copy(
-                todayHistoryData = todayHistoryData,
-                beforeHistoryData = beforeHistoryData,
+                todayHistoryData = todayHistoryData.toImmutableList(),
+                beforeHistoryData = beforeHistoryData.toImmutableList(),
                 currentPage = 0,
                 hasMore = hasMore
             )
@@ -157,13 +160,20 @@ sealed interface HistoryListPartialChange : PartialChange<HistoryListUiState> {
         override fun reduce(oldState: HistoryListUiState): HistoryListUiState = when (this) {
             is Failure -> oldState.copy(isLoadingMore = false)
             Start -> oldState.copy(isLoadingMore = true)
-            is Success -> oldState.copy(
-                isLoadingMore = false,
-                todayHistoryData = oldState.todayHistoryData + todayHistoryData,
-                beforeHistoryData = oldState.beforeHistoryData + beforeHistoryData,
-                currentPage = currentPage,
-                hasMore = hasMore
-            )
+            is Success -> {
+                val mergedToday = (oldState.todayHistoryData + todayHistoryData).distinctBy { it.id }
+                val todayIds = mergedToday.mapTo(HashSet(mergedToday.size)) { it.id }
+                val mergedBefore = (oldState.beforeHistoryData + beforeHistoryData)
+                    .distinctBy { it.id }
+                    .filterNot { it.id in todayIds }
+                oldState.copy(
+                    isLoadingMore = false,
+                    todayHistoryData = mergedToday.toImmutableList(),
+                    beforeHistoryData = mergedBefore.toImmutableList(),
+                    currentPage = currentPage,
+                    hasMore = hasMore
+                )
+            }
         }
 
         object Start : LoadMore()
@@ -184,8 +194,9 @@ sealed interface HistoryListPartialChange : PartialChange<HistoryListUiState> {
         override fun reduce(oldState: HistoryListUiState): HistoryListUiState = when (this) {
             is Failure -> oldState
             is Success -> oldState.copy(
-                todayHistoryData = oldState.todayHistoryData.filterNot { it.id == id },
-                beforeHistoryData = oldState.beforeHistoryData.filterNot { it.id == id })
+                todayHistoryData = oldState.todayHistoryData.filterNot { it.id == id }.toImmutableList(),
+                beforeHistoryData = oldState.beforeHistoryData.filterNot { it.id == id }.toImmutableList()
+            )
         }
 
         data class Success(
@@ -203,8 +214,8 @@ data class HistoryListUiState(
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = true,
     val currentPage: Int = 0,
-    val todayHistoryData: List<History> = emptyList(),
-    val beforeHistoryData: List<History> = emptyList(),
+    val todayHistoryData: ImmutableList<History> = persistentListOf(),
+    val beforeHistoryData: ImmutableList<History> = persistentListOf(),
 ) : UiState
 
 sealed interface HistoryListUiEvent : UiEvent {

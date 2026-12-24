@@ -2,7 +2,6 @@ package com.huanchengfly.tieba.post.ui.page.thread
 
 import androidx.compose.runtime.Composable
 import com.huanchengfly.tieba.post.api.models.protos.Post
-import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.models.database.FloorBookmark
 import com.huanchengfly.tieba.post.ui.widgets.compose.DialogState
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadSearchHit
@@ -23,7 +22,7 @@ fun ThreadPageDialogs(
     lastVisibilityPostId: Long,
     onNavUp: () -> Unit,
     confirmDeleteDialogState: DialogState,
-    deletePost: ImmutableHolder<Post>?,
+    deleteTarget: DeleteTarget?,
     curForumId: Long?,
     onDeleteThread: () -> Unit,
     onDeletePost: (Long) -> Unit,
@@ -56,7 +55,7 @@ fun ThreadPageDialogs(
 
     ConfirmDeletePostDialog(
         dialogState = confirmDeleteDialogState,
-        deletePost = deletePost,
+        deleteTarget = deleteTarget,
         curForumId = curForumId,
         onDeleteThread = onDeleteThread,
         onDeletePost = onDeletePost

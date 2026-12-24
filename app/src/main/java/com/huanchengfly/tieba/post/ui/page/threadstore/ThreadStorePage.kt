@@ -72,6 +72,7 @@ import com.huanchengfly.tieba.post.utils.appPreferences
 import com.ramcosta.composedestinations.annotation.DeepLink
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.collections.immutable.persistentListOf
 
 private val UpdateTipTextStyle = TextStyle(fontWeight = FontWeight.Bold, fontSize = 10.sp)
 
@@ -108,7 +109,7 @@ fun ThreadStorePage(
     )
     val data by viewModel.uiState.collectPartialAsState(
         prop1 = ThreadStoreUiState::data,
-        initial = emptyList()
+        initial = persistentListOf()
     )
     val error by viewModel.uiState.collectPartialAsState(
         prop1 = ThreadStoreUiState::error,
@@ -177,29 +178,32 @@ fun ThreadStorePage(
                 extractUrls = { listOfNotNull(StringUtil.getAvatarUrl(it.author.userPortrait)) }
             )
 
-            val onUserClick = remember(navigator) {
-                { info: ThreadStoreBean.ThreadStoreInfo ->
-                    val lzUid = info.author.lzUid
-                    if (lzUid != null) {
-                        navigator.navigate(UserProfilePageDestination(lzUid.toLong()))
+            val onUserClick: (ThreadStoreBean.ThreadStoreInfo) -> Unit = remember(navigator) {
+                { info ->
+                    val uid = info.author.lzUid?.toLongOrNull()
+                    if (uid != null) {
+                        navigator.navigate(UserProfilePageDestination(uid))
                     }
                 }
             }
-            val onItemClick = remember(navigator, context) {
-                { info: ThreadStoreBean.ThreadStoreInfo ->
-                    navigator.navigate(
-                        ThreadPageDestination(
-                            threadId = info.threadId.toLong(),
-                            postId = info.markPid.toLong(),
-                            seeLz = context.appPreferences.collectThreadSeeLz,
-                            sortType = if (context.appPreferences.collectThreadDescSort) ThreadSortType.SORT_TYPE_DESC else ThreadSortType.SORT_TYPE_DEFAULT,
-                            from = ThreadPageFrom.FROM_STORE,
-                            extra = ThreadPageFromStoreExtra(
-                                maxPid = info.maxPid.toLong(),
-                                maxFloor = info.postNo.toInt()
+            val onItemClick: (ThreadStoreBean.ThreadStoreInfo) -> Unit = remember(navigator, context) {
+                { info ->
+                    val threadId = info.threadId.toLongOrNull()
+                    if (threadId != null) {
+                        navigator.navigate(
+                            ThreadPageDestination(
+                                threadId = threadId,
+                                postId = info.markPid.toLongOrNull() ?: 0L,
+                                seeLz = context.appPreferences.collectThreadSeeLz,
+                                sortType = if (context.appPreferences.collectThreadDescSort) ThreadSortType.SORT_TYPE_DESC else ThreadSortType.SORT_TYPE_DEFAULT,
+                                from = ThreadPageFrom.FROM_STORE,
+                                extra = ThreadPageFromStoreExtra(
+                                    maxPid = info.maxPid.toLongOrNull() ?: 0L,
+                                    maxFloor = info.postNo.toIntOrNull() ?: 0
+                                )
                             )
                         )
-                    )
+                    }
                 }
             }
             val onItemDelete = remember(viewModel) {
@@ -288,35 +292,37 @@ private fun StoreItem(
                 style = UpdateTipTextStyle
             ).size
         }
-        val width = result.width.pxToSp() + 12F.dpToPxFloat().pxToSp() * 2 + 1
-        val height = result.height.pxToSp() + 4F.dpToPxFloat().pxToSp() * 2
-        mapOf(
-            "Update" to InlineTextContent(
-                placeholder = Placeholder(
-                    width = width.sp,
-                    height = height.sp,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
-                ),
-                children = {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                color = ExtendedTheme.colors.chip,
-                                shape = RoundedCornerShape(3.dp)
+        remember(updateTip, result) {
+            val width = result.width.pxToSp() + 12F.dpToPxFloat().pxToSp() * 2 + 1
+            val height = result.height.pxToSp() + 4F.dpToPxFloat().pxToSp() * 2
+            mapOf(
+                "Update" to InlineTextContent(
+                    placeholder = Placeholder(
+                        width = width.sp,
+                        height = height.sp,
+                        placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
+                    ),
+                    children = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    color = ExtendedTheme.colors.chip,
+                                    shape = RoundedCornerShape(3.dp)
+                                )
+                                .padding(vertical = 4.dp, horizontal = 12.dp)
+                        ) {
+                            Text(
+                                text = updateTip,
+                                style = UpdateTipTextStyle,
+                                color = ExtendedTheme.colors.onChip,
+                                modifier = Modifier.align(Alignment.Center)
                             )
-                            .padding(vertical = 4.dp, horizontal = 12.dp)
-                    ) {
-                        Text(
-                            text = updateTip,
-                            style = UpdateTipTextStyle,
-                            color = ExtendedTheme.colors.onChip,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
+                        }
                     }
-                }
+                )
             )
-        )
+        }
     } else {
         emptyMap()
     }

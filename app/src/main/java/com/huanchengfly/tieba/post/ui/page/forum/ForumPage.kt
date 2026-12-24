@@ -336,7 +336,8 @@ fun ForumPage(
                                         coroutineScope.launch {
                                             emitGlobalEventSuspend(
                                                 ForumThreadListUiEvent.BackToTop(
-                                                    currentPage == 1
+                                                    currentPage == 1,
+                                                    forumName
                                                 )
                                             )
                                             emitGlobalEventSuspend(
@@ -345,7 +346,8 @@ fun ForumPage(
                                                     getSortType(
                                                         context,
                                                         forumName
-                                                    )
+                                                    ),
+                                                    forumName
                                                 )
                                             )
                                         }
@@ -355,7 +357,8 @@ fun ForumPage(
                                         coroutineScope.launch {
                                             emitGlobalEvent(
                                                 ForumThreadListUiEvent.BackToTop(
-                                                    currentPage == 1
+                                                    currentPage == 1,
+                                                    forumName
                                                 )
                                             )
                                         }
@@ -404,7 +407,8 @@ fun ForumPage(
                                 getSortType(
                                     context,
                                     forumName
-                                )
+                                ),
+                                forumName
                             )
                         )
                         isFakeLoading = true
@@ -598,7 +602,8 @@ fun ForumPage(
                                                         emitGlobalEvent(
                                                             ForumThreadListUiEvent.Refresh(
                                                                 currentPage == 1,
-                                                                value
+                                                                value,
+                                                                forumName
                                                             )
                                                         )
                                                     }

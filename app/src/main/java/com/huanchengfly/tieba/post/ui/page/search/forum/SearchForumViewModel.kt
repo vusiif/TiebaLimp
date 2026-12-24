@@ -12,6 +12,7 @@ import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
 import com.huanchengfly.tieba.post.arch.wrapImmutable
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -92,7 +93,7 @@ sealed interface SearchForumPartialChange : PartialChange<SearchForumUiState> {
 data class SearchForumUiState(
     val keyword: String = "",
     val exactMatchForum: SearchForumBean.ForumInfoBean? = null,
-    val fuzzyMatchForumList: List<SearchForumBean.ForumInfoBean> = persistentListOf(),
+    val fuzzyMatchForumList: ImmutableList<SearchForumBean.ForumInfoBean> = persistentListOf(),
     val isRefreshing: Boolean = true,
     val error: ImmutableHolder<Throwable>? = null,
 ) : UiState

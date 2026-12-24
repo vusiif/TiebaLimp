@@ -98,8 +98,16 @@ private fun getLoadMoreIntent(
     page: Int,
     threadListIds: List<Long>,
     isGood: Boolean = false,
+    goodClassifyId: Int? = null,
 ): ForumThreadListUiIntent {
-    return if (isGood) ForumThreadListUiIntent.LoadMore(forumId, forumName, page, threadListIds, 0)
+    return if (isGood) ForumThreadListUiIntent.LoadMore(
+        forumId,
+        forumName,
+        page,
+        threadListIds,
+        0,
+        goodClassifyId = goodClassifyId
+    )
     else ForumThreadListUiIntent.LoadMore(
         forumId,
         forumName,
@@ -307,12 +315,12 @@ fun ForumThreadListPage(
         viewModel.initialized = true
     }
     onGlobalEvent<ForumThreadListUiEvent.Refresh>(
-        filter = { it.isGood == isGood },
+        filter = { it.isGood == isGood && (it.forumName.isEmpty() || it.forumName == forumName) },
     ) {
         viewModel.send(getRefreshIntent(context, forumName, isGood, it.sortType))
     }
     onGlobalEvent<ForumThreadListUiEvent.BackToTop>(
-        filter = { it.isGood == isGood },
+        filter = { it.isGood == isGood && (it.forumName.isEmpty() || it.forumName == forumName) },
     ) {
         lazyListState.animateScrollToItem(0)
     }
@@ -436,9 +444,10 @@ fun ForumThreadListPage(
             }
             val onAgree = remember(viewModel) {
                 { it: ThreadInfo ->
+                    val effectiveThreadId = it.threadId.takeIf { tid -> tid != 0L } ?: it.id
                     viewModel.send(
                         ForumThreadListUiIntent.Agree(
-                            it.threadId,
+                            effectiveThreadId,
                             it.firstPostId,
                             it.agree?.hasAgree ?: 0
                         )
@@ -465,7 +474,7 @@ fun ForumThreadListPage(
                     navigator.navigate(UserProfilePageDestination(it.id))
                 }
             }
-            val onLoadMore = remember(viewModel, context, forumId, forumName, currentPage, threadListIds, isGood) {
+            val onLoadMore = remember(viewModel, context, forumId, forumName, currentPage, threadListIds, isGood, goodClassifyId) {
                 {
                     viewModel.send(
                         getLoadMoreIntent(
@@ -474,7 +483,8 @@ fun ForumThreadListPage(
                             forumName,
                             currentPage,
                             threadListIds,
-                            isGood
+                            isGood,
+                            goodClassifyId = goodClassifyId
                         )
                     )
                 }

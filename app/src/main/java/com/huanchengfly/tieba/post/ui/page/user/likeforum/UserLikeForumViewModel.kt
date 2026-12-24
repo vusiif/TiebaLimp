@@ -86,16 +86,18 @@ sealed interface UserLikeForumPartialChange : PartialChange<UserLikeForumUiState
             is Start -> {
                 oldState.copy(
                     isRefreshing = true,
+                    isLoadMoreError = false,
                 )
             }
 
             is Success -> {
                 oldState.copy(
                     isRefreshing = false,
+                    isLoadMoreError = false,
                     error = null,
                     currentPage = page,
                     hasMore = hasMore,
-                    forums = forums.toImmutableList(),
+                    forums = forums.distinctBy { it.id }.toImmutableList(),
                 )
             }
 
@@ -123,6 +125,7 @@ sealed interface UserLikeForumPartialChange : PartialChange<UserLikeForumUiState
             is Start -> {
                 oldState.copy(
                     isLoadingMore = true,
+                    isLoadMoreError = false,
                 )
             }
 
@@ -130,6 +133,7 @@ sealed interface UserLikeForumPartialChange : PartialChange<UserLikeForumUiState
                 val uniqueForums = (oldState.forums + forums).distinctBy { it.id }
                 oldState.copy(
                     isLoadingMore = false,
+                    isLoadMoreError = false,
                     error = null,
                     currentPage = page,
                     hasMore = hasMore,
@@ -140,7 +144,7 @@ sealed interface UserLikeForumPartialChange : PartialChange<UserLikeForumUiState
             is Failure -> {
                 oldState.copy(
                     isLoadingMore = false,
-                    error = error.wrapImmutable(),
+                    isLoadMoreError = true,
                 )
             }
         }
@@ -161,6 +165,7 @@ sealed interface UserLikeForumPartialChange : PartialChange<UserLikeForumUiState
 data class UserLikeForumUiState(
     val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
+    val isLoadMoreError: Boolean = false,
     val error: ImmutableHolder<Throwable>? = null,
     val currentPage: Int = 1,
     val hasMore: Boolean = false,

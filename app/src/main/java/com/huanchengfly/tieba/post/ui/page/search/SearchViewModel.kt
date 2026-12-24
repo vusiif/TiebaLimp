@@ -85,7 +85,7 @@ class SearchViewModel :
             )
         }.catch {
             emit(SearchPartialChange.Init.Failure(it.getErrorCode(), it.getErrorMessage()))
-        }
+        }.flowOn(Dispatchers.IO)
 
         private fun produceClearHistoryPartialChange() =
             flow<SearchPartialChange.ClearSearchHistory> {
@@ -113,6 +113,7 @@ class SearchViewModel :
                     }
                 }
                 .map { SearchPartialChange.SubmitKeyword(it) }
+                .flowOn(Dispatchers.IO)
 
         private fun SearchUiIntent.KeywordInputChanged.producePartialChange() =
             if (keyword.isNotBlank()) {

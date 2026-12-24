@@ -40,7 +40,7 @@ fun ReplyDialog(
             elevation = 0.dp,
         ) {
             ReplyPageContent(
-                viewModel = pageViewModel(),
+                viewModel = pageViewModel(key = "reply_${args.threadId}_${args.postId}_${args.subPostId}"),
                 onBack = { dismiss() },
                 forumId = args.forumId,
                 forumName = args.forumName,

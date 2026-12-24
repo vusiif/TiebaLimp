@@ -165,10 +165,14 @@ internal fun ReplyPageContent(
 
     fun insertEmoticon(text: String) {
         editTextView?.apply {
-            val start = selectionStart
-            this.text?.insert(start, text)
-            this.setText(StringUtil.getEmoticonContent(this, this.text))
-            setSelection(start + text.length)
+            val currentLength = this.text?.length ?: 0
+            val start = selectionStart.coerceIn(0, currentLength)
+            val end = selectionEnd.coerceIn(start, currentLength)
+            this.text?.replace(start, end, text)
+            val updated = this.text
+            this.setText(StringUtil.getEmoticonContent(this, updated))
+            val newPos = (start + text.length).coerceIn(0, this.text?.length ?: 0)
+            setSelection(newPos)
         }
     }
 
@@ -477,10 +481,11 @@ internal fun ReplyPageContent(
             isReplying = isReplying,
             canSend = canSend,
             onSendClick = {
+                if (isReplying) return@ReplyActionToolbar
                 val replyContent = if (subPostId == null || subPostId == 0L) {
                     getText()
                 } else {
-                    "回复 #(reply, ${replyUserPortrait}, ${replyUserName}) :${getText()}"
+                    "回复 #(reply, ${replyUserPortrait.orEmpty()}, ${replyUserName.orEmpty()}) :${getText()}"
                 }
                 if (selectedImageList.isEmpty()) {
                     viewModel.send(

@@ -217,9 +217,9 @@ private fun SearchForumItem(
                 text = stringResource(id = R.string.title_forum, item.forumNameShow.orEmpty()),
                 style = MaterialTheme.typography.subtitle1
             )
-            if (!item.intro.isNullOrEmpty()) {
+            if (!item.slogan.isNullOrEmpty()) {
                 Text(
-                    text = item.slogan.orEmpty(),
+                    text = item.slogan,
                     style = MaterialTheme.typography.body2,
                     maxLines = 1
                 )

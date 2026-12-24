@@ -98,6 +98,26 @@ class ThreadViewModel @Inject constructor() :
                 App.INSTANCE.getString(R.string.toast_delete_failure, partialChange.errorMessage)
             )
 
+            is ThreadPartialChange.LoadPrevious.Failure -> CommonUiEvent.Toast(
+                partialChange.errorMessage
+            )
+
+            is ThreadPartialChange.AgreeThread.Failure -> CommonUiEvent.Toast(
+                App.INSTANCE.getString(R.string.toast_agree_failed, partialChange.errorMessage)
+            )
+
+            is ThreadPartialChange.AgreePost.Failure -> CommonUiEvent.Toast(
+                App.INSTANCE.getString(R.string.toast_agree_failed, partialChange.errorMessage)
+            )
+
+            is ThreadPartialChange.AddFavorite.Failure -> CommonUiEvent.Toast(
+                partialChange.errorMessage
+            )
+
+            is ThreadPartialChange.RemoveFavorite.Failure -> CommonUiEvent.Toast(
+                partialChange.errorMessage
+            )
+
             else -> null
         }
     }
@@ -161,7 +181,11 @@ class ThreadViewModel @Inject constructor() :
                             .cancelWhenEpochChanges(paginationEpoch, requestEpoch)
                     },
                 intentFlow.filterIsInstance<ThreadUiIntent.LoadMyLatestReply>()
-                    .flatMapConcat { it.producePartialChange() },
+                    .flatMapLatest { intent ->
+                        val requestEpoch = paginationEpoch.value
+                        intent.producePartialChange()
+                            .cancelWhenEpochChanges(paginationEpoch, requestEpoch)
+                    },
                 intentFlow.filterIsInstance<ThreadUiIntent.ToggleImmersiveMode>()
                     .flatMapConcat { it.producePartialChange() },
                 intentFlow.filterIsInstance<ThreadUiIntent.AddFavorite>()

@@ -156,6 +156,10 @@ fun ThreadPage(
         prop1 = ThreadUiState::hasPrevious,
         initial = true
     )
+    val currentPageMin by viewModel.uiState.collectPartialAsState(
+        prop1 = ThreadUiState::currentPageMin,
+        initial = 0
+    )
     val currentPageMax by viewModel.uiState.collectPartialAsState(
         prop1 = ThreadUiState::currentPageMax,
         initial = 0
@@ -260,7 +264,9 @@ fun ThreadPage(
         threadId = threadId,
         isSeeLz = isSeeLz,
         sortType = curSortType,
-        disableAutoRestore = postId != 0L || scrollToReply
+        disableAutoRestore = postId != 0L || scrollToReply,
+        isRefreshing = isRefreshing,
+        latestPostsCount = latestPosts.size,
     )
     val readingProgressState = rememberThreadReadingProgress(
         threadId = threadId,
@@ -287,6 +293,7 @@ fun ThreadPage(
         curSortType = curSortType,
         viewModel = viewModel,
         readingProgressState = readingProgressState,
+        latestPostsCount = latestPosts.size,
     )
 
     val openBottomSheet: () -> Unit = {
@@ -519,6 +526,7 @@ fun ThreadPage(
                         forumId = forumId,
                         curForumId = curForumId,
                         curSortType = curSortType,
+                        currentPageMin = currentPageMin,
                         currentPageMax = currentPageMax,
                         totalPage = totalPage,
                         nextPagePostId = nextPagePostId,

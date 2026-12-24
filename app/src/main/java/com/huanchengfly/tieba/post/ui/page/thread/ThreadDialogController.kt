@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.User
@@ -20,17 +21,22 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+sealed interface DeleteTarget {
+    data object Thread : DeleteTarget
+    data class PostItem(val post: ImmutableHolder<Post>) : DeleteTarget
+}
+
 /**
  * Controller managing interactive dialog states and operations in ThreadPage.
  */
 @Stable
 class ThreadDialogController(
     val threadId: Long,
-    val curForumId: Long?,
-    val curForumName: String?,
-    val curTbs: String?,
-    val author: ImmutableHolder<User>?,
-    val user: ImmutableHolder<User>,
+    val getCurForumId: () -> Long?,
+    val getCurForumName: () -> String?,
+    val getCurTbs: () -> String?,
+    val getAuthor: () -> ImmutableHolder<User>?,
+    val getUser: () -> ImmutableHolder<User>,
     val viewModel: ThreadViewModel,
     val navigator: DestinationsNavigator,
     val coroutineScope: CoroutineScope,
@@ -41,8 +47,11 @@ class ThreadDialogController(
     val bookmarksDialogState: DialogState,
     val searchJumpDialogState: DialogState,
 ) {
+    val curForumId: Long?
+        get() = getCurForumId()
+
     var readFloorBeforeBack by mutableIntStateOf(1)
-    var deletePost by mutableStateOf<ImmutableHolder<Post>?>(null)
+    var deleteTarget by mutableStateOf<DeleteTarget?>(null)
 
     var bookmarkTargetPost by mutableStateOf<Post?>(null)
     var bookmarkInitialNote by mutableStateOf("")
@@ -55,12 +64,12 @@ class ThreadDialogController(
     }
 
     fun openDeleteThread() {
-        deletePost = null
+        deleteTarget = DeleteTarget.Thread
         confirmDeleteDialogState.show()
     }
 
     fun openDeletePost(post: ImmutableHolder<Post>?) {
-        deletePost = post
+        deleteTarget = if (post == null) DeleteTarget.Thread else DeleteTarget.PostItem(post)
         confirmDeleteDialogState.show()
     }
 
@@ -92,30 +101,31 @@ class ThreadDialogController(
     }
 
     fun onDeleteThread() {
-        val forumId = curForumId ?: return
-        val isSelfThread = author?.get { id } == user.get { id }
+        val forumId = getCurForumId() ?: return
+        val isSelfThread = getAuthor()?.get { id } == getUser().get { id }
         viewModel.send(
             ThreadUiIntent.DeleteThread(
                 forumId = forumId,
-                forumName = curForumName.orEmpty(),
+                forumName = getCurForumName().orEmpty(),
                 threadId = threadId,
                 deleteMyThread = isSelfThread,
-                tbs = curTbs
+                tbs = getCurTbs()
             )
         )
     }
 
     fun onDeletePost(postId: Long) {
-        val forumId = curForumId ?: return
-        val isSelfPost = deletePost?.get { author_id } == user.get { id }
+        val forumId = getCurForumId() ?: return
+        val targetPost = (deleteTarget as? DeleteTarget.PostItem)?.post ?: return
+        val isSelfPost = targetPost.get { author_id } == getUser().get { id }
         viewModel.send(
             ThreadUiIntent.DeletePost(
                 forumId = forumId,
-                forumName = curForumName.orEmpty(),
+                forumName = getCurForumName().orEmpty(),
                 threadId = threadId,
                 postId = postId,
                 deleteMyPost = isSelfPost,
-                tbs = curTbs
+                tbs = getCurTbs()
             )
         )
     }
@@ -159,24 +169,25 @@ fun rememberThreadDialogController(
     val bookmarksDialogState = rememberDialogState()
     val searchJumpDialogState = rememberDialogState()
 
+    val currentForumId by rememberUpdatedState(curForumId)
+    val currentForumName by rememberUpdatedState(curForumName)
+    val currentTbs by rememberUpdatedState(curTbs)
+    val currentAuthor by rememberUpdatedState(author)
+    val currentUser by rememberUpdatedState(user)
+
     return remember(
         threadId,
-        curForumId,
-        curForumName,
-        curTbs,
-        author,
-        user,
         viewModel,
         navigator,
         jumpController
     ) {
         ThreadDialogController(
             threadId = threadId,
-            curForumId = curForumId,
-            curForumName = curForumName,
-            curTbs = curTbs,
-            author = author,
-            user = user,
+            getCurForumId = { currentForumId },
+            getCurForumName = { currentForumName },
+            getCurTbs = { currentTbs },
+            getAuthor = { currentAuthor },
+            getUser = { currentUser },
             viewModel = viewModel,
             navigator = navigator,
             coroutineScope = coroutineScope,
@@ -214,7 +225,7 @@ fun ThreadPageDialogContainer(
         lastVisibilityPostId = lastVisibilityPostId,
         onNavUp = { dialogController.navigator.navigateUp() },
         confirmDeleteDialogState = dialogController.confirmDeleteDialogState,
-        deletePost = dialogController.deletePost,
+        deleteTarget = dialogController.deleteTarget,
         curForumId = dialogController.curForumId,
         onDeleteThread = dialogController::onDeleteThread,
         onDeletePost = dialogController::onDeletePost,

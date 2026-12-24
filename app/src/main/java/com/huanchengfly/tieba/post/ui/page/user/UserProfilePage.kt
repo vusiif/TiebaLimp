@@ -127,18 +127,20 @@ fun UserProfilePage(
                     isSelf = isSelf,
                     onBack = { navigator.navigateUp() },
                     onFollow = {
+                        val tbs = account?.tbs ?: return@UserProfileContent
                         viewModel.send(
                             UserProfileUiIntent.Follow(
                                 it.get { portrait },
-                                account!!.tbs,
+                                tbs,
                             )
                         )
                     },
                     onUnfollow = {
+                        val tbs = account?.tbs ?: return@UserProfileContent
                         viewModel.send(
                             UserProfileUiIntent.Unfollow(
                                 it.get { portrait },
-                                account!!.tbs,
+                                tbs,
                             )
                         )
                     }
@@ -238,7 +240,7 @@ private fun UserProfileContentNormal(
         PullToRefreshLayout(
             refreshing = isFakeRefreshing,
             onRefresh = {
-                coroutineScope.emitGlobalEvent(GlobalEvent.Refresh(key = "user_profile"))
+                coroutineScope.emitGlobalEvent(GlobalEvent.Refresh(key = "user_profile_${user.get { id }}"))
                 isFakeRefreshing = true
             }
         ) {
@@ -283,7 +285,7 @@ private fun UserProfileContentNormal(
                         .padding(paddingValues)
                         .nestedScroll(headerNestedScrollConnection)
                 ) {
-                    val pages = remember {
+                    val pages = remember(isSelf) {
                         listOfNotNull(
                             UserProfilePageData(
                                 id = "threads",
@@ -441,7 +443,7 @@ private fun UserProfileContentExpanded(
                         .align(Alignment.TopCenter),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    val pages = remember {
+                    val pages = remember(isSelf) {
                         listOfNotNull(
                             UserProfilePageData(
                                 id = "threads",

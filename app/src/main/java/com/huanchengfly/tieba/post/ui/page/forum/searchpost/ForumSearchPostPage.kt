@@ -71,6 +71,10 @@ fun ForumSearchPostPage(
         prop1 = ForumSearchPostUiState::isLoadingMore,
         initial = false
     )
+    val isLoadMoreError by viewModel.uiState.collectPartialAsState(
+        prop1 = ForumSearchPostUiState::isLoadMoreError,
+        initial = false
+    )
     val currentSortType by viewModel.uiState.collectPartialAsState(
         prop1 = ForumSearchPostUiState::sortType,
         initial = ForumSearchPostSortType.NEWEST
@@ -189,7 +193,20 @@ fun ForumSearchPostPage(
                         ) {
                             LoadMoreLayout(
                                 isLoading = isLoadingMore,
+                                isError = isLoadMoreError,
                                 onLoadMore = {
+                                    viewModel.send(
+                                        ForumSearchPostUiIntent.LoadMore(
+                                            currentKeyword,
+                                            forumName,
+                                            forumId,
+                                            currentPage,
+                                            currentSortType,
+                                            currentFilterType
+                                        )
+                                    )
+                                },
+                                onRetry = {
                                     viewModel.send(
                                         ForumSearchPostUiIntent.LoadMore(
                                             currentKeyword,
@@ -208,32 +225,37 @@ fun ForumSearchPostPage(
                                     data = data,
                                     lazyListState = lazyListState,
                                     onItemClick = {
+                                        val tid = it.tid.toLongOrNull() ?: return@SearchThreadList
                                         if (it.postInfo != null) {
+                                            val cid = it.cid.toLongOrNull() ?: return@SearchThreadList
                                             navigator.navigate(
                                                 SubPostsPageDestination(
-                                                    threadId = it.tid.toLong(),
-                                                    subPostId = it.cid.toLong(),
+                                                    threadId = tid,
+                                                    subPostId = cid,
                                                     loadFromSubPost = true
                                                 )
                                             )
                                         } else if (it.mainPost != null) {
+                                            val pid = it.pid.toLongOrNull() ?: 0L
                                             navigator.navigate(
                                                 ThreadPageDestination(
-                                                    threadId = it.tid.toLong(),
-                                                    postId = it.pid.toLong(),
+                                                    threadId = tid,
+                                                    postId = pid,
                                                     scrollToReply = true,
                                                 )
                                             )
                                         } else {
                                             navigator.navigate(
                                                 ThreadPageDestination(
-                                                    threadId = it.tid.toLong()
+                                                    threadId = tid
                                                 )
                                             )
                                         }
                                     },
                                     onItemUserClick = {
-                                        navigator.navigate(UserProfilePageDestination(it.userId.toLong()))
+                                        it.userId.toLongOrNull()?.let { userId ->
+                                            navigator.navigate(UserProfilePageDestination(userId))
+                                        }
                                     },
                                     onItemForumClick = {
                                         navigator.navigate(

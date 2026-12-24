@@ -243,7 +243,7 @@ fun ThreadSnapshotPage(
                         }
                     }
 
-                    items(data.posts, key = { it.floor }) { post ->
+                    items(data.posts, key = { "${it.floor}_${it.postId}" }) { post ->
                         Card(
                             shape = RoundedCornerShape(10.dp),
                             backgroundColor = ExtendedTheme.colors.card,

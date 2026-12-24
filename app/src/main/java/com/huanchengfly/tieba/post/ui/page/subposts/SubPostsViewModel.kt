@@ -17,7 +17,10 @@ import com.huanchengfly.tieba.post.api.models.protos.renders
 import com.huanchengfly.tieba.post.api.models.protos.updateAgreeStatus
 import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorCode
 import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorMessage
+import com.huanchengfly.tieba.post.App
+import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.BaseViewModel
+import com.huanchengfly.tieba.post.arch.CommonUiEvent
 import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.arch.PartialChange
 import com.huanchengfly.tieba.post.arch.PartialChangeProducer
@@ -33,12 +36,19 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @Stable
@@ -47,23 +57,69 @@ class SubPostsViewModel @Inject constructor() :
     BaseViewModel<SubPostsUiIntent, SubPostsPartialChange, SubPostsUiState, SubPostsUiEvent>() {
     override fun createInitialState() = SubPostsUiState()
 
-    override fun createPartialChangeProducer() = SubPostsPartialChangeProducer
+    override fun createPartialChangeProducer(): PartialChangeProducer<SubPostsUiIntent, SubPostsPartialChange, SubPostsUiState> =
+        SubPostsPartialChangeProducer()
 
     override fun dispatchEvent(partialChange: SubPostsPartialChange): UiEvent? =
         when (partialChange) {
             is SubPostsPartialChange.Load.Success -> SubPostsUiEvent.ScrollToSubPosts
+            is SubPostsPartialChange.DeletePost.Success -> {
+                if (partialChange.subPostId == null) {
+                    CommonUiEvent.NavigateUp
+                } else {
+                    CommonUiEvent.Toast(App.INSTANCE.getString(R.string.toast_delete_success))
+                }
+            }
+
+            is SubPostsPartialChange.DeletePost.Failure -> CommonUiEvent.Toast(
+                App.INSTANCE.getString(R.string.toast_delete_failure, partialChange.errorMessage)
+            )
+
+            is SubPostsPartialChange.Agree.Failure -> CommonUiEvent.Toast(
+                App.INSTANCE.getString(
+                    R.string.toast_agree_failed,
+                    partialChange.throwable.getErrorMessage()
+                )
+            )
+
             else -> null
         }
 
-    object SubPostsPartialChangeProducer :
+    private class SubPostsPartialChangeProducer :
         PartialChangeProducer<SubPostsUiIntent, SubPostsPartialChange, SubPostsUiState> {
+        private val loadEpoch = MutableStateFlow(0L)
+
+        private fun <T> Flow<T>.cancelWhenEpochChanges(
+            epochFlow: StateFlow<Long>,
+            expectedEpoch: Long,
+        ): Flow<T> = channelFlow {
+            if (epochFlow.value != expectedEpoch) return@channelFlow
+            val collectorJob = launch {
+                collect { value ->
+                    if (epochFlow.value == expectedEpoch) send(value)
+                }
+            }
+            val watcherJob = launch {
+                epochFlow.first { it != expectedEpoch }
+                collectorJob.cancel()
+            }
+            collectorJob.join()
+            watcherJob.cancel()
+        }
+
         @OptIn(ExperimentalCoroutinesApi::class)
         override fun toPartialChangeFlow(intentFlow: Flow<SubPostsUiIntent>): Flow<SubPostsPartialChange> =
             merge(
                 intentFlow.filterIsInstance<SubPostsUiIntent.Load>()
-                    .flatMapConcat { it.producePartialChange() },
+                    .flatMapLatest { intent ->
+                        val epoch = loadEpoch.updateAndGet { it + 1 }
+                        intent.producePartialChange().cancelWhenEpochChanges(loadEpoch, epoch)
+                    },
                 intentFlow.filterIsInstance<SubPostsUiIntent.LoadMore>()
-                    .flatMapConcat { it.producePartialChange() },
+                    .flatMapLatest { intent ->
+                        val epoch = loadEpoch.value
+                        intent.producePartialChange().cancelWhenEpochChanges(loadEpoch, epoch)
+                    },
                 intentFlow.filterIsInstance<SubPostsUiIntent.Agree>()
                     .flatMapConcat { it.producePartialChange() },
                 intentFlow.filterIsInstance<SubPostsUiIntent.DeletePost>()
@@ -205,25 +261,29 @@ sealed interface SubPostsPartialChange : PartialChange<SubPostsUiState> {
             when (this) {
                 is Start -> oldState.copy(
                     isRefreshing = true,
-                    isLoadMoreError = false
+                    isLoadMoreError = false,
+                    error = null,
                 )
 
                 is Success -> oldState.copy(
                     isRefreshing = false,
                     isLoadMoreError = false,
+                    error = null,
                     hasMore = hasMore,
                     currentPage = currentPage,
                     totalPage = totalPage,
                     totalCount = totalCount,
+                    anti = anti,
                     forum = forum,
                     thread = thread,
                     post = post,
                     postContentRenders = postContentRenders,
-                    subPosts = subPosts,
+                    subPosts = subPosts.distinctBy { it.id }.toImmutableList(),
                 )
 
                 is Failure -> oldState.copy(
                     isRefreshing = false,
+                    error = throwable.wrapImmutable(),
                 )
             }
 
@@ -260,7 +320,7 @@ sealed interface SubPostsPartialChange : PartialChange<SubPostsUiState> {
                     currentPage = currentPage,
                     totalPage = totalPage,
                     totalCount = totalCount,
-                    subPosts = (oldState.subPosts + subPosts).toImmutableList(),
+                    subPosts = (oldState.subPosts + subPosts).distinctBy { it.id }.toImmutableList(),
                 )
 
                 is Failure -> oldState.copy(
@@ -405,6 +465,7 @@ data class SubPostsUiState(
     val isLoading: Boolean = false,
     val isLoadMoreError: Boolean = false,
     val isRefreshing: Boolean = false,
+    val error: ImmutableHolder<Throwable>? = null,
 
     val hasMore: Boolean = true,
     val currentPage: Int = 1,

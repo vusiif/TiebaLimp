@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.models.protos.topicList.NewTopicList
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
+import com.huanchengfly.tieba.post.arch.getOrNull
 import com.huanchengfly.tieba.post.arch.pageViewModel
 import com.huanchengfly.tieba.post.ui.common.theme.compose.BebasFontFamily
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
@@ -49,15 +50,18 @@ import com.huanchengfly.tieba.post.ui.common.theme.compose.White
 import com.huanchengfly.tieba.post.ui.common.theme.compose.Yellow
 import com.huanchengfly.tieba.post.ui.common.theme.compose.pullRefreshIndicator
 import com.huanchengfly.tieba.post.ui.widgets.compose.BackNavigationIcon
+import com.huanchengfly.tieba.post.ui.widgets.compose.ErrorScreen
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.NetworkImage
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
+import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.LazyListImagePreloadEffect
 import com.huanchengfly.tieba.post.utils.StringUtil.getShortNumString
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 private fun TopicImage(
@@ -169,7 +173,11 @@ fun HotTopicListPage(
     )
     val topicList by viewModel.uiState.collectPartialAsState(
         prop1 = HotTopicListUiState::topicList,
-        initial = emptyList()
+        initial = persistentListOf()
+    )
+    val error by viewModel.uiState.collectPartialAsState(
+        prop1 = HotTopicListUiState::error,
+        initial = null
     )
     MyScaffold(
         backgroundColor = Color.Transparent,
@@ -200,49 +208,59 @@ fun HotTopicListPage(
             extractUrls = { listOfNotNull(it.topic_image) }
         )
 
-        Box(
+        StateScreen(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(contentPaddings)
-                .pullRefresh(pullRefreshState)
+                .padding(contentPaddings),
+            isEmpty = topicList.isEmpty(),
+            isError = error != null && topicList.isEmpty(),
+            isLoading = isRefreshing,
+            onReload = { viewModel.send(HotTopicListUiIntent.Load) },
+            errorScreen = { ErrorScreen(error = error.getOrNull()) }
         ) {
-            MyLazyColumn(
-                state = lazyListState,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(16.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pullRefresh(pullRefreshState)
             ) {
-                itemsIndexed(
-                    items = topicList,
-                    key = { _, item -> item.topic_id },
-                ) { index, item ->
-                    if (index < 3) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            TopicImage(index = index, imageUri = item.topic_image)
-                            TopicBody(index = index, item = item)
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            TopicImage(index = index, imageUri = item.topic_image)
-                            TopicBody(index = index, item = item)
+                MyLazyColumn(
+                    state = lazyListState,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(16.dp)
+                ) {
+                    itemsIndexed(
+                        items = topicList,
+                        key = { _, item -> item.topic_id },
+                    ) { index, item ->
+                        if (index < 3) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                TopicImage(index = index, imageUri = item.topic_image)
+                                TopicBody(index = index, item = item)
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                TopicImage(index = index, imageUri = item.topic_image)
+                                TopicBody(index = index, item = item)
+                            }
                         }
                     }
                 }
-            }
 
-            PullRefreshIndicator(
-                refreshing = isRefreshing,
-                state = pullRefreshState,
-                modifier = Modifier.align(Alignment.TopCenter),
-                backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
-                contentColor = ExtendedTheme.colors.primary,
-            )
+                PullRefreshIndicator(
+                    refreshing = isRefreshing,
+                    state = pullRefreshState,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
+                    contentColor = ExtendedTheme.colors.primary,
+                )
+            }
         }
     }
 }

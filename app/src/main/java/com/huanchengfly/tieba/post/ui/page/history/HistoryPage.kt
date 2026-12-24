@@ -3,6 +3,7 @@ package com.huanchengfly.tieba.post.ui.page.history
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.Icon
@@ -47,7 +48,9 @@ import com.huanchengfly.tieba.post.utils.ReplyOutboxCoordinator
 import com.ramcosta.composedestinations.annotation.DeepLink
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Destination(
@@ -95,7 +98,9 @@ fun HistoryPage(
                                         draftsRefreshSignal++
                                     }
                                     else -> {
-                                        HistoryUtil.deleteAll()
+                                        withContext(Dispatchers.IO) {
+                                            HistoryUtil.deleteAll()
+                                        }
                                         emitGlobalEvent(HistoryListUiEvent.DeleteAll)
                                     }
                                 }
@@ -162,11 +167,13 @@ fun HistoryPage(
                 }
             )
         }
-    ) {
+    ) { paddingValues ->
         ProvideNavigator(navigator = navigator) {
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
                 key = { it },
                 verticalAlignment = Alignment.Top,
                 userScrollEnabled = true,

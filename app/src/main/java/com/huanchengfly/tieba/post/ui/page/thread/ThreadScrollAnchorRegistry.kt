@@ -130,6 +130,8 @@ fun ThreadScrollAnchorEffect(
     isSeeLz: Boolean,
     sortType: Int,
     disableAutoRestore: Boolean,
+    isRefreshing: Boolean = false,
+    latestPostsCount: Int = 0,
 ) {
     val anchorKey = remember(threadId, isSeeLz, sortType) {
         ThreadAnchorKey(threadId, isSeeLz, sortType)
@@ -137,13 +139,19 @@ fun ThreadScrollAnchorEffect(
     var restoredForKey by remember(anchorKey) { mutableStateOf(false) }
     val currentData by rememberUpdatedState(data)
     val currentHasPrevious by rememberUpdatedState(hasPrevious)
+    val currentIsRefreshing by rememberUpdatedState(isRefreshing)
+    val currentLatestPostsCount by rememberUpdatedState(latestPostsCount)
 
-    LaunchedEffect(anchorKey, data.isNotEmpty(), disableAutoRestore) {
-        if (restoredForKey || disableAutoRestore || data.isEmpty()) return@LaunchedEffect
+    LaunchedEffect(anchorKey, data.isNotEmpty(), disableAutoRestore, isRefreshing) {
+        if (restoredForKey || disableAutoRestore || isRefreshing || data.isEmpty()) return@LaunchedEffect
         val saved = ThreadScrollAnchorRegistry.get(anchorKey)
         restoredForKey = true
         if (saved != null) {
-            val baseOffset = 2 + (if (currentHasPrevious) 1 else 0)
+            val baseOffset = computeThreadListBaseOffset(
+                hasPrevious = currentHasPrevious,
+                curSortType = sortType,
+                latestPostsCount = currentLatestPostsCount
+            )
             val totalItems = baseOffset + data.size + 1
             val target = ThreadScrollAnchorResolver.resolveTargetPosition(
                 anchor = saved,
@@ -162,7 +170,7 @@ fun ThreadScrollAnchorEffect(
             .distinctUntilChanged()
             .filter { !it }
             .collect {
-                if (currentData.isNotEmpty()) {
+                if (!currentIsRefreshing && currentData.isNotEmpty()) {
                     ThreadScrollAnchorRegistry.save(anchorKey, captureAnchor(lazyListState))
                 }
             }
@@ -170,7 +178,7 @@ fun ThreadScrollAnchorEffect(
 
     DisposableEffect(anchorKey) {
         onDispose {
-            if (currentData.isNotEmpty()) {
+            if (!currentIsRefreshing && currentData.isNotEmpty()) {
                 ThreadScrollAnchorRegistry.save(anchorKey, captureAnchor(lazyListState))
             }
         }

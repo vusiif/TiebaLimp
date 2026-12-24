@@ -552,15 +552,18 @@ sealed interface ThreadPartialChange : PartialChange<ThreadUiState> {
         override fun reduce(oldState: ThreadUiState): ThreadUiState {
             return when (this) {
                 is Start -> oldState.copy(
-                    data = oldState.data.updateAgreeStatus(postId, if (hasAgree) 1 else 0)
+                    data = oldState.data.updateAgreeStatus(postId, if (hasAgree) 1 else 0),
+                    latestPosts = oldState.latestPosts.updateAgreeStatus(postId, if (hasAgree) 1 else 0)
                 )
 
                 is Success -> oldState.copy(
-                    data = oldState.data.updateAgreeStatus(postId, if (hasAgree) 1 else 0)
+                    data = oldState.data.updateAgreeStatus(postId, if (hasAgree) 1 else 0),
+                    latestPosts = oldState.latestPosts.updateAgreeStatus(postId, if (hasAgree) 1 else 0)
                 )
 
                 is Failure -> oldState.copy(
-                    data = oldState.data.updateAgreeStatus(postId, if (hasAgree) 1 else 0)
+                    data = oldState.data.updateAgreeStatus(postId, if (hasAgree) 1 else 0),
+                    latestPosts = oldState.latestPosts.updateAgreeStatus(postId, if (hasAgree) 1 else 0)
                 )
             }
         }
@@ -587,13 +590,17 @@ sealed interface ThreadPartialChange : PartialChange<ThreadUiState> {
         override fun reduce(oldState: ThreadUiState): ThreadUiState = when (this) {
             is Success -> {
                 val deletedPostIndex = oldState.data.indexOfFirst { it.post.get { id } == postId }
-                if (deletedPostIndex >= 0) {
-                    oldState.copy(
-                        data = oldState.data.removeAt(deletedPostIndex),
-                    )
+                val newData = if (deletedPostIndex >= 0) {
+                    oldState.data.removeAt(deletedPostIndex)
                 } else {
-                    oldState
+                    oldState.data
                 }
+                val newLatest = oldState.latestPosts.filterNot { it.post.get { id } == postId }
+                    .toImmutableList()
+                oldState.copy(
+                    data = newData,
+                    latestPosts = newLatest,
+                )
             }
 
             is Failure -> oldState

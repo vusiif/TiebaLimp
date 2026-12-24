@@ -91,6 +91,10 @@ fun UserPostPage(
         prop1 = UserPostUiState::isLoadingMore,
         initial = false
     )
+    val isLoadMoreError by viewModel.uiState.collectPartialAsState(
+        prop1 = UserPostUiState::isLoadMoreError,
+        initial = false
+    )
     val error by viewModel.uiState.collectPartialAsState(
         prop1 = UserPostUiState::error,
         initial = null
@@ -120,7 +124,7 @@ fun UserPostPage(
     }
 
     onGlobalEvent<GlobalEvent.Refresh>(
-        filter = { it.key == "user_profile" }
+        filter = { it.key == "user_profile_$uid" }
     ) {
         viewModel.send(UserPostUiIntent.Refresh(uid, isThread))
     }
@@ -217,7 +221,11 @@ fun UserPostPage(
         Box(modifier = pullRefreshModifier) {
             LoadMoreLayout(
                 isLoading = isLoadingMore,
+                isError = isLoadMoreError,
                 onLoadMore = {
+                    viewModel.send(UserPostUiIntent.LoadMore(uid, isThread, currentPage))
+                },
+                onRetry = {
                     viewModel.send(UserPostUiIntent.LoadMore(uid, isThread, currentPage))
                 },
                 loadEnd = !hasMore,

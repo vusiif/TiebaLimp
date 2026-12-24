@@ -95,7 +95,7 @@ class ForumSearchPostViewModel @Inject constructor() :
                 emit(ForumSearchPostPartialChange.Init.Success(searchHistories))
             }.catch {
                 emit(ForumSearchPostPartialChange.Init.Failure(it))
-            }
+            }.flowOn(Dispatchers.IO)
 
         @OptIn(ExperimentalCoroutinesApi::class)
         private fun ForumSearchPostUiIntent.Refresh.producePartialChange(): Flow<ForumSearchPostPartialChange.Refresh> =
@@ -156,7 +156,7 @@ class ForumSearchPostViewModel @Inject constructor() :
                 emit(ForumSearchPostPartialChange.DeleteHistory.Success(id))
             }.catch {
                 emit(ForumSearchPostPartialChange.DeleteHistory.Failure(it))
-            }
+            }.flowOn(Dispatchers.IO)
 
         private fun produceClearHistoryPartialChange(): Flow<ForumSearchPostPartialChange.ClearHistory> =
             flow<ForumSearchPostPartialChange.ClearHistory> {
@@ -164,7 +164,7 @@ class ForumSearchPostViewModel @Inject constructor() :
                 emit(ForumSearchPostPartialChange.ClearHistory.Success)
             }.catch {
                 emit(ForumSearchPostPartialChange.ClearHistory.Failure(it))
-            }
+            }.flowOn(Dispatchers.IO)
     }
 }
 
@@ -226,6 +226,7 @@ sealed interface ForumSearchPostPartialChange : PartialChange<ForumSearchPostUiS
                     oldState.copy(
                         isRefreshing = true,
                         isLoadingMore = false,
+                        isLoadMoreError = false,
                         error = null,
                         searchHistories = newSearchHistories.toImmutableList(),
                         keyword = keyword,
@@ -237,6 +238,7 @@ sealed interface ForumSearchPostPartialChange : PartialChange<ForumSearchPostUiS
                 is Success -> oldState.copy(
                     isRefreshing = false,
                     isLoadingMore = false,
+                    isLoadMoreError = false,
                     error = null,
                     currentPage = 1,
                     hasMore = hasMore,
@@ -279,12 +281,14 @@ sealed interface ForumSearchPostPartialChange : PartialChange<ForumSearchPostUiS
                 is Start -> oldState.copy(
                     isRefreshing = false,
                     isLoadingMore = true,
+                    isLoadMoreError = false,
                     error = null,
                 )
 
                 is Success -> oldState.copy(
                     isRefreshing = false,
                     isLoadingMore = false,
+                    isLoadMoreError = false,
                     error = null,
                     currentPage = page,
                     hasMore = hasMore,
@@ -294,7 +298,7 @@ sealed interface ForumSearchPostPartialChange : PartialChange<ForumSearchPostUiS
                 is Failure -> oldState.copy(
                     isRefreshing = false,
                     isLoadingMore = false,
-                    error = error.wrapImmutable()
+                    isLoadMoreError = true,
                 )
             }
 
@@ -353,6 +357,7 @@ sealed interface ForumSearchPostPartialChange : PartialChange<ForumSearchPostUiS
 data class ForumSearchPostUiState(
     val isRefreshing: Boolean = true,
     val isLoadingMore: Boolean = false,
+    val isLoadMoreError: Boolean = false,
     val error: ImmutableHolder<Throwable>? = null,
     val searchHistories: ImmutableList<SearchPostHistory> = persistentListOf(),
     val currentPage: Int = 1,

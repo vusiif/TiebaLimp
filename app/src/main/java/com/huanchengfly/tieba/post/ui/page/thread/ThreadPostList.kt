@@ -124,6 +124,7 @@ fun ThreadPostList(
     highlightedFloor: Int,
     isSeeLz: Boolean,
     curSortType: Int,
+    currentPageMin: Int = 0,
     currentPageMax: Int,
     latestPosts: ImmutableList<PostItemData>,
     hasPrevious: Boolean,
@@ -146,7 +147,11 @@ fun ThreadPostList(
     onMenuDeleteClick: (Post) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val headerOffset = (if (firstPost != null) 1 else 0) + 1 + (if (hasPrevious) 1 else 0)
+    val headerOffset = computeThreadListBaseOffset(
+        hasPrevious = hasPrevious,
+        curSortType = curSortType,
+        latestPostsCount = latestPosts.size
+    )
     LazyListImagePreloadEffect(
         state = lazyListState,
         items = data,
@@ -225,7 +230,7 @@ fun ThreadPostList(
                             .clickable {
                                 val firstPostId = data.firstOrNull()?.id ?: return@clickable
                                 onLoadPrevious(
-                                    max(currentPageMax - 1, 1),
+                                    max(currentPageMin - 1, 1),
                                     firstPostId,
                                     data.map { it.id }
                                 )

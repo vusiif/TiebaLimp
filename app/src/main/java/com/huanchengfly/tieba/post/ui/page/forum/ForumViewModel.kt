@@ -105,14 +105,17 @@ class ForumViewModel @Inject constructor() :
                         signResultBean.userInfo.levelName != null &&
                         signResultBean.userInfo.allLevelInfo.isNotEmpty()
                     ) {
-                        val levelUpScore = signResultBean.userInfo.levelUpScore.toInt()
+                        val levelUpScore = signResultBean.userInfo.levelUpScore.toIntOrNull() ?: 0
+                        val levelId = signResultBean.userInfo.allLevelInfo
+                            .lastOrNull { (it.score.toIntOrNull() ?: Int.MAX_VALUE) < levelUpScore }
+                            ?.id?.toIntOrNull() ?: 0
                         ForumPartialChange.SignIn.Success(
-                            signResultBean.userInfo.signBonusPoint.toInt(),
+                            signResultBean.userInfo.signBonusPoint.toIntOrNull() ?: 0,
                             levelUpScore,
-                            signResultBean.userInfo.contSignNum.toInt(),
-                            signResultBean.userInfo.userSignRank.toInt(),
-                            signResultBean.userInfo.isSignIn.toInt(),
-                            signResultBean.userInfo.allLevelInfo.last { it.score.toInt() < levelUpScore }.id.toInt(),
+                            signResultBean.userInfo.contSignNum.toIntOrNull() ?: 0,
+                            signResultBean.userInfo.userSignRank.toIntOrNull() ?: 0,
+                            signResultBean.userInfo.isSignIn.toIntOrNull() ?: 0,
+                            levelId,
                             signResultBean.userInfo.levelName
                         )
                     } else ForumPartialChange.SignIn.Failure(NullPointerException("未知错误"))
@@ -237,11 +240,11 @@ sealed interface ForumPartialChange : PartialChange<ForumUiState> {
                 forum = oldState.forum?.getImmutable {
                     copy(
                         is_like = 1,
-                        cur_score = data.info.curScore.toInt(),
-                        levelup_score = data.info.levelUpScore.toInt(),
-                        user_level = data.info.levelId.toInt(),
+                        cur_score = data.info.curScore.toIntOrNull() ?: cur_score,
+                        levelup_score = data.info.levelUpScore.toIntOrNull() ?: levelup_score,
+                        user_level = data.info.levelId.toIntOrNull() ?: user_level,
                         level_name = data.info.levelName,
-                        member_num = data.info.memberSum.toInt()
+                        member_num = data.info.memberSum.toIntOrNull() ?: member_num
                     )
                 }
             )
@@ -304,11 +307,11 @@ sealed interface ForumUiEvent : UiEvent {
     }
 
     sealed interface Unlike : ForumUiEvent {
-        object Success : Like
+        object Success : Unlike
 
         data class Failure(
             val errorCode: Int,
             val errorMsg: String,
-        ) : Like
+        ) : Unlike
     }
 }

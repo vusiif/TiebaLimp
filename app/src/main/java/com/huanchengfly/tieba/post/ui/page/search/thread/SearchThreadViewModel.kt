@@ -85,9 +85,10 @@ sealed interface SearchThreadUiIntent : UiIntent {
 sealed interface SearchThreadPartialChange : PartialChange<SearchThreadUiState> {
     sealed class Refresh : SearchThreadPartialChange {
         override fun reduce(oldState: SearchThreadUiState): SearchThreadUiState = when (this) {
-            Start -> oldState.copy(isRefreshing = true, error = null)
+            Start -> oldState.copy(isRefreshing = true, isLoadMoreError = false, error = null)
             is Success -> oldState.copy(
                 isRefreshing = false,
+                isLoadMoreError = false,
                 error = null,
                 data = data.toImmutableList(),
                 currentPage = 1,
@@ -112,16 +113,17 @@ sealed interface SearchThreadPartialChange : PartialChange<SearchThreadUiState> 
 
     sealed class LoadMore : SearchThreadPartialChange {
         override fun reduce(oldState: SearchThreadUiState): SearchThreadUiState = when (this) {
-            Start -> oldState.copy(isLoadingMore = true, error = null)
+            Start -> oldState.copy(isLoadingMore = true, isLoadMoreError = false, error = null)
             is Success -> oldState.copy(
                 isLoadingMore = false,
+                isLoadMoreError = false,
                 error = null,
                 data = (oldState.data + data).toImmutableList(),
                 currentPage = page,
                 hasMore = hasMore
             )
 
-            is Failure -> oldState.copy(isLoadingMore = false, error = error.wrapImmutable())
+            is Failure -> oldState.copy(isLoadingMore = false, isLoadMoreError = true)
         }
 
         data object Start : LoadMore()
@@ -138,6 +140,7 @@ sealed interface SearchThreadPartialChange : PartialChange<SearchThreadUiState> 
 data class SearchThreadUiState(
     val isRefreshing: Boolean = true,
     val isLoadingMore: Boolean = false,
+    val isLoadMoreError: Boolean = false,
     val error: ImmutableHolder<Throwable>? = null,
     val currentPage: Int = 1,
     val hasMore: Boolean = true,

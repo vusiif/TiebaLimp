@@ -25,9 +25,11 @@ import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.SubPostList
 import com.huanchengfly.tieba.post.api.models.protos.User
+import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.onEvent
+import com.huanchengfly.tieba.post.arch.onGlobalEvent
 import com.huanchengfly.tieba.post.arch.pageViewModel
 import com.huanchengfly.tieba.post.arch.wrapImmutable
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
@@ -40,6 +42,7 @@ import com.huanchengfly.tieba.post.ui.page.reply.ReplyArgs
 import com.huanchengfly.tieba.post.ui.page.reply.ReplyDialog
 import com.huanchengfly.tieba.post.ui.page.thread.PostCard
 import com.huanchengfly.tieba.post.ui.widgets.compose.ConfirmDialog
+import com.huanchengfly.tieba.post.ui.widgets.compose.ErrorScreen
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.LoadMoreLayout
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
@@ -144,6 +147,10 @@ internal fun SubPostsContent(
         prop1 = SubPostsUiState::isLoadMoreError,
         initial = false
     )
+    val error by viewModel.uiState.collectPartialAsState(
+        prop1 = SubPostsUiState::error,
+        initial = null
+    )
     val anti by viewModel.uiState.collectPartialAsState(
         prop1 = SubPostsUiState::anti,
         initial = null
@@ -184,8 +191,13 @@ internal fun SubPostsContent(
     val lazyListState = rememberLazyListState()
 
     viewModel.onEvent<SubPostsUiEvent.ScrollToSubPosts> {
-        delay(20)
-        lazyListState.scrollToItem(2 + subPosts.indexOfFirst { it.id == subPostId })
+        if (subPostId > 0L) {
+            delay(20)
+            val targetIndex = subPosts.indexOfFirst { it.id == subPostId }
+            if (targetIndex >= 0) {
+                lazyListState.scrollToItem(2 + targetIndex)
+            }
+        }
     }
 
     val confirmDeleteDialogState = rememberDialogState()
@@ -239,18 +251,18 @@ internal fun SubPostsContent(
         ReplyDialog(args = currentReplyArgs!!, state = replyDialogState)
     }
 
-//    onGlobalEvent<GlobalEvent.ReplySuccess>(
-//        filter = { it.threadId == threadId && it.postId == postId }
-//    ) { event ->
-//        viewModel.send(
-//            SubPostsUiIntent.Load(
-//                forumId,
-//                threadId,
-//                postId,
-//                subPostId.takeIf { loadFromSubPost } ?: 0L
-//            )
-//        )
-//    }
+    onGlobalEvent<GlobalEvent.ReplySuccess>(
+        filter = { it.threadId == threadId && it.postId == postId }
+    ) {
+        viewModel.send(
+            SubPostsUiIntent.Load(
+                forumId,
+                threadId,
+                postId,
+                subPostId.takeIf { loadFromSubPost } ?: 0L
+            )
+        )
+    }
 
     fun showReplyDialog(args: ReplyArgs) {
         currentReplyArgs = args
@@ -259,9 +271,25 @@ internal fun SubPostsContent(
 
     StateScreen(
         modifier = Modifier.fillMaxSize(),
-        isEmpty = subPosts.isEmpty(),
-        isError = false,
-        isLoading = isRefreshing
+        isEmpty = post == null && subPosts.isEmpty(),
+        isError = error != null && post == null,
+        isLoading = isRefreshing,
+        onReload = {
+            viewModel.send(
+                SubPostsUiIntent.Load(
+                    forumId,
+                    threadId,
+                    postId,
+                    subPostId.takeIf { loadFromSubPost } ?: 0L
+                )
+            )
+        },
+        errorScreen = {
+            error?.let {
+                val (e) = it
+                ErrorScreen(error = e)
+            }
+        }
     ) {
         MyScaffold(
             modifier = Modifier.fillMaxSize(),

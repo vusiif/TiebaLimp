@@ -4,14 +4,14 @@ import androidx.compose.ui.graphics.Color
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedColors
 import com.huanchengfly.tieba.post.ui.common.theme.compose.clearDynamicTonalPaletteCache
 import com.huanchengfly.tieba.post.ui.common.theme.compose.clearThemeColorsCache
-import com.huanchengfly.tieba.post.ui.common.theme.compose.getColorPalette
+import com.huanchengfly.tieba.post.ui.common.theme.compose.getColorScheme
 import com.huanchengfly.tieba.post.ui.common.theme.compose.isDynamicTonalPaletteCached
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -34,7 +34,7 @@ class ThemeOptimizationTest {
     }
 
     @Test
-    fun testMaterialColorsCacheMemoization() {
+    fun testMaterialColorSchemeCacheMemoization() {
         val testColors = ExtendedColors(
             theme = "test_custom_theme",
             isNightMode = false,
@@ -45,31 +45,34 @@ class ThemeOptimizationTest {
             background = Color(0xFFF5F5F5),
             text = Color(0xFF212121),
             card = Color.White,
+            chip = Color(0xFFEEEEEE),
+            onChip = Color(0xFF424242),
         )
 
-        // 1. First lookup builds the Material Colors
-        val palette1 = getColorPalette(darkTheme = false, extendedColors = testColors)
-        assertNotNull(palette1)
-        assertEquals(testColors.accent, palette1.primary)
-        assertEquals(testColors.primary, palette1.secondary)
-        assertFalse(palette1.isLight.not()) // Light colors
+        // 1. First lookup builds the Material 3 ColorScheme
+        val scheme1 = getColorScheme(darkTheme = false, extendedColors = testColors)
+        assertNotNull(scheme1)
+        assertEquals(testColors.accent, scheme1.primary)
+        assertEquals(testColors.primary, scheme1.secondary)
+        assertEquals(testColors.background, scheme1.background)
+        assertEquals(testColors.card, scheme1.surface)
 
         // 2. Second lookup must return the EXACT cached singleton from materialColorsCache
-        val palette2 = getColorPalette(darkTheme = false, extendedColors = testColors)
-        assertSame(palette1, palette2)
+        val scheme2 = getColorScheme(darkTheme = false, extendedColors = testColors)
+        assertSame(scheme1, scheme2)
 
-        // 3. Dark theme lookup
-        val darkPalette1 = getColorPalette(darkTheme = true, extendedColors = testColors)
-        assertNotNull(darkPalette1)
-        assertTrue(darkPalette1.isLight.not()) // Dark colors
+        // 3. Dark theme lookup produces a distinct cached dark ColorScheme
+        val darkScheme1 = getColorScheme(darkTheme = true, extendedColors = testColors)
+        assertNotNull(darkScheme1)
+        assertNotEquals(scheme1.secondaryContainer, darkScheme1.secondaryContainer)
 
-        val darkPalette2 = getColorPalette(darkTheme = true, extendedColors = testColors)
-        assertSame(darkPalette1, darkPalette2)
+        val darkScheme2 = getColorScheme(darkTheme = true, extendedColors = testColors)
+        assertSame(darkScheme1, darkScheme2)
 
         // 4. Cache clear invalidates
         clearThemeColorsCache()
-        val paletteAfterClear = getColorPalette(darkTheme = false, extendedColors = testColors)
-        assertNotNull(paletteAfterClear)
+        val schemeAfterClear = getColorScheme(darkTheme = false, extendedColors = testColors)
+        assertNotNull(schemeAfterClear)
     }
 
     @Test

@@ -3,9 +3,8 @@ package com.huanchengfly.tieba.post.ui.common.prefs.widgets
 import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,7 +46,6 @@ import kotlinx.coroutines.launch
  * @param enabled If false, this Pref cannot be clicked.
  */
 @ExperimentalComposeUiApi
-@ExperimentalMaterialApi
 @Composable
 fun EditTextPref(
     key: String,
@@ -59,8 +57,8 @@ fun EditTextPref(
     defaultValue: String = "",
     onValueSaved: ((String) -> Unit) = {},
     onValueChange: ((String) -> Unit) = {},
-    dialogBackgroundColor: Color = MaterialTheme.colors.background,
-    textColor: Color = MaterialTheme.colors.onBackground,
+    dialogBackgroundColor: Color = MaterialTheme.colorScheme.background,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     leadingIcon: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
 ) {
@@ -188,7 +186,7 @@ fun EditTextPref(
 //                            modifier = Modifier.padding(end = 16.dp),
 //                            onClick = { showDialog = false }
 //                        ) {
-//                            Text("Cancel", style = MaterialTheme.typography.body1)
+//                            Text("Cancel", style = MaterialTheme.typography.bodyLarge)
 //                        }
 //
 //                        TextButton(
@@ -198,7 +196,7 @@ fun EditTextPref(
 //                                showDialog = false
 //                            }
 //                        ) {
-//                            Text("Save", style = MaterialTheme.typography.body1)
+//                            Text("Save", style = MaterialTheme.typography.bodyLarge)
 //                        }
 //                    }
 //
@@ -217,14 +215,14 @@ fun DialogHeader(dialogTitle: String?, dialogMessage: String?) {
         dialogTitle.ifNotNullThen {
             Text(
                 text = dialogTitle!!,
-                style = MaterialTheme.typography.h6
+                style = MaterialTheme.typography.titleLarge
             )
         }?.invoke()
 
         dialogMessage.ifNotNullThen {
             Text(
                 text = dialogMessage!!,
-                style = MaterialTheme.typography.subtitle1
+                style = MaterialTheme.typography.titleMedium
             )
         }?.invoke()
     }

@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Icon
-import androidx.compose.material.LocalContentAlpha
+import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.UiComposable
@@ -72,21 +70,20 @@ fun <ItemValue> ListSinglePicker(
                 ProvideContentColor(
                     color = if (selected) colors.selectedItemColor(enabled).value else colors.itemColor(
                         enabled
-                    ).value
+                    ).value,
+                    alpha = 1f,
                 ) {
-                    CompositionLocalProvider(LocalContentAlpha provides 1f) {
-                        TextWithMinWidth(
-                            text = itemTitles[it],
-                            modifier = Modifier.weight(1f),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            minLength = itemTitleMaxWidth
-                        )
-                        if (selectedPosition == it) {
-                            Box(modifier = Modifier.align(Alignment.CenterVertically)) {
-                                ProvideContentColor(color = colors.selectedItemColor(enabled = enabled).value) {
-                                    selectedIndicator()
-                                }
+                    TextWithMinWidth(
+                        text = itemTitles[it],
+                        modifier = Modifier.weight(1f),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        minLength = itemTitleMaxWidth
+                    )
+                    if (selectedPosition == it) {
+                        Box(modifier = Modifier.align(Alignment.CenterVertically)) {
+                            ProvideContentColor(color = colors.selectedItemColor(enabled = enabled).value) {
+                                selectedIndicator()
                             }
                         }
                     }

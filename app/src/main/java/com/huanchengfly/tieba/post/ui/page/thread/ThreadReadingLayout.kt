@@ -1,14 +1,9 @@
 package com.huanchengfly.tieba.post.ui.page.thread
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ScaffoldState
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.PullRefreshState
-import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,8 +21,6 @@ import com.huanchengfly.tieba.post.api.models.protos.User
 import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.arch.wrapImmutable
 import com.huanchengfly.tieba.post.ui.common.PbContentRender
-import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
-import com.huanchengfly.tieba.post.ui.common.theme.compose.pullRefreshIndicator
 import com.huanchengfly.tieba.post.ui.page.destinations.CopyTextDialogPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.ReplyPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.SubPostsSheetPageDestination
@@ -37,6 +30,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.ResumeReadingPill
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadGalleryImage
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadGalleryView
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadSearchHit
+import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
@@ -46,7 +40,6 @@ import kotlinx.coroutines.launch
  * Hosts gallery mode (ThreadGalleryView) or list mode (LoadMoreLayout + ThreadPostList),
  * pull-to-refresh indicator, resume reading pill, and search floating bar.
  */
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun ThreadReadingLayout(
     lazyListState: LazyListState,
@@ -82,7 +75,7 @@ fun ThreadReadingLayout(
     antiTbs: String?,
     viewModel: ThreadViewModel,
     navigator: DestinationsNavigator,
-    pullRefreshState: PullRefreshState,
+    onPullRefresh: () -> Unit,
     enablePullRefresh: Boolean,
     readingProgressState: ThreadReadingProgressState,
     activeSearchKeyword: String,
@@ -96,17 +89,18 @@ fun ThreadReadingLayout(
     onDeletePost: (ImmutableHolder<Post>?) -> Unit,
     onExitGalleryMode: () -> Unit,
     onPendingScrollToPost: (Long) -> Unit,
-    scaffoldState: ScaffoldState,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val resources = LocalResources.current
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .pullRefresh(state = pullRefreshState, enabled = enablePullRefresh)
+    TiebaPullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onPullRefresh,
+        enabled = enablePullRefresh,
+        modifier = modifier.fillMaxSize(),
     ) {
         if (isGalleryMode) {
             ThreadGalleryView(
@@ -162,7 +156,7 @@ fun ThreadReadingLayout(
                         }
                     }
                     coroutineScope.launch {
-                        scaffoldState.snackbarHostState.showSnackbar(
+                        snackbarHostState.showSnackbar(
                             String.format(resources.getString(R.string.toast_jump_to_floor), floor)
                         )
                     }
@@ -400,14 +394,6 @@ fun ThreadReadingLayout(
                 )
             }
         }
-
-        PullRefreshIndicator(
-            refreshing = isRefreshing,
-            state = pullRefreshState,
-            modifier = Modifier.align(Alignment.TopCenter),
-            backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
-            contentColor = ExtendedTheme.colors.primary,
-        )
 
         ResumeReadingPill(
             visible = readingProgressState.showResumePill && !isGalleryMode,

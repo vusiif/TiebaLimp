@@ -19,11 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Check
@@ -87,7 +87,7 @@ fun VoteCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = ExtendedTheme.colors.floorCard,
-        elevation = 0.dp
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -108,7 +108,7 @@ fun VoteCard(
                 )
                 Text(
                     text = currentPollInfo.title.ifBlank { stringResource(R.string.title_vote) },
-                    style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = ExtendedTheme.colors.text,
                     modifier = Modifier.weight(1f)
                 )
@@ -143,7 +143,7 @@ fun VoteCard(
                         currentPollInfo.total_num,
                         currentPollInfo.total_poll
                     ),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary
                 )
             }
@@ -297,7 +297,7 @@ private fun VotedOptionRow(
             }
             Text(
                 text = option.text,
-                style = MaterialTheme.typography.body2.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = if (isMyChoice) FontWeight.Bold else FontWeight.Normal
                 ),
                 color = ExtendedTheme.colors.text,
@@ -305,7 +305,7 @@ private fun VotedOptionRow(
             )
             Text(
                 text = stringResource(R.string.tip_vote_option_stat, option.num, percentage),
-                style = MaterialTheme.typography.caption.copy(
+                style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = if (isMyChoice) FontWeight.Bold else FontWeight.Normal
                 ),
                 color = if (isMyChoice) ExtendedTheme.colors.primary else ExtendedTheme.colors.textSecondary
@@ -358,7 +358,7 @@ private fun SelectableOptionRow(
             )
             Text(
                 text = option.text,
-                style = MaterialTheme.typography.body2.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal
                 ),
                 color = if (isSelected) ExtendedTheme.colors.primary else ExtendedTheme.colors.text,

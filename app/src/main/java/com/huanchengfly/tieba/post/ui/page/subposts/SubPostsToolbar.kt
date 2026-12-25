@@ -1,9 +1,9 @@
 package com.huanchengfly.tieba.post.ui.page.subposts
 
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -31,7 +31,7 @@ fun SubPostsToolbar(
                     )
                 } ?: stringResource(id = R.string.title_sub_posts_default),
                 fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.h6
+                style = MaterialTheme.typography.titleLarge
             )
         },
         navigationIcon = {

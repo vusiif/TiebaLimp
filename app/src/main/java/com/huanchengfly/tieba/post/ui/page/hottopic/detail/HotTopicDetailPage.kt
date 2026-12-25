@@ -16,13 +16,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -58,6 +55,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.NetworkImage
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
+import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.StringUtil.getShortNumString
@@ -67,7 +65,6 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
-@OptIn(ExperimentalMaterialApi::class)
 @Destination<RootGraph>
 @Composable
 fun HotTopicDetailPage(
@@ -130,7 +127,7 @@ fun HotTopicDetailPage(
                     Text(
                         text = effectiveTitle.ifBlank { stringResource(id = R.string.title_hot_topic_detail) },
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.h6,
+                        style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -156,10 +153,6 @@ fun HotTopicDetailPage(
                 )
             }
         }
-        val pullRefreshState = rememberPullRefreshState(
-            refreshing = isRefreshing,
-            onRefresh = onRefresh
-        )
         val lazyListState = rememberLazyListState()
 
         StateScreen(
@@ -172,10 +165,10 @@ fun HotTopicDetailPage(
             onReload = onRefresh,
             errorScreen = { ErrorScreen(error = error.getOrNull()) }
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pullRefresh(pullRefreshState)
+            TiebaPullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize(),
             ) {
                 LoadMoreLayout(
                     isLoading = isLoadingMore,
@@ -203,7 +196,7 @@ fun HotTopicDetailPage(
                             item(key = "RelateForumsHeader") {
                                 Text(
                                     text = stringResource(id = R.string.title_topic_relate_forums),
-                                    style = MaterialTheme.typography.subtitle1,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = ExtendedTheme.colors.text,
                                 )
@@ -223,7 +216,7 @@ fun HotTopicDetailPage(
                         item(key = "RelateThreadsHeader") {
                             Text(
                                 text = stringResource(id = R.string.title_topic_relate_threads),
-                                style = MaterialTheme.typography.subtitle1,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = ExtendedTheme.colors.text,
                             )
@@ -239,7 +232,7 @@ fun HotTopicDetailPage(
                                 ) {
                                     Text(
                                         text = stringResource(id = R.string.tip_empty_topic_threads),
-                                        style = MaterialTheme.typography.body2,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = ExtendedTheme.colors.textSecondary,
                                     )
                                 }
@@ -275,14 +268,6 @@ fun HotTopicDetailPage(
                         }
                     }
                 }
-
-                PullRefreshIndicator(
-                    refreshing = isRefreshing,
-                    state = pullRefreshState,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
-                    contentColor = ExtendedTheme.colors.primary,
-                )
             }
         }
     }
@@ -301,9 +286,9 @@ private fun TopicHeaderCard(
     }
     Card(
         modifier = modifier.fillMaxWidth(),
-        backgroundColor = ExtendedTheme.colors.card,
+        colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
         shape = RoundedCornerShape(12.dp),
-        elevation = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -324,14 +309,14 @@ private fun TopicHeaderCard(
             if (displayName.isNotBlank()) {
                 Text(
                     text = "#$displayName#",
-                    style = MaterialTheme.typography.h6,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = ExtendedTheme.colors.text,
                 )
             }
             Text(
                 text = stringResource(id = R.string.hot_num, discussCount),
-                style = MaterialTheme.typography.caption,
+                style = MaterialTheme.typography.bodySmall,
                 color = ExtendedTheme.colors.primary,
                 fontWeight = FontWeight.Medium,
             )
@@ -339,7 +324,7 @@ private fun TopicHeaderCard(
             if (desc.isNotBlank()) {
                 Text(
                     text = desc,
-                    style = MaterialTheme.typography.body2,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ExtendedTheme.colors.textSecondary,
                 )
             }
@@ -378,7 +363,7 @@ private fun RelateForumsRow(
                 }
                 Text(
                     text = stringResource(id = R.string.title_forum, forum.forumName),
-                    style = MaterialTheme.typography.body2,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = ExtendedTheme.colors.text,
                     maxLines = 1,
@@ -412,9 +397,9 @@ private fun TopicThreadCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
-        backgroundColor = ExtendedTheme.colors.card,
+        colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
         shape = RoundedCornerShape(10.dp),
-        elevation = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -438,7 +423,7 @@ private fun TopicThreadCard(
                     if (info.title.isNotBlank()) {
                         Text(
                             text = info.title,
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = ExtendedTheme.colors.text,
                             maxLines = 2,
@@ -448,7 +433,7 @@ private fun TopicThreadCard(
                     if (info.abstractText.isNotBlank()) {
                         Text(
                             text = info.abstractText,
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ExtendedTheme.colors.textSecondary,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,

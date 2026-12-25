@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterialApi::class)
-
 package com.huanchengfly.tieba.post.ui.widgets.compose
 
 import androidx.compose.animation.core.Animatable
@@ -9,7 +7,6 @@ import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,6 +21,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.huanchengfly.tieba.post.ui.widgets.compose.SwipeableDefaults.AnimationSpec
 import com.huanchengfly.tieba.post.ui.widgets.compose.SwipeableDefaults.VelocityThreshold
 import com.huanchengfly.tieba.post.ui.widgets.compose.SwipeableDefaults.resistanceConfig
@@ -32,8 +30,49 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sign
+import kotlin.math.sin
+
+@Stable
+interface ThresholdConfig {
+    fun Density.computeThreshold(fromValue: Float, toValue: Float): Float
+}
+
+@Immutable
+data class FractionalThreshold(private val fraction: Float) : ThresholdConfig {
+    override fun Density.computeThreshold(fromValue: Float, toValue: Float): Float {
+        return lerp(fromValue, toValue, fraction)
+    }
+}
+
+@Immutable
+class ResistanceConfig(
+    val basis: Float,
+    val factorAtMin: Float = SwipeableDefaults.StandardResistanceFactor,
+    val factorAtMax: Float = SwipeableDefaults.StandardResistanceFactor,
+) {
+    fun computeResistance(overflow: Float): Float {
+        val factor = if (overflow < 0) factorAtMin else factorAtMax
+        if (factor == 0f) return 0f
+        val progress = (overflow / basis).coerceIn(-1f, 1f)
+        return basis / factor * sin(progress * PI.toFloat() / 2)
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ResistanceConfig) return false
+        return basis == other.basis && factorAtMin == other.factorAtMin && factorAtMax == other.factorAtMax
+    }
+
+    override fun hashCode(): Int {
+        var result = basis.hashCode()
+        result = 31 * result + factorAtMin.hashCode()
+        result = 31 * result + factorAtMax.hashCode()
+        return result
+    }
+}
 
 
 /**
@@ -210,7 +249,6 @@ open class SwipeableState<T>(
      * swipe finished. If an animation is running, this is the target value of that animation.
      * Finally, if no swipe or animation is in progress, this is the same as the [currentValue].
      */
-    @ExperimentalMaterialApi
     val targetValue: T
         get() {
             // TODO(calintat): Track current velocity (b/149549482) and use that here.
@@ -230,7 +268,6 @@ open class SwipeableState<T>(
      *
      * If no swipe or animation is in progress, this returns `SwipeProgress(value, value, 1f)`.
      */
-    @ExperimentalMaterialApi
     val progress: SwipeProgress<T>
         get() {
             val bounds = findBounds(offset.value, anchors.keys)
@@ -269,7 +306,6 @@ open class SwipeableState<T>(
      * This will be either 1f if it is is moving from left to right or top to bottom, -1f if it is
      * moving from right to left or bottom to top, or 0f if no swipe or animation is in progress.
      */
-    @ExperimentalMaterialApi
     val direction: Float
         get() = anchors.getOffset(currentValue)?.let { sign(offset.value - it) } ?: 0f
 
@@ -278,7 +314,6 @@ open class SwipeableState<T>(
      *
      * @param targetValue The new target value to set [currentValue] to.
      */
-    @ExperimentalMaterialApi
     suspend fun snapTo(targetValue: T) {
         latestNonEmptyAnchorsFlow.collect { anchors ->
             val targetOffset = anchors.getOffset(targetValue)
@@ -296,7 +331,6 @@ open class SwipeableState<T>(
      * @param targetValue The new value to animate to.
      * @param anim The animation that will be used to animate to the new value.
      */
-    @ExperimentalMaterialApi
     suspend fun animateTo(targetValue: T, anim: AnimationSpec<Float> = animationSpec) {
         latestNonEmptyAnchorsFlow.collect { anchors ->
             try {
@@ -526,7 +560,6 @@ internal fun <T : Any> rememberSwipeableStateFor(
  * @param velocityThreshold The threshold (in dp per second) that the end velocity has to exceed
  * in order to animate to the next state, even if the positional [thresholds] have not been reached.
  */
-@OptIn(ExperimentalMaterialApi::class)
 fun <T> Modifier.swipeable(
     state: SwipeableState<T>,
     anchors: Map<Float, T>,

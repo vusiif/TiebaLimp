@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.LocalContentColor
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -287,7 +287,7 @@ fun ThreadContent(
         lineSpacing = 0.8.sp,
         overflow = TextOverflow.Ellipsis,
         maxLines = maxLines,
-        style = MaterialTheme.typography.body1,
+        style = MaterialTheme.typography.bodyLarge,
         highlightKeywords = highlightKeywords
     )
 }
@@ -299,7 +299,7 @@ fun FeedCardPlaceholder() {
         content = {
             Text(
                 text = "TitlePlaceholder",
-                style = MaterialTheme.typography.subtitle1,
+                style = MaterialTheme.typography.titleMedium,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -313,7 +313,7 @@ fun FeedCardPlaceholder() {
 
             Text(
                 text = "Text",
-                style = MaterialTheme.typography.body1,
+                style = MaterialTheme.typography.bodyLarge,
                 fontSize = 15.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -367,7 +367,7 @@ fun ForumInfoChip(
         }
         Text(
             text = stringResource(id = R.string.title_forum_name, name),
-            style = MaterialTheme.typography.body2,
+            style = MaterialTheme.typography.bodyMedium,
             color = ExtendedTheme.colors.onChip,
             fontSize = 12.sp,
         )

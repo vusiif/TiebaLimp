@@ -3,35 +3,71 @@ package com.huanchengfly.tieba.post
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.SwipeableDefaults
-import androidx.compose.material.navigation.BottomSheetNavigator
-import androidx.compose.material.rememberModalBottomSheetState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavBackStackEntry
+import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.ramcosta.composedestinations.animations.NavHostAnimatedDestinationStyle
 import com.ramcosta.composedestinations.rememberNavHostEngine
+import com.ramcosta.composedestinations.spec.DestinationStyle
 
-@OptIn(ExperimentalMaterialApi::class)
-@Composable
-fun rememberBottomSheetNavigator(
-    animationSpec: AnimationSpec<Float> = SwipeableDefaults.AnimationSpec,
-    skipHalfExpanded: Boolean = false
-): BottomSheetNavigator {
-    val sheetState = rememberModalBottomSheetState(
-        ModalBottomSheetValue.Hidden,
-        animationSpec = animationSpec,
-        skipHalfExpanded = skipHalfExpanded
+object TiebaBottomSheetDialogStyle : DestinationStyle.Dialog() {
+    override val properties: DialogProperties = DialogProperties(
+        dismissOnBackPress = true,
+        dismissOnClickOutside = true,
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = false,
     )
-    return remember(sheetState) { BottomSheetNavigator(sheetState) }
+}
+
+@Composable
+fun TiebaBottomSheetDialogContainer(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.32f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Surface(
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
+            shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+            color = ExtendedTheme.colors.windowBackground,
+            contentColor = ExtendedTheme.colors.text,
+            content = content,
+        )
+    }
 }
 
 object TiebaNavHostDefaults {
@@ -78,11 +114,4 @@ object TiebaNavHostDefaults {
     fun rememberNavHostEngine() = rememberNavHostEngine(
         navHostContentAlignment = Alignment.TopStart,
     )
-
-    @Composable
-    fun rememberBottomSheetNavigator(): BottomSheetNavigator =
-        com.huanchengfly.tieba.post.rememberBottomSheetNavigator(
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-            skipHalfExpanded = true
-        )
 }

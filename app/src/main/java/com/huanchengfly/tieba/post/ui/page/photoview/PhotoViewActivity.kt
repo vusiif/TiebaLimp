@@ -27,12 +27,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -172,7 +172,7 @@ private fun ViewPhoto(
                 shape = RoundedCornerShape(20.dp),
                 color = Color.Black.copy(alpha = 0.75f),
                 contentColor = Color.White,
-                elevation = 4.dp,
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
                     .clickable { state.restart() }
@@ -472,7 +472,7 @@ private fun PhotoActionMenu(
                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                 color = Color(0xFF222222),
                 contentColor = Color.White,
-                elevation = 8.dp
+                shadowElevation = 8.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -504,7 +504,7 @@ private fun PhotoActionMenu(
                             onCopyLink()
                         }
                     )
-                    Divider(
+                    HorizontalDivider(
                         color = Color.White.copy(alpha = 0.1f),
                         modifier = Modifier.padding(vertical = 4.dp)
                     )

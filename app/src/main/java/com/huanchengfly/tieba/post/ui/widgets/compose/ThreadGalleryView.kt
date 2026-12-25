@@ -20,12 +20,13 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BrowseGallery
 import androidx.compose.material.icons.rounded.Link
@@ -212,7 +213,7 @@ fun ThreadGalleryView(
                     )
                     Text(
                         text = stringResource(id = R.string.text_load_failed),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary,
                         textAlign = TextAlign.Center
                     )
@@ -226,7 +227,7 @@ fun ThreadGalleryView(
                     ) {
                         Text(
                             text = stringResource(id = R.string.button_retry),
-                            style = MaterialTheme.typography.button,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -244,7 +245,7 @@ fun ThreadGalleryView(
                     )
                     Text(
                         text = stringResource(id = R.string.tip_gallery_consecutive_empty),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary,
                         textAlign = TextAlign.Center
                     )
@@ -257,7 +258,7 @@ fun ThreadGalleryView(
                     ) {
                         Text(
                             text = stringResource(id = R.string.btn_gallery_continue_probe),
-                            style = MaterialTheme.typography.button,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -272,7 +273,7 @@ fun ThreadGalleryView(
                     )
                     Text(
                         text = stringResource(id = R.string.tip_loading_gallery),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary
                     )
                 }
@@ -289,7 +290,7 @@ fun ThreadGalleryView(
                     )
                     Text(
                         text = stringResource(id = R.string.tip_empty_gallery),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary
                     )
                 }
@@ -329,7 +330,7 @@ fun ThreadGalleryView(
                             ) {
                                 Text(
                                     text = stringResource(id = R.string.button_retry),
-                                    style = MaterialTheme.typography.button,
+                                    style = MaterialTheme.typography.labelLarge,
                                 )
                             }
                         } else if (autoLoadPaused) {
@@ -343,7 +344,7 @@ fun ThreadGalleryView(
                             ) {
                                 Text(
                                     text = stringResource(id = R.string.btn_gallery_continue_probe),
-                                    style = MaterialTheme.typography.button,
+                                    style = MaterialTheme.typography.labelLarge,
                                 )
                             }
                         } else {
@@ -375,8 +376,8 @@ private fun GalleryPhotoCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp)),
-        backgroundColor = ExtendedTheme.colors.card,
-        elevation = 2.dp,
+        colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp),
     ) {
         Column {
@@ -440,14 +441,14 @@ private fun GalleryPhotoCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colors.secondary.copy(alpha = 0.1f))
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f))
                         .clickable { onJumpToFloor(item.floor, item.postId) }
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Link,
                         contentDescription = null,
-                        tint = MaterialTheme.colors.secondary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(12.dp)
                     )
                     Spacer(modifier = Modifier.width(2.dp))
@@ -455,7 +456,7 @@ private fun GalleryPhotoCard(
                         text = stringResource(id = R.string.btn_jump_to_post),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.secondary
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
             }

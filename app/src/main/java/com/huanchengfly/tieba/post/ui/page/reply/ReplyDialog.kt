@@ -2,7 +2,7 @@ package com.huanchengfly.tieba.post.ui.page.reply
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -37,7 +37,7 @@ fun ReplyDialog(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
             color = ExtendedTheme.colors.windowBackground,
-            elevation = 0.dp,
+            shadowElevation = 0.dp,
         ) {
             ReplyPageContent(
                 viewModel = pageViewModel(key = "reply_${args.threadId}_${args.postId}_${args.subPostId}"),

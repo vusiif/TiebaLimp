@@ -23,15 +23,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -74,6 +70,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.FeedCard
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.LoadMoreLayout
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
+import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalDivider
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import kotlinx.collections.immutable.ImmutableList
@@ -81,7 +78,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun PersonalizedPage(
     viewModel: PersonalizedViewModel = pageViewModel()
@@ -122,10 +118,6 @@ fun PersonalizedPage(
     val hiddenThreadIds by viewModel.uiState.collectPartialAsState(
         prop1 = PersonalizedUiState::hiddenThreadIds,
         initial = persistentListOf()
-    )
-    val pullRefreshState = rememberPullRefreshState(
-        refreshing = isRefreshing,
-        onRefresh = { viewModel.send(PersonalizedUiIntent.Refresh) }
     )
     val lazyListState = rememberLazyListState()
     viewModel.bindScrollToTopEvent(lazyListState = lazyListState)
@@ -183,7 +175,10 @@ fun PersonalizedPage(
             }
         }
     ) {
-        Box(modifier = Modifier.pullRefresh(pullRefreshState)) {
+        TiebaPullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { viewModel.send(PersonalizedUiIntent.Refresh) },
+        ) {
             LoadMoreLayout(
                 isLoading = isLoadingMore,
                 isError = isLoadMoreError,
@@ -242,14 +237,6 @@ fun PersonalizedPage(
                     onClickUser = { navigator.navigate(UserProfilePageDestination(it.id)) }
                 )
             }
-
-            PullRefreshIndicator(
-                refreshing = isRefreshing,
-                state = pullRefreshState,
-                modifier = Modifier.align(Alignment.TopCenter),
-                backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
-                contentColor = ExtendedTheme.colors.primary,
-            )
 
             AnimatedVisibility(
                 visible = showRefreshTip,
@@ -415,7 +402,7 @@ private fun RefreshTip(
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = stringResource(id = R.string.tip_refresh),
-            style = MaterialTheme.typography.subtitle1
+            style = MaterialTheme.typography.titleMedium
         )
     }
 }

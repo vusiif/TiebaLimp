@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
@@ -75,13 +75,13 @@ fun ThreadSearchSection(
             ) {
                 Text(
                     text = stringResource(id = R.string.tip_search_matches_count, searchHits.size),
-                    style = MaterialTheme.typography.caption,
-                    color = MaterialTheme.colors.primary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = stringResource(id = R.string.tip_search_hint_load_more),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary,
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -101,7 +101,7 @@ fun ThreadSearchSection(
                 ) {
                     Text(
                         text = stringResource(id = R.string.tip_search_no_matches),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary,
                     )
                 }
@@ -132,7 +132,7 @@ fun ThreadSearchSection(
             ) {
                 Text(
                     text = "输入关键词检索已加载帖内楼层",
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary,
                 )
             }

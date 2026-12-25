@@ -1,7 +1,7 @@
 package com.huanchengfly.tieba.post.ui.common.theme.compose
 
 import android.graphics.Typeface
-import androidx.compose.material.Typography
+import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -14,21 +14,45 @@ val BebasFontFamily: FontFamily by lazy {
 
 internal val DefaultTextStyle = TextStyle.Default.copy()
 
-// Set of Material typography styles to start with
+// Material 3 typography preserving TiebaLimp's visual hierarchy.
 val Typography = Typography(
-    body1 = DefaultTextStyle.copy(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp
+    titleLarge = DefaultTextStyle.copy(
+        fontWeight = FontWeight.Medium,
+        fontSize = 20.sp,
+        letterSpacing = 0.15.sp
     ),
-    subtitle1 = DefaultTextStyle.copy(
+    titleMedium = DefaultTextStyle.copy(
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         letterSpacing = 0.15.sp
     ),
-    button = DefaultTextStyle.copy(
+    titleSmall = DefaultTextStyle.copy(
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        letterSpacing = 0.1.sp
+    ),
+    bodyLarge = DefaultTextStyle.copy(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp
+    ),
+    bodyMedium = DefaultTextStyle.copy(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp
+    ),
+    bodySmall = DefaultTextStyle.copy(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp
+    ),
+    labelLarge = DefaultTextStyle.copy(
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.15.sp
+    ),
+    labelSmall = DefaultTextStyle.copy(
+        fontWeight = FontWeight.Normal,
+        fontSize = 10.sp
     )
 )

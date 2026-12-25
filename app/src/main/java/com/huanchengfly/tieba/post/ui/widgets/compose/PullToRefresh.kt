@@ -7,10 +7,12 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.FractionalThreshold
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults as M3PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -29,9 +31,51 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.R
+import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
+import com.huanchengfly.tieba.post.ui.common.theme.compose.pullRefreshIndicator
 import com.huanchengfly.tieba.post.ui.widgets.compose.PullToRefreshDefaults.LoadPreUpPostDownNestedScrollConnection
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TiebaPullToRefreshBox(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    indicatorPaddingTop: Dp = 0.dp,
+    contentAlignment: Alignment = Alignment.TopStart,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    if (!enabled) {
+        Box(
+            modifier = modifier,
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+        return
+    }
+    val state = rememberPullToRefreshState()
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        state = state,
+        contentAlignment = contentAlignment,
+        indicator = {
+            M3PullToRefreshDefaults.Indicator(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = indicatorPaddingTop),
+                isRefreshing = isRefreshing,
+                state = state,
+                containerColor = ExtendedTheme.colors.pullRefreshIndicator,
+                color = ExtendedTheme.colors.primary,
+            )
+        },
+        content = content,
+    )
+}
+
 @Composable
 fun PullToRefreshLayout(
     refreshing: Boolean,
@@ -46,7 +90,7 @@ fun PullToRefreshLayout(
                     stringResource(id = R.string.release_to_refresh)
                 else stringResource(id = R.string.pull_down_to_refresh),
                 modifier = Modifier.align(Alignment.Center),
-                style = MaterialTheme.typography.caption,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     },
@@ -149,7 +193,6 @@ object PullToRefreshDefaults {
                 val toFling = Offset(available.x, available.y).toFloat()
                 return if (toFling < 0 && offset.value > minBound) {
                     performFling(velocity = toFling)
-                    // since we go to the anchor with tween settling, consume all for the best UX
                     available
                 } else {
                     Velocity.Zero

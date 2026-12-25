@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
@@ -94,12 +94,12 @@ private fun CopyTextPageContent(
                 ) {
                     Text(
                         text = stringResource(id = R.string.title_copy),
-                        style = MaterialTheme.typography.h6,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(id = R.string.tip_copy_text),
-                        style = MaterialTheme.typography.caption
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             },
@@ -131,7 +131,7 @@ private fun CopyTextPageContent(
                     Text(
                         text = text,
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.body1
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
             }
@@ -150,7 +150,7 @@ private fun CopyTextPageContent(
                     onCancel()
                 },
                 colors = ButtonDefaults.buttonColors(
-                    backgroundColor = ExtendedTheme.colors.text.copy(alpha = 0.1f),
+                    containerColor = ExtendedTheme.colors.text.copy(alpha = 0.1f),
                     contentColor = ExtendedTheme.colors.text
                 )
             ) {

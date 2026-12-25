@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
@@ -123,38 +123,32 @@ private fun ForumItemMenuContent(
     onCopyName: () -> Unit,
     onUnfollow: () -> Unit,
 ) {
-    DropdownMenuItem(
-        onClick = {
+    DropdownMenuItem(text = {
+        if (isTopForum) {
+            Text(text = stringResource(id = R.string.menu_top_del))
+        } else {
+            Text(text = stringResource(id = R.string.menu_top))
+        }
+    }, onClick = {
             if (isTopForum) {
                 onDeleteTopForum()
             } else {
                 onAddTopForum()
             }
             menuState.expanded = false
-        }
-    ) {
-        if (isTopForum) {
-            Text(text = stringResource(id = R.string.menu_top_del))
-        } else {
-            Text(text = stringResource(id = R.string.menu_top))
-        }
-    }
-    DropdownMenuItem(
-        onClick = {
+        })
+    DropdownMenuItem(text = {
+        Text(text = stringResource(id = R.string.title_copy_forum_name))
+    }, onClick = {
             onCopyName()
             menuState.expanded = false
-        }
-    ) {
-        Text(text = stringResource(id = R.string.title_copy_forum_name))
-    }
-    DropdownMenuItem(
-        onClick = {
+        })
+    DropdownMenuItem(text = {
+        Text(text = stringResource(id = R.string.button_unfollow))
+    }, onClick = {
             onUnfollow()
             menuState.expanded = false
-        }
-    ) {
-        Text(text = stringResource(id = R.string.button_unfollow))
-    }
+        })
 }
 
 @Composable

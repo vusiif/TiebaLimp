@@ -14,13 +14,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Slider
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,7 +114,7 @@ fun AddBlockRuleDialog(
         title = {
             Text(
                 text = titleText,
-                style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
         },
@@ -170,7 +169,7 @@ fun AddBlockRuleDialog(
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
                             .background(
-                                if (isSelected) MaterialTheme.colors.secondary
+                                if (isSelected) MaterialTheme.colorScheme.secondary
                                 else ExtendedTheme.colors.text.copy(alpha = 0.08f)
                             )
                             .clickable { selectedType = type }
@@ -180,7 +179,7 @@ fun AddBlockRuleDialog(
                             text = label,
                             fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colors.onSecondary else ExtendedTheme.colors.text,
+                            color = if (isSelected) MaterialTheme.colorScheme.onSecondary else ExtendedTheme.colors.text,
                         )
                     }
                 }
@@ -192,7 +191,7 @@ fun AddBlockRuleDialog(
                 Block.TYPE_KEYWORD -> {
                     Text(
                         text = stringResource(id = R.string.tip_add_block),
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.textSecondary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -209,7 +208,7 @@ fun AddBlockRuleDialog(
                 Block.TYPE_REGEX -> {
                     Text(
                         text = stringResource(id = R.string.tip_regex_desc),
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.textSecondary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -225,8 +224,8 @@ fun AddBlockRuleDialog(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "${stringResource(id = R.string.tip_regex_invalid)}: $regexError",
-                            style = MaterialTheme.typography.caption,
-                            color = MaterialTheme.colors.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
@@ -234,7 +233,7 @@ fun AddBlockRuleDialog(
                 Block.TYPE_IP_REGION -> {
                     Text(
                         text = stringResource(id = R.string.tip_ip_region_desc),
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.textSecondary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -251,7 +250,7 @@ fun AddBlockRuleDialog(
                     val currentVal = levelThreshold.roundToInt()
                     Text(
                         text = stringResource(id = R.string.tip_level_threshold_desc),
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.textSecondary,
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -262,12 +261,12 @@ fun AddBlockRuleDialog(
                     ) {
                         Text(
                             text = "屏蔽低于 Lv.$currentVal 的发言",
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
                             text = "Lv.1 ~ Lv.18",
-                            style = MaterialTheme.typography.caption,
+                            style = MaterialTheme.typography.bodySmall,
                             color = ExtendedTheme.colors.textSecondary,
                         )
                     }
@@ -284,7 +283,7 @@ fun AddBlockRuleDialog(
                 Block.TYPE_USER -> {
                     Text(
                         text = "精准屏蔽或放行指定贴吧用户（用户名与 UID 至少填一项）",
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.textSecondary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -340,7 +339,7 @@ fun ImportRulesDialog(
         title = {
             Text(
                 text = stringResource(id = R.string.title_import_rules),
-                style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
         },
@@ -366,7 +365,7 @@ fun ImportRulesDialog(
         ) {
             Text(
                 text = stringResource(id = R.string.hint_import_rules),
-                style = MaterialTheme.typography.caption,
+                style = MaterialTheme.typography.bodySmall,
                 color = ExtendedTheme.colors.textSecondary,
             )
             Spacer(modifier = Modifier.height(8.dp))

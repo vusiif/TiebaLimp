@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -254,7 +254,9 @@ fun BlockListPage(
                         items(items, key = { it.id }) { item ->
                             LongClickMenu(
                                 menuContent = {
-                                    DropdownMenuItem(onClick = {
+                                    DropdownMenuItem(text = {
+                                        Text(text = stringResource(id = R.string.title_copy))
+                                    }, onClick = {
                                         val copyText = when (item.type) {
                                             Block.TYPE_USER -> item.username ?: item.uid.orEmpty()
                                             Block.TYPE_REGEX -> item.pattern.orEmpty()
@@ -272,14 +274,12 @@ fun BlockListPage(
                                         coroutineScope.launch {
                                             snackbarHostState.showSnackbar(resources.getString(R.string.toast_copy_success))
                                         }
-                                    }) {
-                                        Text(text = stringResource(id = R.string.title_copy))
-                                    }
-                                    DropdownMenuItem(onClick = {
-                                        viewModel.send(BlockListUiIntent.Delete(item.id))
-                                    }) {
+                                    })
+                                    DropdownMenuItem(text = {
                                         Text(text = stringResource(id = R.string.title_delete))
-                                    }
+                                    }, onClick = {
+                                        viewModel.send(BlockListUiIntent.Delete(item.id))
+                                    })
                                 }
                             ) {
                                 BlockItem(item = item)

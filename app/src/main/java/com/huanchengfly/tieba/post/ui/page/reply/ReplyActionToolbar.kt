@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Badge
-import androidx.compose.material.BadgedBox
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.outlined.EmojiEmotions
@@ -57,12 +57,12 @@ fun ReplyActionToolbar(
                     badge = {
                         if (selectedImageCount > 0) {
                             Badge(
-                                backgroundColor = ExtendedTheme.colors.accent,
+                                containerColor = ExtendedTheme.colors.accent,
                                 contentColor = ExtendedTheme.colors.background,
                             ) {
                                 Text(
                                     text = "$selectedImageCount",
-                                    style = MaterialTheme.typography.caption
+                                    style = MaterialTheme.typography.bodySmall
                                 )
                             }
                         }

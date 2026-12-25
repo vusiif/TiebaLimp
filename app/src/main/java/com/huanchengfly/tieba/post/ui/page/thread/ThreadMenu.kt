@@ -13,11 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Surface
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ChromeReaderMode
 import androidx.compose.material.icons.automirrored.rounded.ChromeReaderMode
@@ -53,7 +52,6 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.ListMenuItem
 import com.huanchengfly.tieba.post.ui.widgets.compose.TextWithMinWidth
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalGrid
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun ToggleButton(
     text: @Composable (() -> Unit),
@@ -92,7 +90,7 @@ private fun ToggleButton(
                     icon()
                 }
                 ProvideTextStyle(
-                    value = MaterialTheme.typography.subtitle1.copy(
+                    value = MaterialTheme.typography.titleMedium.copy(
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
                     )
@@ -233,7 +231,7 @@ fun ThreadMenu(
             ListMenuItem(
                 icon = if (isGalleryMode) Icons.Outlined.ViewAgenda else Icons.Outlined.BrowseGallery,
                 text = if (isGalleryMode) stringResource(id = R.string.title_thread_mode) else stringResource(id = R.string.title_gallery_mode),
-                iconColor = if (isGalleryMode) MaterialTheme.colors.secondary else ExtendedTheme.colors.text,
+                iconColor = if (isGalleryMode) MaterialTheme.colorScheme.secondary else ExtendedTheme.colors.text,
                 onClick = onGalleryModeClick,
                 modifier = Modifier.fillMaxWidth(),
             )

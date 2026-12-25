@@ -23,13 +23,16 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -95,54 +98,62 @@ fun AccountNavIcon(
             menuContent = {
                 val allAccounts = AccountUtil.allAccounts
                 allAccounts.forEach {
-                    DropdownMenuItem(onClick = { AccountUtil.switchAccount(context, it.id) }) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .size(Sizes.Small)
-                        ) {
-                            Avatar(
-                                data = StringUtil.getAvatarUrl(it.portrait),
-                                contentDescription = stringResource(id = R.string.title_switch_account_long_press),
-                                size = Sizes.Small,
-                            )
-                            if (currentAccount.id == it.id) {
-                                Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
-                                    contentDescription = stringResource(id = R.string.desc_current_account),
-                                    tint = Color.White,
+                    DropdownMenuItem(
+                        text = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(color = Color.Black.copy(0.35f))
-                                        .padding(8.dp)
-                                )
+                                        .clip(CircleShape)
+                                        .size(Sizes.Small)
+                                ) {
+                                    Avatar(
+                                        data = StringUtil.getAvatarUrl(it.portrait),
+                                        contentDescription = stringResource(id = R.string.title_switch_account_long_press),
+                                        size = Sizes.Small,
+                                    )
+                                    if (currentAccount.id == it.id) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = stringResource(id = R.string.desc_current_account),
+                                            tint = Color.White,
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(color = Color.Black.copy(0.35f))
+                                                .padding(8.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Text(text = it.nameShow ?: it.name)
                             }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(text = it.nameShow ?: it.name)
-                    }
+                        },
+                        onClick = { AccountUtil.switchAccount(context, it.id) }
+                    )
                 }
                 VerticalDivider(
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
                 DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = stringResource(id = R.string.title_new_account),
+                                tint = ExtendedTheme.colors.onChip,
+                                modifier = Modifier
+                                    .size(Sizes.Small)
+                                    .clip(CircleShape)
+                                    .background(color = ExtendedTheme.colors.chip)
+                                    .padding(8.dp),
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(text = stringResource(id = R.string.title_new_account))
+                        }
+                    },
                     onClick = {
                         navigator.navigate(LoginPageDestination)
                     }
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = stringResource(id = R.string.title_new_account),
-                        tint = ExtendedTheme.colors.onChip,
-                        modifier = Modifier
-                            .size(Sizes.Small)
-                            .clip(CircleShape)
-                            .background(color = ExtendedTheme.colors.chip)
-                            .padding(8.dp),
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(text = stringResource(id = R.string.title_new_account))
-                }
+                )
             },
             menuState = menuState,
             onClick = onClick,
@@ -189,7 +200,7 @@ fun BackNavigationIcon(onBackPressed: () -> Unit) {
     "Use the non deprecated overload",
     ReplaceWith(
         """TitleCentredToolbar(
-                title = { Text(text = title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.h6) },
+                title = { Text(text = title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge) },
                 modifier = modifier,
                 insets = insets,
                 navigationIcon = navigationIcon,
@@ -222,6 +233,7 @@ fun TitleCentredToolbar(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TitleCentredToolbar(
     title: @Composable () -> Unit,
@@ -233,42 +245,32 @@ fun TitleCentredToolbar(
 ) {
     TopAppBarContainer(
         topBar = {
-            TopAppBar(
-                backgroundColor = ExtendedTheme.colors.topBar,
-                contentColor = ExtendedTheme.colors.onTopBar,
-                elevation = 0.dp
-            ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxHeight()
-                    ) {
+            CenterAlignedTopAppBar(
+                title = {
+                    ProvideTextStyle(value = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) {
                         ProvideContentColor(color = ExtendedTheme.colors.onTopBar) {
-                            navigationIcon?.invoke()
-
-                            Spacer(modifier = Modifier.weight(1f))
-
-                            actions()
+                            title()
                         }
                     }
-
-                    Row(
-                        Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 56.dp)
-                            .align(Alignment.Center),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        ProvideTextStyle(value = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.Bold)) {
-                            ProvideContentColor(color = ExtendedTheme.colors.onTopBar) {
-                                title()
-                            }
-                        }
+                },
+                navigationIcon = {
+                    ProvideContentColor(color = ExtendedTheme.colors.onTopBar) {
+                        navigationIcon?.invoke()
                     }
-                }
-            }
+                },
+                actions = {
+                    ProvideContentColor(color = ExtendedTheme.colors.onTopBar) {
+                        actions()
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = ExtendedTheme.colors.topBar,
+                    titleContentColor = ExtendedTheme.colors.onTopBar,
+                    navigationIconContentColor = ExtendedTheme.colors.onTopBar,
+                    actionIconContentColor = ExtendedTheme.colors.onTopBar,
+                ),
+                windowInsets = WindowInsets(0, 0, 0, 0),
+            )
         },
         modifier = modifier,
         insets = insets,
@@ -293,6 +295,7 @@ fun Toolbar(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Toolbar(
     title: @Composable (() -> Unit),
@@ -306,7 +309,7 @@ fun Toolbar(
         topBar = {
             TopAppBar(
                 title = {
-                    ProvideTextStyle(value = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.Bold)) {
+                    ProvideTextStyle(value = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) {
                         ProvideContentColor(color = contentColor, content = title)
                     }
                 },
@@ -315,14 +318,18 @@ fun Toolbar(
                         actions()
                     }
                 },
-                navigationIcon = (@Composable {
+                navigationIcon = {
                     ProvideContentColor(color = contentColor) {
                         navigationIcon?.invoke()
                     }
-                }).takeIf { navigationIcon != null },
-                backgroundColor = backgroundColor,
-                contentColor = contentColor,
-                elevation = 0.dp
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = backgroundColor,
+                    titleContentColor = contentColor,
+                    navigationIconContentColor = contentColor,
+                    actionIconContentColor = contentColor,
+                ),
+                windowInsets = WindowInsets(0, 0, 0, 0),
             )
         },
         content = content

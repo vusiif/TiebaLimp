@@ -1,10 +1,9 @@
 package com.huanchengfly.tieba.post.ui.common.prefs.widgets
 
 import android.util.Log
-import androidx.compose.material.Checkbox
-import androidx.compose.material.CheckboxDefaults
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,7 +25,6 @@ import kotlinx.coroutines.launch
  * @param enabled If false, this Pref cannot be checked/unchecked
  * @param leadingIcon Icon which is positioned at the start of the Pref
  */
-@ExperimentalMaterialApi
 @Composable
 fun CheckBoxPref(
     key: String,
@@ -35,7 +33,7 @@ fun CheckBoxPref(
     summary: String? = null,
     defaultChecked: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null,
-    textColor: Color = MaterialTheme.colors.onBackground,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null
 ) {
@@ -82,7 +80,7 @@ fun CheckBoxPref(
         Checkbox(
             checked = checked,
             enabled = enabled,
-            colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colors.primary),
+            colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
             onCheckedChange = {
                 edit(it)
             }

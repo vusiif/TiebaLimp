@@ -170,7 +170,6 @@ dependencies {
     implementation(libs.androidx.media3.ui)
 
     implementation(libs.compose.destinations.core)
-    implementation(libs.compose.destinations.bottomSheet)
     ksp(libs.compose.destinations.ksp)
 
     implementation(libs.androidx.navigation.compose)
@@ -197,7 +196,7 @@ dependencies {
     debugRuntimeOnly(libs.compose.runtime.tracing)
     implementation(libs.compose.animation)
     implementation(libs.compose.animationGraphics)
-    implementation(libs.compose.material)
+    implementation(libs.compose.material3)
     implementation(libs.compose.materialIconsCore)
     implementation(libs.compose.materialIconsExtended)
     implementation(libs.compose.ui.util)

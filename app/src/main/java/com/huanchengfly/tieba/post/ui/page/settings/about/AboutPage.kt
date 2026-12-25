@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,7 +60,7 @@ fun AboutPage(
                     Text(
                         text = stringResource(id = R.string.title_about),
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.h6
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {
@@ -97,7 +97,7 @@ fun AboutPage(
                 TextButton(
                     shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.textButtonColors(
-                        backgroundColor = ExtendedTheme.colors.text.copy(
+                        containerColor = ExtendedTheme.colors.text.copy(
                             alpha = 0.1f
                         ),
                         contentColor = ExtendedTheme.colors.text
@@ -112,7 +112,7 @@ fun AboutPage(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(id = R.string.tip_about, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary,
                     modifier = Modifier.clickable(
                         interactionSource = remember { MutableInteractionSource() },

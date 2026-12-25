@@ -14,13 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -171,7 +171,7 @@ fun QrLoginContent(
             modifier = Modifier
                 .padding(24.dp)
                 .fillMaxWidth(0.92f),
-            elevation = 2.dp,
+            shadowElevation = 2.dp,
             shape = RoundedCornerShape(16.dp),
             color = ExtendedTheme.colors.card
         ) {
@@ -191,7 +191,7 @@ fun QrLoginContent(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(R.string.tip_qrcode_loading),
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ExtendedTheme.colors.textSecondary
                         )
                     }
@@ -237,7 +237,7 @@ fun QrLoginContent(
                                         Text(
                                             text = stringResource(R.string.tip_qrcode_scanned_short),
                                             color = Color.White,
-                                            style = MaterialTheme.typography.subtitle1
+                                            style = MaterialTheme.typography.titleMedium
                                         )
                                     }
                                 }
@@ -252,7 +252,7 @@ fun QrLoginContent(
                             } else {
                                 stringResource(R.string.tip_qrcode_waiting)
                             },
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = if (isScanned) ExtendedTheme.colors.primary else ExtendedTheme.colors.textSecondary
                         )
 
@@ -318,7 +318,7 @@ fun QrLoginContent(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = errorText,
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ExtendedTheme.colors.textSecondary
                         )
                         Spacer(modifier = Modifier.height(16.dp))
@@ -337,7 +337,7 @@ fun QrLoginContent(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(R.string.text_please_wait),
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ExtendedTheme.colors.textSecondary
                         )
                     }
@@ -350,7 +350,7 @@ fun QrLoginContent(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(R.string.text_login_success),
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = ExtendedTheme.colors.primary
                         )
                     }

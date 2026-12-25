@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.runtime.Composable
@@ -59,7 +60,11 @@ fun EditProfileCard(
     color: Color = ExtendedTheme.colors.background,
 ) {
     val context = LocalContext.current
-    Card(elevation = 0.dp, backgroundColor = color, modifier = modifier) {
+    Card(
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        colors = CardDefaults.cardColors(containerColor = color),
+        modifier = modifier
+    ) {
         Column(
             modifier = Modifier
                 .padding(dimensionResource(id = R.dimen.card_margin))

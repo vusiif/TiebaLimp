@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Tab
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,7 +44,7 @@ internal fun UserProfileTabRow(
 ) {
     val coroutineScope = rememberCoroutineScope()
 
-    val tabTextStyle = MaterialTheme.typography.button.copy(
+    val tabTextStyle = MaterialTheme.typography.labelLarge.copy(
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         letterSpacing = 0.sp

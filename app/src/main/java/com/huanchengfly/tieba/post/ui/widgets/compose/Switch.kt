@@ -8,7 +8,8 @@ import androidx.compose.foundation.interaction.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +30,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun Switch(
     checked: Boolean,
@@ -100,25 +100,12 @@ private fun BoxScope.SwitchImpl(
         drawTrack(trackColor, TrackWidth.toPx(), TrackStrokeWidth.toPx(), checked)
     }
     val thumbColor by colors.thumbColor(enabled, checked)
-    val elevationOverlay = LocalElevationOverlay.current
-    val absoluteElevation = LocalAbsoluteElevation.current + elevation
-    val resolvedThumbColor =
-        if (thumbColor == MaterialTheme.colors.surface && elevationOverlay != null) {
-            elevationOverlay.apply(thumbColor, absoluteElevation)
-        } else {
-            thumbColor
-        }
     Spacer(
         Modifier
             .align(Alignment.CenterStart)
             .offset { IntOffset(thumbValue.value.roundToInt(), 0) }
-//            .indication(
-//                interactionSource = interactionSource,
-//                indication = rememberRipple(bounded = false, radius = ThumbRippleRadius)
-//            )
             .requiredSize(ThumbDiameter)
-//            .shadow(elevation, CircleShape, clip = false)
-            .background(resolvedThumbColor, CircleShape)
+            .background(thumbColor, CircleShape)
     )
 }
 
@@ -177,24 +164,24 @@ object SwitchDefaults {
      */
     @Composable
     fun colors(
-        checkedThumbColor: Color = MaterialTheme.colors.onSecondary,
-        checkedTrackColor: Color = MaterialTheme.colors.secondary,
+        checkedThumbColor: Color = MaterialTheme.colorScheme.onSecondary,
+        checkedTrackColor: Color = MaterialTheme.colorScheme.secondary,
         checkedTrackAlpha: Float = 1f,
-        uncheckedThumbColor: Color = MaterialTheme.colors.onBackground,
-        uncheckedTrackColor: Color = MaterialTheme.colors.onBackground,
+        uncheckedThumbColor: Color = MaterialTheme.colorScheme.onBackground,
+        uncheckedTrackColor: Color = MaterialTheme.colorScheme.onBackground,
         uncheckedTrackAlpha: Float = 1f,
         disabledCheckedThumbColor: Color = checkedThumbColor
-            .copy(alpha = ContentAlpha.disabled)
-            .compositeOver(MaterialTheme.colors.surface),
+            .copy(alpha = 0.38f)
+            .compositeOver(MaterialTheme.colorScheme.surface),
         disabledCheckedTrackColor: Color = checkedTrackColor
-            .copy(alpha = ContentAlpha.disabled)
-            .compositeOver(MaterialTheme.colors.surface),
+            .copy(alpha = 0.38f)
+            .compositeOver(MaterialTheme.colorScheme.surface),
         disabledUncheckedThumbColor: Color = uncheckedThumbColor
-            .copy(alpha = ContentAlpha.disabled)
-            .compositeOver(MaterialTheme.colors.surface),
+            .copy(alpha = 0.38f)
+            .compositeOver(MaterialTheme.colorScheme.surface),
         disabledUncheckedTrackColor: Color = uncheckedTrackColor
-            .copy(alpha = ContentAlpha.disabled)
-            .compositeOver(MaterialTheme.colors.surface)
+            .copy(alpha = 0.38f)
+            .compositeOver(MaterialTheme.colorScheme.surface)
     ): SwitchColors = DefaultSwitchColors(
         checkedThumbColor = checkedThumbColor,
         checkedTrackColor = checkedTrackColor.copy(alpha = checkedTrackAlpha),

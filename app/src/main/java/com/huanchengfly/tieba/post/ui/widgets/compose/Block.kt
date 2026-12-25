@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.runtime.Composable
@@ -40,7 +40,7 @@ fun BlockTip(
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(vertical = 8.dp, horizontal = 16.dp)
     ) {
-        ProvideTextStyle(value = MaterialTheme.typography.caption) {
+        ProvideTextStyle(value = MaterialTheme.typography.bodySmall) {
             ProvideContentColor(color = ExtendedTheme.colors.textSecondary) {
                 text()
             }
@@ -83,7 +83,7 @@ fun FoldedTip(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.caption,
+            style = MaterialTheme.typography.bodySmall,
             color = ExtendedTheme.colors.textSecondary,
             modifier = Modifier.weight(1f, fill = false)
         )

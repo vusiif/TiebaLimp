@@ -14,13 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.runtime.Composable
@@ -102,7 +103,7 @@ fun OutboxListPage(
                 )
                 Text(
                     text = stringResource(id = R.string.tip_empty_outbox),
-                    style = MaterialTheme.typography.body2,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ExtendedTheme.colors.textSecondary,
                     textAlign = TextAlign.Center
                 )
@@ -199,9 +200,9 @@ private fun OutboxReplyCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        backgroundColor = ExtendedTheme.colors.card,
+        colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
         shape = RoundedCornerShape(12.dp),
-        elevation = 2.dp
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -225,13 +226,13 @@ private fun OutboxReplyCard(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = DateTimeUtils.getRelativeTimeString(context, item.createdAt),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary
                 )
             }
             Text(
                 text = item.content,
-                style = MaterialTheme.typography.body1.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = ExtendedTheme.colors.text,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
@@ -239,7 +240,7 @@ private fun OutboxReplyCard(
             if (!item.lastError.isNullOrBlank()) {
                 Text(
                     text = item.lastError,
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -255,7 +256,7 @@ private fun OutboxReplyCard(
                         item.retryCount,
                         ReplyOutboxManager.MAX_RETRIES
                     ),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary
                 )
                 Spacer(modifier = Modifier.weight(1f))

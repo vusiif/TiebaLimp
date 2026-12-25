@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +40,7 @@ fun LazyListScope.threadLatestPosts(
                     Text(
                         text = stringResource(id = R.string.below_is_latest_post),
                         color = ExtendedTheme.colors.textSecondary,
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                     VerticalDivider(modifier = Modifier.weight(1f))
                 }
@@ -74,7 +74,7 @@ fun LazyListScope.threadLatestPosts(
                     Text(
                         text = stringResource(id = R.string.above_is_latest_post),
                         color = ExtendedTheme.colors.textSecondary,
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                     VerticalDivider(modifier = Modifier.weight(1f))
                 }

@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -115,44 +115,36 @@ fun SubPostItem(
             indication = null,
             menuContent = {
                 if (!context.appPreferences.hideReply) {
-                    DropdownMenuItem(
-                        onClick = {
+                    DropdownMenuItem(text = {
+                        Text(text = stringResource(id = R.string.btn_reply))
+                    }, onClick = {
                             onReplyItem()
                             menuState.expanded = false
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.btn_reply))
-                    }
+                        })
                 }
                 if (onMenuCopyClick != null) {
-                    DropdownMenuItem(
-                        onClick = {
+                    DropdownMenuItem(text = {
+                        Text(text = stringResource(id = R.string.menu_copy))
+                    }, onClick = {
                             onMenuCopyClick(contentRenders.joinToString("\n") { it.toString() })
                             menuState.expanded = false
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.menu_copy))
-                    }
+                        })
                 }
-                DropdownMenuItem(
-                    onClick = {
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.title_report))
+                }, onClick = {
                         coroutineScope.launch {
                             TiebaUtil.reportPost(context, navigator, subPost.get { id }.toString())
                         }
                         menuState.expanded = false
-                    }
-                ) {
-                    Text(text = stringResource(id = R.string.title_report))
-                }
+                    })
                 if (canDelete && onMenuDeleteClick != null) {
-                    DropdownMenuItem(
-                        onClick = {
+                    DropdownMenuItem(text = {
+                        Text(text = stringResource(id = R.string.title_delete))
+                    }, onClick = {
                             onMenuDeleteClick(subPost.get())
                             menuState.expanded = false
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.title_delete))
-                    }
+                        })
                 }
             },
             onClick = onReplyItem.takeUnless { context.appPreferences.hideReply }

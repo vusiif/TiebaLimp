@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -45,12 +45,12 @@ fun TimePicker(
     itemHeight: Dp = 32.dp,
     divider: NumberPickerDivider = NumberPickerDivider(),
     itemStyles: ItemStyles = ItemStyles(
-        defaultTextStyle = MaterialTheme.typography.body1.copy(
-            color = MaterialTheme.colors.onBackground.copy(alpha = ContentAlpha.medium),
+        defaultTextStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.74f),
             fontWeight = FontWeight.Normal
         ),
-        selectedTextStyle = MaterialTheme.typography.h5.copy(
-            color = MaterialTheme.colors.onBackground.copy(alpha = ContentAlpha.high),
+        selectedTextStyle = MaterialTheme.typography.headlineSmall.copy(
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 1.0f),
             fontWeight = FontWeight.Medium
         )
     )
@@ -204,22 +204,23 @@ fun AmPmPicker(
             }
         }
         if (divider.showed) {
-            Divider(
+            HorizontalDivider(
                 color = divider.color,
                 modifier = Modifier
                     .fillMaxWidth(1f)
+                    .padding(start = divider.indent * 2)
                     .offset(y = -itemHeight / 2)
                     .offset(x = -divider.indent),
                 thickness = divider.thickness,
-                startIndent = divider.indent * 2
             )
-            Divider(
-                color = divider.color, modifier = Modifier
+            HorizontalDivider(
+                color = divider.color,
+                modifier = Modifier
                     .fillMaxWidth(1f)
+                    .padding(start = divider.indent * 2)
                     .offset(y = itemHeight / 2)
                     .offset(x = -divider.indent),
                 thickness = divider.thickness,
-                startIndent = divider.indent * 2
             )
         }
     }

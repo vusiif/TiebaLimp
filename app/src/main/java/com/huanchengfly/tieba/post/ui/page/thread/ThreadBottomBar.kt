@@ -19,11 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -64,7 +64,7 @@ fun BottomBarAgreeBtn(
         shape = RoundedCornerShape(0),
         contentPadding = PaddingValues(horizontal = 4.dp),
         colors = ButtonDefaults.buttonColors(
-            backgroundColor = ExtendedTheme.colors.bottomBar,
+            containerColor = ExtendedTheme.colors.bottomBar,
             contentColor = animatedColor
         ),
         modifier = modifier
@@ -81,7 +81,7 @@ fun BottomBarAgreeBtn(
             if (agreeNum > 0) {
                 Text(
                     text = agreeNum.getShortNumString(),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = animatedColor,
                     fontSize = 12.sp
                 )
@@ -115,7 +115,7 @@ fun BottomBarPlaceholder() {
         ) {
             Text(
                 text = stringResource(id = R.string.tip_reply_thread),
-                style = MaterialTheme.typography.caption,
+                style = MaterialTheme.typography.bodySmall,
                 color = ExtendedTheme.colors.onBottomBarSurface,
             )
         }
@@ -181,7 +181,7 @@ fun ThreadBottomBar(
                 ) {
                     Text(
                         text = stringResource(id = R.string.tip_reply_thread),
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.onBottomBarSurface,
                     )
                 }

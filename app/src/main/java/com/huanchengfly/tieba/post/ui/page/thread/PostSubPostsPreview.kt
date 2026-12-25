@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +86,7 @@ fun PostSubPostsPreview(
                     id = R.string.open_all_sub_posts,
                     post.sub_post_number
                 ),
-                style = MaterialTheme.typography.caption,
+                style = MaterialTheme.typography.bodySmall,
                 fontSize = 13.sp,
                 color = ExtendedTheme.colors.accent,
                 modifier = Modifier
@@ -125,7 +125,7 @@ private fun PreviewSubPostRow(
             }
             Text(
                 text = "$subTip · ${stringResource(id = R.string.tip_click_to_unhide)}",
-                style = MaterialTheme.typography.body2.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
                     color = ExtendedTheme.colors.textDisabled,
                     fontSize = 13.sp
                 ),
@@ -173,35 +173,29 @@ private fun SubPostItem(
         menuState = menuState,
         menuContent = {
             if (!context.appPreferences.hideReply) {
-                DropdownMenuItem(
-                    onClick = {
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.title_reply))
+                }, onClick = {
                         onReplyClick?.invoke(subPostList.get())
                         menuState.expanded = false
-                    }
-                ) {
-                    Text(text = stringResource(id = R.string.title_reply))
-                }
+                    })
             }
             if (onMenuCopyClick != null) {
-                DropdownMenuItem(
-                    onClick = {
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.menu_copy))
+                }, onClick = {
                         onMenuCopyClick(subPostList.get())
                         menuState.expanded = false
-                    }
-                ) {
-                    Text(text = stringResource(id = R.string.menu_copy))
-                }
+                    })
             }
-            DropdownMenuItem(
-                onClick = {
+            DropdownMenuItem(text = {
+                Text(text = stringResource(id = R.string.title_report))
+            }, onClick = {
                     coroutineScope.launch {
                         TiebaUtil.reportPost(context, navigator, subPostList.get { id }.toString())
                     }
                     menuState.expanded = false
-                }
-            ) {
-                Text(text = stringResource(id = R.string.title_report))
-            }
+                })
         },
         shape = RoundedCornerShape(0),
         onClick = {
@@ -224,7 +218,7 @@ private fun SubPostItem(
                 "Bawu" to bawuChip,
             )
         }
-        ProvideTextStyle(value = MaterialTheme.typography.body2.copy(color = ExtendedTheme.colors.text)) {
+        ProvideTextStyle(value = MaterialTheme.typography.bodyMedium.copy(color = ExtendedTheme.colors.text)) {
             PbContentText(
                 text = subPostContent,
                 modifier = modifier,

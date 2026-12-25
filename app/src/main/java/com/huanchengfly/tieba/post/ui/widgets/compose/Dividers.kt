@@ -3,8 +3,9 @@ package com.huanchengfly.tieba.post.ui.widgets.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Divider
+import androidx.compose.material3.HorizontalDivider as M3HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,5 +35,10 @@ fun VerticalDivider(
     thickness: Dp = 1.dp,
     startIndent: Dp = 0.dp
 ) {
-    Divider(modifier = modifier, color = color, thickness = thickness, startIndent = startIndent)
+    val indentMod = if (startIndent != 0.dp) Modifier.padding(start = startIndent) else Modifier
+    M3HorizontalDivider(
+        modifier = indentMod.then(modifier),
+        thickness = thickness,
+        color = color
+    )
 }

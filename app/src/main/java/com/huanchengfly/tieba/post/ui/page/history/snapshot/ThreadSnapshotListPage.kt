@@ -14,12 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.runtime.Composable
@@ -101,7 +102,7 @@ fun ThreadSnapshotListPage(
                 )
                 Text(
                     text = stringResource(id = R.string.tip_empty_snapshot),
-                    style = MaterialTheme.typography.body2,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ExtendedTheme.colors.textSecondary,
                     textAlign = TextAlign.Center
                 )
@@ -118,28 +119,25 @@ fun ThreadSnapshotListPage(
                 LongClickMenu(
                     menuState = menuState,
                     menuContent = {
-                        DropdownMenuItem(
-                            onClick = {
+                        DropdownMenuItem(text = {
+                            Text(text = stringResource(id = R.string.menu_view_snapshot))
+                        }, onClick = {
                                 menuState.expanded = false
                                 snapshot.threadId.toLongOrNull()?.let { tid ->
                                     navigator.navigate(ThreadSnapshotPageDestination(threadId = tid))
                                 }
-                            }
-                        ) {
-                            Text(text = stringResource(id = R.string.menu_view_snapshot))
-                        }
-                        DropdownMenuItem(
-                            onClick = {
+                            })
+                        DropdownMenuItem(text = {
+                            Text(text = stringResource(id = R.string.menu_open_online_thread))
+                        }, onClick = {
                                 menuState.expanded = false
                                 snapshot.threadId.toLongOrNull()?.let { tid ->
                                     navigator.navigate(ThreadPageDestination(threadId = tid))
                                 }
-                            }
-                        ) {
-                            Text(text = stringResource(id = R.string.menu_open_online_thread))
-                        }
-                        DropdownMenuItem(
-                            onClick = {
+                            })
+                        DropdownMenuItem(text = {
+                            Text(text = stringResource(id = R.string.menu_delete_snapshot), color = MaterialTheme.colorScheme.error)
+                        }, onClick = {
                                 menuState.expanded = false
                                 coroutineScope.launch {
                                     snapshot.threadId.toLongOrNull()?.let { tid ->
@@ -148,16 +146,13 @@ fun ThreadSnapshotListPage(
                                         loadData()
                                     }
                                 }
-                            }
-                        ) {
-                            Text(text = stringResource(id = R.string.menu_delete_snapshot), color = MaterialTheme.colors.error)
-                        }
+                            })
                     }
                 ) {
                     Card(
                         shape = RoundedCornerShape(8.dp),
-                        backgroundColor = ExtendedTheme.colors.card,
-                        elevation = 0.dp,
+                        colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -174,7 +169,7 @@ fun ThreadSnapshotListPage(
                         ) {
                             Text(
                                 text = snapshot.title.ifBlank { "无标题帖子" },
-                                style = MaterialTheme.typography.subtitle1,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = ExtendedTheme.colors.text,
                                 maxLines = 2,
@@ -198,7 +193,7 @@ fun ThreadSnapshotListPage(
                                 Spacer(modifier = Modifier.weight(1f))
                                 Text(
                                     text = DateTimeUtils.getRelativeTimeString(context, snapshot.updateTime),
-                                    style = MaterialTheme.typography.caption,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = ExtendedTheme.colors.textSecondary
                                 )
                             }
@@ -214,7 +209,7 @@ fun ThreadSnapshotListPage(
                                     )
                                     Text(
                                         text = snapshot.authorName,
-                                        style = MaterialTheme.typography.caption,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = ExtendedTheme.colors.textSecondary
                                     )
                                 }

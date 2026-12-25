@@ -20,8 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -219,7 +219,7 @@ private fun ForumDetailContent(
             )
             Text(
                 text = stringResource(id = R.string.title_forum, forumInfo.get { forum_name }),
-                style = MaterialTheme.typography.h6
+                style = MaterialTheme.typography.titleLarge
             )
         }
         Row(
@@ -246,10 +246,10 @@ private fun ForumDetailContent(
             Column {
                 val slogan = forumInfo.get { slogan }
                 if (slogan.isNotBlank()) {
-                    Text(text = slogan, style = MaterialTheme.typography.body1)
+                    Text(text = slogan, style = MaterialTheme.typography.bodyLarge)
                 }
                 if (intro.isNotBlank()) {
-                    Text(text = intro, style = MaterialTheme.typography.body1)
+                    Text(text = intro, style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -297,7 +297,7 @@ private fun BawuTeamSection(
                     if (group.role_name.isNotBlank()) {
                         Text(
                             text = group.role_name,
-                            style = MaterialTheme.typography.caption,
+                            style = MaterialTheme.typography.bodySmall,
                             color = ExtendedTheme.colors.textSecondary,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
@@ -338,7 +338,7 @@ private fun BawuMemberRow(
         )
         Text(
             text = displayName,
-            style = MaterialTheme.typography.body2,
+            style = MaterialTheme.typography.bodyMedium,
             color = ExtendedTheme.colors.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -440,7 +440,7 @@ private fun LevelInfoSection(
                     LevelBadge(level = level.id, highlighted = isCurrent)
                     Text(
                         text = level.name,
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                         color = if (isCurrent) ExtendedTheme.colors.primary else ExtendedTheme.colors.text,
                         maxLines = 1,
@@ -449,7 +449,7 @@ private fun LevelInfoSection(
                     )
                     Text(
                         text = stringResource(id = R.string.text_forum_level_score, level.score),
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = if (isCurrent) ExtendedTheme.colors.primary else ExtendedTheme.colors.textSecondary
                     )
                 }
@@ -461,7 +461,7 @@ private fun LevelInfoSection(
                     } else {
                         stringResource(id = R.string.text_forum_level_expand, levelList.size)
                     },
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = ExtendedTheme.colors.primary,
                     textAlign = TextAlign.Center,
@@ -511,7 +511,7 @@ private fun ForumGodsSection(
                     )
                     Text(
                         text = displayName,
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

@@ -3,8 +3,8 @@ package com.huanchengfly.tieba.post.ui.page.login
 import android.content.Context
 import android.webkit.CookieManager
 import android.webkit.WebView
-import androidx.compose.material.SnackbarDuration
-import androidx.compose.material.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorMessage
 import com.huanchengfly.tieba.post.ui.page.webview.MyWebViewClient

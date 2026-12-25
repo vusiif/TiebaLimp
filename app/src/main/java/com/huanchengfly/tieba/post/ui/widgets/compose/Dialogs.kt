@@ -13,13 +13,13 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -73,8 +73,8 @@ fun DialogScope.DialogPositiveButton(
             .fillMaxWidth(),
         shape = RoundedCornerShape(100),
         colors = ButtonDefaults.textButtonColors(
-            backgroundColor = MaterialTheme.colors.secondary,
-            contentColor = MaterialTheme.colors.onSecondary
+            containerColor = MaterialTheme.colorScheme.secondary,
+            contentColor = MaterialTheme.colorScheme.onSecondary
         ),
     ) {
         Text(
@@ -98,7 +98,7 @@ fun DialogScope.DialogNegativeButton(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(100),
         colors = ButtonDefaults.textButtonColors(
-            backgroundColor = ExtendedTheme.colors.text.copy(
+            containerColor = ExtendedTheme.colors.text.copy(
                 alpha = 0.1f
             ),
             contentColor = ExtendedTheme.colors.text
@@ -138,7 +138,7 @@ fun TimePickerDialog(
         },
     ) {
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            ProvideTextStyle(value = MaterialTheme.typography.body1) {
+            ProvideTextStyle(value = MaterialTheme.typography.bodyLarge) {
                 ProvideContentColor(color = ExtendedTheme.colors.text) {
                     content()
                 }
@@ -176,7 +176,7 @@ fun AlertDialog(
         },
     ) {
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            ProvideTextStyle(value = MaterialTheme.typography.body1) {
+            ProvideTextStyle(value = MaterialTheme.typography.bodyLarge) {
                 ProvideContentColor(color = ExtendedTheme.colors.text) {
                     content()
                 }
@@ -202,7 +202,7 @@ fun AlertDialog(
         buttons = buttons,
     ) {
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            ProvideTextStyle(value = MaterialTheme.typography.body1) {
+            ProvideTextStyle(value = MaterialTheme.typography.bodyLarge) {
                 ProvideContentColor(color = ExtendedTheme.colors.text) {
                     content()
                 }
@@ -234,7 +234,7 @@ fun ConfirmDialog(
         },
     ) {
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            ProvideTextStyle(value = MaterialTheme.typography.body1) {
+            ProvideTextStyle(value = MaterialTheme.typography.bodyLarge) {
                 ProvideContentColor(color = ExtendedTheme.colors.text) {
                     content()
                 }
@@ -285,7 +285,7 @@ fun PromptDialog(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ProvideTextStyle(value = MaterialTheme.typography.body1) {
+            ProvideTextStyle(value = MaterialTheme.typography.bodyLarge) {
                 ProvideContentColor(color = ExtendedTheme.colors.text) {
                     content()
                 }
@@ -303,7 +303,7 @@ fun PromptDialog(
                 modifier = Modifier
                     .focusRequester(focusRequester)
                     .fillMaxWidth(),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
+                colors = OutlinedTextFieldDefaults.colors(
                     cursorColor = ExtendedTheme.colors.primary,
                     focusedBorderColor = ExtendedTheme.colors.primary,
                     focusedLabelColor = ExtendedTheme.colors.primary
@@ -436,7 +436,7 @@ fun Dialog(
                             .padding(horizontal = 24.dp)
                             .align(Alignment.CenterHorizontally)
                     ) {
-                        ProvideTextStyle(value = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.Bold)) {
+                        ProvideTextStyle(value = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) {
                             title()
                         }
                     }

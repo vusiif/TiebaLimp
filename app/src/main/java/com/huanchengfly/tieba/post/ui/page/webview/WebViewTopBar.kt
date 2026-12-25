@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.runtime.Composable
@@ -51,7 +51,7 @@ fun WebViewTopBar(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = ExtendedTheme.colors.onTopBarSecondary,
-                        style = MaterialTheme.typography.caption
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
@@ -61,16 +61,15 @@ fun WebViewTopBar(
             val menuState = rememberMenuState()
             ClickMenu(
                 menuContent = {
-                    DropdownMenuItem(
-                        onClick = {
+                    DropdownMenuItem(text = {
+                        Text(text = stringResource(id = R.string.title_copy_link))
+                    }, onClick = {
                             TiebaUtil.copyText(context, currentUrl)
                             dismiss()
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.title_copy_link))
-                    }
-                    DropdownMenuItem(
-                        onClick = {
+                        })
+                    DropdownMenuItem(text = {
+                        Text(text = stringResource(id = R.string.title_open_in_browser))
+                    }, onClick = {
                             if (isSafeHttpUrl(currentUrl)) {
                                 runCatching {
                                     val uri = currentUrl.toUri()
@@ -83,18 +82,13 @@ fun WebViewTopBar(
                                 }
                             }
                             dismiss()
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.title_open_in_browser))
-                    }
-                    DropdownMenuItem(
-                        onClick = {
+                        })
+                    DropdownMenuItem(text = {
+                        Text(text = stringResource(id = R.string.title_refresh))
+                    }, onClick = {
                             onReload()
                             dismiss()
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.title_refresh))
-                    }
+                        })
                 },
                 menuState = menuState,
                 triggerShape = CircleShape

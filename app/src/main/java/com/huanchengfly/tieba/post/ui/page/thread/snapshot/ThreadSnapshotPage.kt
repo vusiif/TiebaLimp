@@ -15,14 +15,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Public
@@ -94,7 +95,7 @@ fun ThreadSnapshotPage(
                     Text(
                         text = stringResource(id = R.string.title_thread_snapshots),
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.h6
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {
@@ -141,7 +142,7 @@ fun ThreadSnapshotPage(
                             }
                         }
                     ) {
-                        Text(text = stringResource(id = R.string.button_sure_default), color = MaterialTheme.colors.error)
+                        Text(text = stringResource(id = R.string.button_sure_default), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
@@ -172,7 +173,7 @@ fun ThreadSnapshotPage(
                 ) {
                     Text(
                         text = stringResource(id = R.string.tip_empty_snapshot),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary
                     )
                 }
@@ -187,8 +188,8 @@ fun ThreadSnapshotPage(
                     item {
                         Card(
                             shape = RoundedCornerShape(12.dp),
-                            backgroundColor = ExtendedTheme.colors.card,
-                            elevation = 0.dp,
+                            colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -206,7 +207,7 @@ fun ThreadSnapshotPage(
                                 SelectionContainer {
                                     Text(
                                         text = data.title.ifBlank { "无标题" },
-                                        style = MaterialTheme.typography.h6,
+                                        style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = ExtendedTheme.colors.text
                                     )
@@ -225,7 +226,7 @@ fun ThreadSnapshotPage(
                                     Column {
                                         Text(
                                             text = data.authorName.ifBlank { "楼主" },
-                                            style = MaterialTheme.typography.subtitle2,
+                                            style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Medium,
                                             color = ExtendedTheme.colors.text
                                         )
@@ -235,7 +236,7 @@ fun ThreadSnapshotPage(
                                                 DateTimeUtils.getRelativeTimeString(context, data.snapshotTime),
                                                 data.posts.size
                                             ),
-                                            style = MaterialTheme.typography.caption,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = ExtendedTheme.colors.textSecondary
                                         )
                                     }
@@ -247,8 +248,8 @@ fun ThreadSnapshotPage(
                     items(data.posts, key = { "${it.floor}_${it.postId}" }) { post ->
                         Card(
                             shape = RoundedCornerShape(10.dp),
-                            backgroundColor = ExtendedTheme.colors.card,
-                            elevation = 0.dp,
+                            colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -270,14 +271,14 @@ fun ThreadSnapshotPage(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = post.authorName,
-                                            style = MaterialTheme.typography.body2,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = ExtendedTheme.colors.text
                                         )
                                         if (post.time > 0L) {
                                             Text(
                                                 text = DateTimeUtils.getRelativeTimeString(context, post.time),
-                                                style = MaterialTheme.typography.caption,
+                                                style = MaterialTheme.typography.bodySmall,
                                                 color = ExtendedTheme.colors.textSecondary
                                             )
                                         }
@@ -292,7 +293,7 @@ fun ThreadSnapshotPage(
                                     SelectionContainer {
                                         Text(
                                             text = post.contentText,
-                                            style = MaterialTheme.typography.body1,
+                                            style = MaterialTheme.typography.bodyLarge,
                                             color = ExtendedTheme.colors.text,
                                             modifier = Modifier.padding(vertical = 4.dp)
                                         )
@@ -355,12 +356,12 @@ fun ThreadSnapshotPage(
                                                 Text(
                                                     text = "${sp.authorName}: ",
                                                     fontWeight = FontWeight.Bold,
-                                                    style = MaterialTheme.typography.caption,
+                                                    style = MaterialTheme.typography.bodySmall,
                                                     color = ExtendedTheme.colors.primary
                                                 )
                                                 Text(
                                                     text = sp.contentText,
-                                                    style = MaterialTheme.typography.caption,
+                                                    style = MaterialTheme.typography.bodySmall,
                                                     color = ExtendedTheme.colors.text,
                                                     modifier = Modifier.weight(1f)
                                                 )
@@ -381,7 +382,7 @@ fun ThreadSnapshotPage(
                         ) {
                             Text(
                                 text = stringResource(id = R.string.tip_snapshot_footer),
-                                style = MaterialTheme.typography.caption,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = ExtendedTheme.colors.textSecondary
                             )
                         }

@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Tab
-import androidx.compose.material.TabRow
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,7 +46,7 @@ fun ThreadSearchJumpDialog(
         title = {
             Text(
                 text = stringResource(id = R.string.title_search_and_jump),
-                style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
         },
@@ -62,7 +62,7 @@ fun ThreadSearchJumpDialog(
             TabRow(
                 selectedTabIndex = selectedTab,
                 backgroundColor = Color.Transparent,
-                contentColor = MaterialTheme.colors.primary,
+                contentColor = MaterialTheme.colorScheme.primary,
                 divider = {},
             ) {
                 Tab(

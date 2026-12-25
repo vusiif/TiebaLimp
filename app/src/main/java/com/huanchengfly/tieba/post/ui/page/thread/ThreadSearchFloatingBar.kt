@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -51,7 +51,7 @@ fun ThreadSearchFloatingBar(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = ExtendedTheme.colors.card,
-            elevation = 6.dp,
+            shadowElevation = 6.dp,
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             Row(
@@ -72,7 +72,7 @@ fun ThreadSearchFloatingBar(
                         currentIndex + 1,
                         totalHits
                     ),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

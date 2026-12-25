@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidthIn
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,7 +40,7 @@ val DefaultLoadingScreen: @Composable StateScreenScope.() -> Unit = {
             )
         }
     }
-//    CircularProgressIndicator(modifier = Modifier.size(48.dp), color = MaterialTheme.colors.primary)
+//    CircularProgressIndicator(modifier = Modifier.size(48.dp), color = MaterialTheme.colorScheme.primary)
 }
 
 val DefaultEmptyScreen: @Composable StateScreenScope.() -> Unit = {
@@ -70,7 +70,7 @@ val DefaultEmptyScreen: @Composable StateScreenScope.() -> Unit = {
 val DefaultErrorScreen: @Composable StateScreenScope.() -> Unit = {
     Text(
         text = stringResource(id = R.string.error_tip),
-        style = MaterialTheme.typography.body1,
+        style = MaterialTheme.typography.bodyLarge,
         color = ExtendedTheme.colors.textSecondary
     )
 }

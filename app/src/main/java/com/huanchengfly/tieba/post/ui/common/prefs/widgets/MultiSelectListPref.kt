@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -37,7 +42,6 @@ import kotlinx.coroutines.launch
  * @param entries Map of keys to values for entries that should be shown in the Dialog.
  */
 @ExperimentalComposeUiApi
-@ExperimentalMaterialApi
 @Composable
 fun MultiSelectListPref(
     key: String,
@@ -46,8 +50,8 @@ fun MultiSelectListPref(
     summary: String? = null,
     defaultValue: Set<String> = setOf(),
     onValuesChange: ((Set<String>) -> Unit)? = null,
-    dialogBackgroundColor: Color = MaterialTheme.colors.surface,
-    textColor: Color = MaterialTheme.colors.onBackground,
+    dialogBackgroundColor: Color = MaterialTheme.colorScheme.surface,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     enabled: Boolean = true,
     entries: Map<String, String> = mapOf() //TODO: Change to List?
 ) {
@@ -117,11 +121,11 @@ fun MultiSelectListPref(
                                 Checkbox(
                                     checked = isSelected,
                                     onCheckedChange = { onSelectionChanged() },
-                                    colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colors.primary)
+                                    colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary)
                                 )
                                 Text(
                                     text = current.second,
-                                    style = MaterialTheme.typography.body2,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = textColor
                                 )
                             }
@@ -133,10 +137,10 @@ fun MultiSelectListPref(
                 TextButton(
                     onClick = { showDialog = false },
                 ) {
-                    Text(text = "Select", style = MaterialTheme.typography.body1)
+                    Text(text = "Select", style = MaterialTheme.typography.bodyLarge)
                 }
             },
-            backgroundColor = dialogBackgroundColor,
+            containerColor = dialogBackgroundColor,
             properties = DialogProperties(
                 usePlatformDefaultWidth = true
             )

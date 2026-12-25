@@ -13,15 +13,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.SnackbarDuration
-import androidx.compose.material.SnackbarHostState
-import androidx.compose.material.Tab
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Refresh
@@ -183,7 +183,7 @@ fun LoginPage(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         color = ExtendedTheme.colors.onTopBarSecondary,
-                                        style = MaterialTheme.typography.caption
+                                        style = MaterialTheme.typography.bodySmall
                                     )
                                 }
                             }
@@ -195,14 +195,12 @@ fun LoginPage(
                             val menuState = rememberMenuState()
                             ClickMenu(
                                 menuContent = {
-                                    DropdownMenuItem(
-                                        onClick = {
+                                    DropdownMenuItem(text = {
+                                        Text(text = stringResource(id = R.string.title_refresh))
+                                    }, onClick = {
                                             webViewNavigator.reload()
                                             dismiss()
-                                        }
-                                    ) {
-                                        Text(text = stringResource(id = R.string.title_refresh))
-                                    }
+                                        })
                                 },
                                 menuState = menuState,
                                 triggerShape = CircleShape

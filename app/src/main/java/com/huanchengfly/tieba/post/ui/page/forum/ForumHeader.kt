@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -70,7 +70,7 @@ internal fun ForumHeaderPlaceholder(
             ) {
                 Text(
                     text = stringResource(id = R.string.title_forum, forumName),
-                    style = MaterialTheme.typography.h6,
+                    style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -128,7 +128,7 @@ internal fun ForumHeader(
                 ) {
                     Text(
                         text = stringResource(id = R.string.title_forum, forum.name),
-                        style = MaterialTheme.typography.h6,
+                        style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -136,18 +136,20 @@ internal fun ForumHeader(
                 AnimatedVisibility(visible = forum.is_like == 1) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         LinearProgressIndicator(
-                            progress = max(
-                                0F,
-                                min(
-                                    1F,
-                                    forum.cur_score * 1.0F / (max(1.0F, forum.levelup_score * 1.0F))
+                            progress = {
+                                max(
+                                    0F,
+                                    min(
+                                        1F,
+                                        forum.cur_score * 1.0F / (max(1.0F, forum.levelup_score * 1.0F))
+                                    )
                                 )
-                            ),
+                            },
                             modifier = Modifier
                                 .clip(RoundedCornerShape(100))
                                 .height(8.dp),
                             color = ExtendedTheme.colors.primary,
-                            backgroundColor = ExtendedTheme.colors.primary.copy(alpha = 0.25f)
+                            trackColor = ExtendedTheme.colors.primary.copy(alpha = 0.25f)
                         )
                         Text(
                             text = stringResource(
@@ -155,7 +157,7 @@ internal fun ForumHeader(
                                 forum.user_level.toString(),
                                 forum.level_name
                             ),
-                            style = MaterialTheme.typography.caption,
+                            style = MaterialTheme.typography.bodySmall,
                             color = ExtendedTheme.colors.textSecondary,
                             fontSize = 10.sp,
                         )
@@ -170,7 +172,7 @@ internal fun ForumHeader(
                     elevation = null,
                     shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = ExtendedTheme.colors.primary,
+                        containerColor = ExtendedTheme.colors.primary,
                         contentColor = ExtendedTheme.colors.onAccent
                     ),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp),

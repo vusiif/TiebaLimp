@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -145,7 +145,7 @@ fun NotificationPermissionBanner(
             Icon(
                 imageVector = Icons.Outlined.NotificationsActive,
                 contentDescription = null,
-                tint = MaterialTheme.colors.primary,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
 
@@ -156,7 +156,7 @@ fun NotificationPermissionBanner(
             ) {
                 Text(
                     text = stringResource(R.string.title_notification_permission_tip),
-                    style = MaterialTheme.typography.subtitle2.copy(
+                    style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     ),
@@ -164,7 +164,7 @@ fun NotificationPermissionBanner(
                 )
                 Text(
                     text = stringResource(R.string.desc_notification_permission_tip),
-                    style = MaterialTheme.typography.caption.copy(fontSize = 11.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                     color = ExtendedTheme.colors.textSecondary
                 )
             }
@@ -181,7 +181,7 @@ fun NotificationPermissionBanner(
                 Text(
                     text = stringResource(R.string.btn_enable_notification),
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colors.primary,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp
                 )
             }

@@ -1,7 +1,7 @@
 package com.huanchengfly.tieba.post.ui.page.thread
 
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -33,77 +33,63 @@ fun PostCardMenuContent(
     val coroutineScope = rememberCoroutineScope()
 
     if (!context.appPreferences.hideReply) {
-        DropdownMenuItem(
-            onClick = {
+        DropdownMenuItem(text = {
+            Text(text = stringResource(id = R.string.btn_reply))
+        }, onClick = {
                 onReplyClick()
                 onDismissMenu()
-            }
-        ) {
-            Text(text = stringResource(id = R.string.btn_reply))
-        }
+            })
     }
     if (onCopyClick != null) {
-        DropdownMenuItem(
-            onClick = {
+        DropdownMenuItem(text = {
+            Text(text = stringResource(id = R.string.menu_copy))
+        }, onClick = {
                 onCopyClick(post.content.plainText)
                 onDismissMenu()
-            }
-        ) {
-            Text(text = stringResource(id = R.string.menu_copy))
-        }
+            })
     }
-    DropdownMenuItem(
-        onClick = {
+    DropdownMenuItem(text = {
+        Text(text = stringResource(id = R.string.title_report))
+    }, onClick = {
             coroutineScope.launch {
                 TiebaUtil.reportPost(context, navigator, post.id.toString())
             }
             onDismissMenu()
-        }
-    ) {
-        Text(text = stringResource(id = R.string.title_report))
-    }
+        })
     if (onFavoriteClick != null) {
-        DropdownMenuItem(
-            onClick = {
-                onFavoriteClick(post)
-                onDismissMenu()
-            }
-        ) {
+        DropdownMenuItem(text = {
             if (isCollected) {
                 Text(text = stringResource(id = R.string.title_collect_on))
             } else {
                 Text(text = stringResource(id = R.string.title_collect_floor))
             }
-        }
+        }, onClick = {
+                onFavoriteClick(post)
+                onDismissMenu()
+            })
     }
     if (onBookmarkClick != null) {
-        DropdownMenuItem(
-            onClick = {
+        DropdownMenuItem(text = {
+            Text(text = stringResource(id = R.string.title_add_floor_bookmark))
+        }, onClick = {
                 onBookmarkClick(post)
                 onDismissMenu()
-            }
-        ) {
-            Text(text = stringResource(id = R.string.title_add_floor_bookmark))
-        }
+            })
     }
     if (canDelete && onDeleteClick != null) {
-        DropdownMenuItem(
-            onClick = {
+        DropdownMenuItem(text = {
+            Text(text = stringResource(id = R.string.title_delete))
+        }, onClick = {
                 onDeleteClick(post)
                 onDismissMenu()
-            }
-        ) {
-            Text(text = stringResource(id = R.string.title_delete))
-        }
+            })
     }
     if (isFold) {
-        DropdownMenuItem(
-            onClick = {
+        DropdownMenuItem(text = {
+            Text(text = stringResource(id = R.string.btn_fold_floor))
+        }, onClick = {
                 onToggleFold()
                 onDismissMenu()
-            }
-        ) {
-            Text(text = stringResource(id = R.string.btn_fold_floor))
-        }
+            })
     }
 }

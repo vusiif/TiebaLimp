@@ -3,9 +3,7 @@ package com.huanchengfly.tieba.post.ui.page.thread
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ModalBottomSheetState
-import androidx.compose.material.ScaffoldState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -22,10 +20,9 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 /**
  * Scaffold layout for ThreadPage that wires ThreadTopBar and ThreadBottomBar.
  */
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun ThreadScaffold(
-    scaffoldState: ScaffoldState,
+    snackbarHostState: SnackbarHostState,
     forum: ImmutableHolder<SimpleForum>?,
     onBack: () -> Unit,
     navigator: DestinationsNavigator,
@@ -39,7 +36,7 @@ fun ThreadScaffold(
     firstPost: ImmutableHolder<Post>?,
     hasThreadAgreed: Boolean,
     threadAgreeNum: Long,
-    bottomSheetState: ModalBottomSheetState,
+    isBottomSheetVisible: Boolean,
     openBottomSheet: () -> Unit,
     closeBottomSheet: () -> Unit,
     viewModel: ThreadViewModel,
@@ -47,7 +44,7 @@ fun ThreadScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     MyScaffold(
-        scaffoldState = scaffoldState,
+        snackbarHostState = snackbarHostState,
         topBar = {
             ThreadTopBar(
                 forum = forum,
@@ -91,7 +88,7 @@ fun ThreadScaffold(
                     }
                 },
                 onClickMore = {
-                    if (bottomSheetState.isVisible) {
+                    if (isBottomSheetVisible) {
                         closeBottomSheet()
                     } else {
                         openBottomSheet()

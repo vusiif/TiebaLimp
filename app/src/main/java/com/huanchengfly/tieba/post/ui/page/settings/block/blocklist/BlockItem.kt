@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Block
@@ -76,7 +76,7 @@ fun BlockItem(
         Icon(
             imageVector = icon,
             contentDescription = typeName,
-            tint = MaterialTheme.colors.secondary,
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
@@ -91,14 +91,14 @@ fun BlockItem(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colors.secondary.copy(alpha = 0.12f))
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = typeName,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.secondary
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
 
@@ -107,7 +107,7 @@ fun BlockItem(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
                         .background(
-                            if (!item.forum.isNullOrBlank()) MaterialTheme.colors.primary.copy(alpha = 0.12f)
+                            if (!item.forum.isNullOrBlank()) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                             else ExtendedTheme.colors.text.copy(alpha = 0.08f)
                         )
                         .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -116,7 +116,7 @@ fun BlockItem(
                         text = forumBadge,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
-                        color = if (!item.forum.isNullOrBlank()) MaterialTheme.colors.primary else ExtendedTheme.colors.textSecondary
+                        color = if (!item.forum.isNullOrBlank()) MaterialTheme.colorScheme.primary else ExtendedTheme.colors.textSecondary
                     )
                 }
 
@@ -124,7 +124,7 @@ fun BlockItem(
                     Block.TYPE_USER -> {
                         Text(
                             text = item.username ?: "UID: ${item.uid}",
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -132,7 +132,7 @@ fun BlockItem(
                     Block.TYPE_REGEX -> {
                         Text(
                             text = item.pattern.orEmpty(),
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -140,7 +140,7 @@ fun BlockItem(
                     Block.TYPE_IP_REGION -> {
                         Text(
                             text = item.ipRegion.orEmpty(),
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -148,7 +148,7 @@ fun BlockItem(
                     Block.TYPE_USER_LEVEL -> {
                         Text(
                             text = "低于 Lv.${item.minLevel} 级",
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -159,7 +159,7 @@ fun BlockItem(
                         }.getOrDefault(emptyList())
                         Text(
                             text = keywordsList.joinToString(" "),
-                            style = MaterialTheme.typography.subtitle1,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -169,7 +169,7 @@ fun BlockItem(
             if (item.type == Block.TYPE_USER && !item.uid.isNullOrBlank() && !item.username.isNullOrBlank()) {
                 Text(
                     text = "UID: ${item.uid}",
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary
                 )
             }

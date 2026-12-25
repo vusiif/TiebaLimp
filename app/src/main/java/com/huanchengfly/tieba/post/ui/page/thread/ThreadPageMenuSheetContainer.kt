@@ -1,9 +1,10 @@
 package com.huanchengfly.tieba.post.ui.page.thread
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.ModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -25,10 +26,11 @@ import kotlinx.coroutines.launch
 /**
  * Bottom sheet container hosting the ThreadPage menu sheet and main thread reading content.
  */
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThreadPageMenuSheetContainer(
-    sheetState: ModalBottomSheetState,
+    showSheet: Boolean,
+    onDismissSheet: () -> Unit,
     isSeeLz: Boolean,
     isCollected: Boolean,
     isImmersiveMode: Boolean,
@@ -50,45 +52,51 @@ fun ThreadPageMenuSheetContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    ModalBottomSheetLayout(
-        sheetState = sheetState,
-        sheetShape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
-        sheetBackgroundColor = ExtendedTheme.colors.windowBackground,
-        sheetContent = {
-            ThreadPageMenuSheet(
-                isSeeLz = isSeeLz,
-                isCollected = isCollected,
-                isImmersiveMode = isImmersiveMode,
-                isDesc = isDesc,
-                isGalleryMode = isGalleryMode,
-                canDelete = canDelete,
-                onSeeLzClick = onSeeLzClick,
-                onCollectClick = onCollectClick,
-                onImmersiveModeClick = onImmersiveModeClick,
-                onDescClick = onDescClick,
-                onGalleryModeClick = onGalleryModeClick,
-                onJumpPageClick = onJumpPageClick,
-                onBookmarksClick = onBookmarksClick,
-                onSaveSnapshotClick = onSaveSnapshotClick,
-                onShareClick = onShareClick,
-                onCopyLinkClick = onCopyLinkClick,
-                onReportClick = onReportClick,
-                onDeleteClick = onDeleteClick
-            )
-        },
-        scrimColor = Color.Transparent,
-        modifier = modifier,
-        content = content
-    )
+    Box(modifier = modifier) {
+        content()
+        if (showSheet) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
+                onDismissRequest = onDismissSheet,
+                sheetState = sheetState,
+                shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+                containerColor = ExtendedTheme.colors.windowBackground,
+                contentColor = ExtendedTheme.colors.text,
+                scrimColor = Color.Black.copy(alpha = 0.32f),
+                dragHandle = null,
+            ) {
+                ThreadPageMenuSheet(
+                    isSeeLz = isSeeLz,
+                    isCollected = isCollected,
+                    isImmersiveMode = isImmersiveMode,
+                    isDesc = isDesc,
+                    isGalleryMode = isGalleryMode,
+                    canDelete = canDelete,
+                    onSeeLzClick = onSeeLzClick,
+                    onCollectClick = onCollectClick,
+                    onImmersiveModeClick = onImmersiveModeClick,
+                    onDescClick = onDescClick,
+                    onGalleryModeClick = onGalleryModeClick,
+                    onJumpPageClick = onJumpPageClick,
+                    onBookmarksClick = onBookmarksClick,
+                    onSaveSnapshotClick = onSaveSnapshotClick,
+                    onShareClick = onShareClick,
+                    onCopyLinkClick = onCopyLinkClick,
+                    onReportClick = onReportClick,
+                    onDeleteClick = onDeleteClick
+                )
+            }
+        }
+    }
 }
 
 /**
  * Convenience overload that automatically dispatches standard ViewModel intents and utility actions.
  */
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun ThreadPageMenuSheetContainer(
-    sheetState: ModalBottomSheetState,
+    showSheet: Boolean,
+    onDismissSheet: () -> Unit,
     viewModel: ThreadViewModel,
     navigator: DestinationsNavigator,
     threadId: Long,
@@ -117,14 +125,10 @@ fun ThreadPageMenuSheetContainer(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
-    val closeBottomSheet: () -> Unit = {
-        coroutineScope.launch {
-            sheetState.hide()
-        }
-    }
 
     ThreadPageMenuSheetContainer(
-        sheetState = sheetState,
+        showSheet = showSheet,
+        onDismissSheet = onDismissSheet,
         isSeeLz = isSeeLz,
         isCollected = isCollected,
         isImmersiveMode = isImmersiveMode,
@@ -140,7 +144,7 @@ fun ThreadPageMenuSheetContainer(
                     curSortType
                 )
             )
-            closeBottomSheet()
+            onDismissSheet()
         },
         onCollectClick = {
             if (isCollected) {
@@ -166,7 +170,7 @@ fun ThreadPageMenuSheetContainer(
                     )
                 }
             }
-            closeBottomSheet()
+            onDismissSheet()
         },
         onImmersiveModeClick = {
             if (!isImmersiveMode && !isSeeLz) {
@@ -180,7 +184,7 @@ fun ThreadPageMenuSheetContainer(
                 )
             }
             viewModel.send(ThreadUiIntent.ToggleImmersiveMode(!isImmersiveMode))
-            closeBottomSheet()
+            onDismissSheet()
         },
         onDescClick = {
             viewModel.send(
@@ -191,22 +195,22 @@ fun ThreadPageMenuSheetContainer(
                     if (curSortType != ThreadSortType.SORT_TYPE_DESC) ThreadSortType.SORT_TYPE_DESC else ThreadSortType.SORT_TYPE_DEFAULT
                 )
             )
-            closeBottomSheet()
+            onDismissSheet()
         },
         onGalleryModeClick = {
             onToggleGalleryMode()
-            closeBottomSheet()
+            onDismissSheet()
         },
         onJumpPageClick = {
-            closeBottomSheet()
+            onDismissSheet()
             onJumpPageClick()
         },
         onBookmarksClick = {
-            closeBottomSheet()
+            onDismissSheet()
             onBookmarksClick()
         },
         onSaveSnapshotClick = {
-            closeBottomSheet()
+            onDismissSheet()
             coroutineScope.launch {
                 saveThreadSnapshot(
                     context = context,

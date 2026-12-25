@@ -1,9 +1,8 @@
 package com.huanchengfly.tieba.post.ui.common.prefs.widgets
 
 import android.util.Log
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,7 +42,6 @@ import kotlinx.coroutines.launch
  * @param enabled If false, this Pref cannot be clicked.
  */
 @ExperimentalComposeUiApi
-@ExperimentalMaterialApi
 @Composable
 fun TimePickerPerf(
     key: String,
@@ -55,7 +53,7 @@ fun TimePickerPerf(
     defaultValue: String = "07:00",
     onValueSaved: (String) -> Unit = {},
     onValueChange: (String) -> Unit = {},
-    textColor: Color = MaterialTheme.colors.onBackground,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     leadingIcon: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
 ) {

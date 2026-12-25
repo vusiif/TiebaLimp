@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.R
+import com.huanchengfly.tieba.post.TiebaBottomSheetDialogContainer
+import com.huanchengfly.tieba.post.TiebaBottomSheetDialogStyle
 import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.SubPostList
 import com.huanchengfly.tieba.post.api.models.protos.User
@@ -54,7 +56,6 @@ import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import com.ramcosta.composedestinations.bottomsheet.spec.DestinationStyleBottomSheet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -84,7 +85,7 @@ fun SubPostsPage(
 }
 
 @Destination<RootGraph>(
-    style = DestinationStyleBottomSheet::class
+    style = TiebaBottomSheetDialogStyle::class
 )
 @Composable
 fun SubPostsSheetPage(
@@ -96,17 +97,19 @@ fun SubPostsSheetPage(
     loadFromSubPost: Boolean = false,
     viewModel: SubPostsViewModel = pageViewModel()
 ) {
-    ProvideNavigator(navigator) {
-        SubPostsContent(
-            viewModel = viewModel,
-            forumId = forumId,
-            threadId = threadId,
-            postId = postId,
-            subPostId = subPostId,
-            loadFromSubPost = loadFromSubPost,
-            isSheet = true,
-            onNavigateUp = { navigator.navigateUp() }
-        )
+    TiebaBottomSheetDialogContainer(onDismiss = { navigator.navigateUp() }) {
+        ProvideNavigator(navigator) {
+            SubPostsContent(
+                viewModel = viewModel,
+                forumId = forumId,
+                threadId = threadId,
+                postId = postId,
+                subPostId = subPostId,
+                loadFromSubPost = loadFromSubPost,
+                isSheet = true,
+                onNavigateUp = { navigator.navigateUp() }
+            )
+        }
     }
 }
 
@@ -425,7 +428,7 @@ internal fun SubPostsContent(
                                     id = R.string.title_sub_posts_header,
                                     totalCount
                                 ),
-                                style = MaterialTheme.typography.subtitle1
+                                style = MaterialTheme.typography.titleMedium
                             )
                         }
                     }

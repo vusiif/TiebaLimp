@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.LocalContentColor
-import androidx.compose.material.LocalTextStyle
-import androidx.compose.material.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -187,8 +185,7 @@ fun ProvideContentColor(
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(
-        LocalContentColor provides color,
-        LocalContentAlpha provides alpha
+        LocalContentColor provides color.copy(alpha = alpha)
     ) {
         content()
     }
@@ -269,11 +266,11 @@ object TextFieldDefaults {
     @Composable
     fun textFieldColors(
         textColor: Color = ExtendedTheme.colors.text,
-        disabledTextColor: Color = textColor.copy(alpha = ContentAlpha.disabled),
+        disabledTextColor: Color = textColor.copy(alpha = 0.38f),
         backgroundColor: Color = Color.Transparent,
         cursorColor: Color = ExtendedTheme.colors.accent,
-        placeholderColor: Color = ExtendedTheme.colors.textSecondary.copy(alpha = ContentAlpha.medium),
-        disabledPlaceholderColor: Color = placeholderColor.copy(alpha = ContentAlpha.disabled),
+        placeholderColor: Color = ExtendedTheme.colors.textSecondary.copy(alpha = 0.74f),
+        disabledPlaceholderColor: Color = placeholderColor.copy(alpha = 0.38f),
     ): TextFieldColors =
         DefaultTextFieldColors(
             textColor = textColor,
@@ -287,13 +284,13 @@ object TextFieldDefaults {
     @Composable
     fun counterTextFieldColors(
         textColor: Color = ExtendedTheme.colors.text,
-        disabledTextColor: Color = textColor.copy(alpha = ContentAlpha.disabled),
+        disabledTextColor: Color = textColor.copy(alpha = 0.38f),
         backgroundColor: Color = Color.Transparent,
         cursorColor: Color = ExtendedTheme.colors.accent,
-        placeholderColor: Color = ExtendedTheme.colors.text.copy(alpha = ContentAlpha.medium),
-        disabledPlaceholderColor: Color = placeholderColor.copy(alpha = ContentAlpha.disabled),
-        counterColor: Color = ExtendedTheme.colors.text.copy(alpha = ContentAlpha.medium),
-        disabledCounterColor: Color = counterColor.copy(alpha = ContentAlpha.disabled)
+        placeholderColor: Color = ExtendedTheme.colors.text.copy(alpha = 0.74f),
+        disabledPlaceholderColor: Color = placeholderColor.copy(alpha = 0.38f),
+        counterColor: Color = ExtendedTheme.colors.text.copy(alpha = 0.74f),
+        disabledCounterColor: Color = counterColor.copy(alpha = 0.38f)
     ): CounterTextFieldColors =
         DefaultCounterTextFieldColors(
             textColor = textColor,

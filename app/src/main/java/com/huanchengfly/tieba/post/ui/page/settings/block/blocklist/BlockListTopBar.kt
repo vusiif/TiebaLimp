@@ -3,13 +3,13 @@ package com.huanchengfly.tieba.post.ui.page.settings.block.blocklist
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material.DropdownMenu
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Tab
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.runtime.Composable
@@ -48,7 +48,7 @@ fun BlockListTopBar(
             Text(
                 text = stringResource(id = R.string.title_block_list),
                 fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.h6
+                style = MaterialTheme.typography.titleLarge
             )
         },
         navigationIcon = {
@@ -66,30 +66,30 @@ fun BlockListTopBar(
                 expanded = menuExpanded,
                 onDismissRequest = { menuExpanded = false }
             ) {
-                DropdownMenuItem(onClick = {
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.btn_rule_simulator))
+                }, onClick = {
                     menuExpanded = false
                     onSimulatorClick()
-                }) {
-                    Text(text = stringResource(id = R.string.btn_rule_simulator))
-                }
-                DropdownMenuItem(onClick = {
+                })
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.btn_export_rules))
+                }, onClick = {
                     menuExpanded = false
                     onExportClick()
-                }) {
-                    Text(text = stringResource(id = R.string.btn_export_rules))
-                }
-                DropdownMenuItem(onClick = {
+                })
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.btn_import_rules))
+                }, onClick = {
                     menuExpanded = false
                     onImportClick()
-                }) {
-                    Text(text = stringResource(id = R.string.btn_import_rules))
-                }
-                DropdownMenuItem(onClick = {
+                })
+                DropdownMenuItem(text = {
+                    Text(text = stringResource(id = R.string.btn_clear_rules))
+                }, onClick = {
                     menuExpanded = false
                     onClearClick()
-                }) {
-                    Text(text = stringResource(id = R.string.btn_clear_rules))
-                }
+                })
             }
         },
         content = {

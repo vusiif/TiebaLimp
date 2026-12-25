@@ -8,7 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -100,7 +100,7 @@ fun Modifier.placeholder(
         color
     } else {
         ExtendedTheme.colors.chip.takeIf { it != Color.Unspecified }
-            ?: MaterialTheme.colors.onSurface.copy(alpha = 0.12f)
+            ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     }
     val resolvedShape = shape ?: RoundedCornerShape(4.dp)
 

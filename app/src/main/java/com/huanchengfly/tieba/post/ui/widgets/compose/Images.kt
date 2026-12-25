@@ -24,9 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
@@ -379,7 +379,7 @@ fun NetworkImage(
                 shape = RoundedCornerShape(16.dp),
                 color = ExtendedTheme.colors.chip.copy(alpha = 0.92f),
                 contentColor = ExtendedTheme.colors.onChip,
-                elevation = 2.dp,
+                shadowElevation = 2.dp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
                     .clickable { state.restart() }

@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Text
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -65,7 +65,7 @@ fun FloorBookmarkEditDialog(
         title = {
             Text(
                 text = stringResource(if (isExisting) R.string.title_edit_floor_bookmark else R.string.title_add_floor_bookmark),
-                style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -90,8 +90,8 @@ fun FloorBookmarkEditDialog(
         ) {
             Text(
                 text = stringResource(R.string.tip_post_floor, floor) + if (authorName.isNotBlank()) " · $authorName" else "",
-                style = MaterialTheme.typography.subtitle2,
-                color = MaterialTheme.colors.primary,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold
             )
 
@@ -106,7 +106,7 @@ fun FloorBookmarkEditDialog(
                 ) {
                     Text(
                         text = contentSnippet,
-                        style = MaterialTheme.typography.caption,
+                        style = MaterialTheme.typography.bodySmall,
                         color = ExtendedTheme.colors.textSecondary,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
@@ -129,9 +129,10 @@ fun FloorBookmarkEditDialog(
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 2,
                 shape = RoundedCornerShape(8.dp),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    textColor = ExtendedTheme.colors.text,
-                    focusedBorderColor = MaterialTheme.colors.primary,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = ExtendedTheme.colors.text,
+                    unfocusedTextColor = ExtendedTheme.colors.text,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = ExtendedTheme.colors.divider
                 )
             )
@@ -155,7 +156,7 @@ fun FloorBookmarksDialog(
         title = {
             Text(
                 text = stringResource(R.string.title_thread_bookmarks) + if (bookmarks.isNotEmpty()) " (${bookmarks.size})" else "",
-                style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -184,7 +185,7 @@ fun FloorBookmarksDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(R.string.tip_empty_bookmarks),
-                        style = MaterialTheme.typography.body2,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ExtendedTheme.colors.textSecondary,
                         textAlign = TextAlign.Center
                     )
@@ -219,16 +220,16 @@ fun FloorBookmarksDialog(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(MaterialTheme.colors.primary.copy(alpha = 0.12f))
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = stringResource(R.string.tip_post_floor, item.floor),
-                                            style = MaterialTheme.typography.caption.copy(
+                                            style = MaterialTheme.typography.bodySmall.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 11.sp
                                             ),
-                                            color = MaterialTheme.colors.primary
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
 
@@ -236,7 +237,7 @@ fun FloorBookmarksDialog(
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = item.authorName,
-                                            style = MaterialTheme.typography.caption,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = ExtendedTheme.colors.textSecondary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -263,7 +264,7 @@ fun FloorBookmarksDialog(
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = item.note,
-                                        style = MaterialTheme.typography.body2.copy(
+                                        style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = FontWeight.Medium,
                                             fontSize = 13.sp
                                         ),
@@ -275,7 +276,7 @@ fun FloorBookmarksDialog(
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = item.contentSnippet,
-                                        style = MaterialTheme.typography.caption,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = ExtendedTheme.colors.textSecondary,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis

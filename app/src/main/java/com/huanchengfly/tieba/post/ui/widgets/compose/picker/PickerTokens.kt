@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.ui.widgets.compose.picker
 
-import androidx.compose.material.ContentAlpha
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -37,7 +36,7 @@ object PickerDefaults {
     @Composable
     fun pickerColors(
         itemColor: Color = ExtendedTheme.colors.text,
-        disabledItemColor: Color = itemColor.copy(alpha = ContentAlpha.disabled),
+        disabledItemColor: Color = itemColor.copy(alpha = 0.38f),
         selectedItemColor: Color = ExtendedTheme.colors.accent,
         disabledSelectedItemColor: Color = disabledItemColor
     ): PickerColors =

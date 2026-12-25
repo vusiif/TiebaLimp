@@ -51,7 +51,7 @@ compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = 
 compose-runtime-tracing = { group = "androidx.compose.runtime", name = "runtime-tracing", version.ref = "composeRuntimeTracing" }
 compose-animation = { group = "androidx.compose.animation", name = "animation" }
 compose-animationGraphics = { group = "androidx.compose.animation", name = "animation-graphics" }
-compose-material = { group = "androidx.compose.material", name = "material" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 compose-materialIconsCore = { group = "androidx.compose.material", name = "material-icons-core" }
 compose-materialIconsExtended = { group = "androidx.compose.material", name = "material-icons-extended" }
 compose-ui-util = { group = "androidx.compose.ui", name = "ui-util" }
@@ -61,7 +61,6 @@ compose-ui-testJunit4 = { group = "androidx.compose.ui", name = "ui-test-junit4"
 compose-ui-testManifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 
 compose-destinations-core = { group = "io.github.raamcosta.compose-destinations", name = "core", version.ref = "composeDestinations" }
-compose-destinations-bottomSheet = { group = "io.github.raamcosta.compose-destinations", name = "bottom-sheet", version.ref = "composeDestinations" }
 compose-destinations-ksp = { group = "io.github.raamcosta.compose-destinations", name = "ksp", version.ref = "composeDestinations" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 

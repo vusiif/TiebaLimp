@@ -5,7 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.*
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -31,7 +34,6 @@ import kotlinx.coroutines.launch
  * @param enabled If false, this Pref cannot be clicked and the dropdown menu will not show.
  * @param entries Map of keys to values for entries that should be shown in the DropDown.
  */
-@ExperimentalMaterialApi
 @Composable
 fun DropDownPref(
     key: String,
@@ -42,7 +44,7 @@ fun DropDownPref(
     onValueChange: ((String) -> Unit)? = null,
     useSelectedAsSummary: Boolean = false,
     dropdownBackgroundColor: Color? = null,
-    textColor: Color = MaterialTheme.colors.onBackground,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null,
     entries: Map<String, String> = mapOf()
@@ -100,15 +102,16 @@ fun DropDownPref(
             ) {
                 entries.forEach { item ->
                     DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = item.value,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        },
                         onClick = {
                             edit(item)
                         }
-                    ) {
-                        Text(
-                            text = item.value,
-                            style = MaterialTheme.typography.body1
-                        )
-                    }
+                    )
                 }
             }
         }

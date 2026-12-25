@@ -13,18 +13,17 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Tab
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.VerticalAlignTop
-import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -97,7 +96,7 @@ import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Destination<RootGraph>(
     deepLinks = [
         DeepLink(uriPattern = "tblite://forum/{forumName}")
@@ -116,8 +115,7 @@ fun ForumPage(
         viewModel.initialized = true
     }
 
-    val scaffoldState = rememberScaffoldState()
-    val snackbarHostState = scaffoldState.snackbarHostState
+    val snackbarHostState = remember { SnackbarHostState() }
     viewModel.onEvent<ForumUiEvent.SignIn.Success> {
         snackbarHostState.showSnackbar(
             message = resources.getString(
@@ -266,7 +264,7 @@ fun ForumPage(
             }
         ) {
             MyScaffold(
-                scaffoldState = scaffoldState,
+                snackbarHostState = snackbarHostState,
                 backgroundColor = Color.Transparent,
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
@@ -275,14 +273,18 @@ fun ForumPage(
                         showTitle = !isShowTopBarArea,
                         menuContent = {
                             DropdownMenuItem(
+                                text = {
+                                    Text(text = stringResource(id = R.string.title_share))
+                                },
                                 onClick = {
                                     shareForum(context, forumName)
                                     dismiss()
                                 }
-                            ) {
-                                Text(text = stringResource(id = R.string.title_share))
-                            }
+                            )
                             DropdownMenuItem(
+                                text = {
+                                    Text(text = stringResource(id = R.string.title_send_to_desktop))
+                                },
                                 onClick = {
                                     if (forumInfo != null) {
                                         val (forum) = forumInfo!!
@@ -314,17 +316,16 @@ fun ForumPage(
                                     }
                                     dismiss()
                                 }
-                            ) {
-                                Text(text = stringResource(id = R.string.title_send_to_desktop))
-                            }
+                            )
                             DropdownMenuItem(
+                                text = {
+                                    Text(text = stringResource(id = R.string.title_unfollow))
+                                },
                                 onClick = {
                                     unlikeDialogState.show()
                                     dismiss()
                                 }
-                            ) {
-                                Text(text = stringResource(id = R.string.title_unfollow))
-                            }
+                            )
                         },
                         forumId = forumInfo?.get { id }
                     )
@@ -376,7 +377,7 @@ fun ForumPage(
                         }
                         FloatingActionButton(
                             onClick = onFabClick,
-                            backgroundColor = ExtendedTheme.colors.windowBackground,
+                            containerColor = ExtendedTheme.colors.windowBackground,
                             contentColor = ExtendedTheme.colors.primary,
                             modifier = Modifier.navigationBarsPadding()
                         ) {

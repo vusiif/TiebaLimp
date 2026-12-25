@@ -2,7 +2,8 @@ package com.huanchengfly.tieba.post.ui.common.prefs.widgets
 
 import android.util.Log
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -39,7 +40,6 @@ import kotlinx.coroutines.launch
  * @param enabled If false, this Pref cannot be clicked and the Dialog cannot be shown.
  * @param entries Map of keys to values for entries that should be shown in the Dialog.
  */
-@ExperimentalMaterialApi
 @ExperimentalComposeUiApi
 @Composable
 fun ListPref(
@@ -50,7 +50,7 @@ fun ListPref(
     defaultValue: String? = null,
     onValueChange: ((String) -> Unit)? = null,
     useSelectedAsSummary: Boolean = false,
-    textColor: Color = MaterialTheme.colors.onBackground,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null,
     entries: Map<String, String> = emptyMap(), //TODO: Change to List?
@@ -145,7 +145,7 @@ fun ListPref(
 //                                )
 //                                Text(
 //                                    text = current.second,
-//                                    style = MaterialTheme.typography.body2,
+//                                    style = MaterialTheme.typography.bodyMedium,
 //                                    color = textColor
 //                                )
 //                            }
@@ -157,7 +157,7 @@ fun ListPref(
 //                TextButton(
 //                    onClick = { showDialog = false },
 //                ) {
-//                    Text("Cancel", style = MaterialTheme.typography.body1, color = buttonColor)
+//                    Text("Cancel", style = MaterialTheme.typography.bodyLarge, color = buttonColor)
 //                }
 //
 //            },

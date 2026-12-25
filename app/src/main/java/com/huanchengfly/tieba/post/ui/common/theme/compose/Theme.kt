@@ -3,11 +3,10 @@ package com.huanchengfly.tieba.post.ui.common.theme.compose
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.material.Colors
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.darkColors
-import androidx.compose.material.lightColors
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -67,7 +66,7 @@ val LocalExtendedColors = staticCompositionLocalOf {
 
 
 private val themeColorsCache = java.util.concurrent.ConcurrentHashMap<String, ExtendedColors>()
-private val materialColorsCache = java.util.concurrent.ConcurrentHashMap<String, Colors>()
+private val materialColorsCache = java.util.concurrent.ConcurrentHashMap<String, ColorScheme>()
 
 fun clearThemeColorsCache() {
     themeColorsCache.clear()
@@ -76,44 +75,70 @@ fun clearThemeColorsCache() {
 }
 
 @SuppressLint("ConflictingOnColor")
-fun getColorPalette(
+fun getColorScheme(
     darkTheme: Boolean,
     extendedColors: ExtendedColors
-): Colors {
+): ColorScheme {
     val cacheKey = "${extendedColors.theme}:$darkTheme:${extendedColors.primary.value}:${extendedColors.accent.value}:${extendedColors.card.value}:${extendedColors.background.value}"
     return materialColorsCache.getOrPut(cacheKey) {
-        buildColorPalette(darkTheme, extendedColors)
+        buildColorScheme(darkTheme, extendedColors)
     }
 }
 
 @SuppressLint("ConflictingOnColor")
-private fun buildColorPalette(
+private fun buildColorScheme(
     darkTheme: Boolean,
     extendedColors: ExtendedColors
-): Colors {
+): ColorScheme {
     val primaryColor = extendedColors.accent
     val secondaryColor = extendedColors.primary
     return if (darkTheme) {
-        darkColors(
+        darkColorScheme(
             primary = primaryColor,
-            primaryVariant = primaryColor.darken(),
+            onPrimary = extendedColors.onAccent,
+            primaryContainer = primaryColor.darken(),
+            onPrimaryContainer = extendedColors.onAccent,
             secondary = secondaryColor,
-            secondaryVariant = Color(0xFF3F310A),
             onSecondary = extendedColors.onPrimary,
+            secondaryContainer = Color(0xFF3F310A),
+            onSecondaryContainer = extendedColors.onPrimary,
             background = extendedColors.background,
             onBackground = extendedColors.text,
             surface = extendedColors.card,
+            onSurface = extendedColors.text,
+            surfaceVariant = extendedColors.floorCard,
+            onSurfaceVariant = extendedColors.textSecondary,
+            surfaceContainerLowest = extendedColors.background,
+            surfaceContainerLow = extendedColors.card,
+            surfaceContainer = extendedColors.card,
+            surfaceContainerHigh = extendedColors.floorCard,
+            surfaceContainerHighest = extendedColors.floorCard,
+            outline = extendedColors.textDisabled,
+            outlineVariant = extendedColors.divider,
         )
     } else {
-        lightColors(
+        lightColorScheme(
             primary = primaryColor,
-            primaryVariant = primaryColor.darken(),
+            onPrimary = extendedColors.onAccent,
+            primaryContainer = primaryColor.darken(),
+            onPrimaryContainer = extendedColors.onAccent,
             secondary = secondaryColor,
-            secondaryVariant = Color(0xFF000000),
             onSecondary = extendedColors.onPrimary,
+            secondaryContainer = extendedColors.chip,
+            onSecondaryContainer = extendedColors.onChip,
             background = extendedColors.background,
             onBackground = extendedColors.text,
             surface = extendedColors.card,
+            onSurface = extendedColors.text,
+            surfaceVariant = extendedColors.floorCard,
+            onSurfaceVariant = extendedColors.textSecondary,
+            surfaceContainerLowest = extendedColors.background,
+            surfaceContainerLow = extendedColors.card,
+            surfaceContainer = extendedColors.card,
+            surfaceContainerHigh = extendedColors.floorCard,
+            surfaceContainerHighest = extendedColors.floorCard,
+            outline = extendedColors.textDisabled,
+            outlineVariant = extendedColors.divider,
         )
     }
 }
@@ -509,13 +534,13 @@ fun TiebaLiteTheme(
         }
     }
 
-    val colors = remember(isDarkColorPalette, extendedColors) {
-        getColorPalette(isDarkColorPalette, extendedColors)
+    val colorScheme = remember(isDarkColorPalette, extendedColors) {
+        getColorScheme(isDarkColorPalette, extendedColors)
     }
 
     CompositionLocalProvider(LocalExtendedColors provides extendedColors) {
         MaterialTheme(
-            colors = colors,
+            colorScheme = colorScheme,
             typography = Typography,
             shapes = Shapes,
             content = content

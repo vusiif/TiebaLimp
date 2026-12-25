@@ -14,15 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.ripple
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -52,7 +52,7 @@ fun ResumeReadingPill(
         Surface(
             shape = CircleShape,
             color = ExtendedTheme.colors.card,
-            elevation = 6.dp,
+            shadowElevation = 6.dp,
             border = BorderStroke(1.dp, ExtendedTheme.colors.divider.copy(alpha = 0.5f)),
             modifier = Modifier.clip(CircleShape)
         ) {
@@ -69,7 +69,7 @@ fun ResumeReadingPill(
                 Icon(
                     imageVector = Icons.Outlined.History,
                     contentDescription = null,
-                    tint = MaterialTheme.colors.primary,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
 
@@ -77,7 +77,7 @@ fun ResumeReadingPill(
 
                 Text(
                     text = stringResource(R.string.tip_reading_history, floor),
-                    style = MaterialTheme.typography.body2.copy(
+                    style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     ),
@@ -88,11 +88,11 @@ fun ResumeReadingPill(
 
                 Text(
                     text = stringResource(R.string.btn_jump_to_reading_history),
-                    style = MaterialTheme.typography.body2.copy(
+                    style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colors.primary
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.width(4.dp))

@@ -1,7 +1,9 @@
 package com.huanchengfly.tieba.post.ui.common.prefs
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -11,7 +13,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 @Composable
-@ExperimentalMaterialApi
 fun PrefsListItem(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -19,47 +20,46 @@ fun PrefsListItem(
     icon: @Composable (() -> Unit)? = null,
     secondaryText: @Composable (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
-    textColor: Color = MaterialTheme.colors.onBackground,
+    textColor: Color = MaterialTheme.colorScheme.onBackground,
     minimalHeight: Boolean = false,
     text: @Composable () -> Unit
 ) {
-
     val typography = MaterialTheme.typography
 
     val styledIcon = @Composable {
         val alpha = when {
-            enabled || !darkenOnDisable -> ContentAlpha.high
-            else -> ContentAlpha.disabled
+            enabled || !darkenOnDisable -> 1.0f
+            else -> 0.38f
         }
-        CompositionLocalProvider(LocalContentAlpha provides alpha) {
+        CompositionLocalProvider(LocalContentColor provides LocalContentColor.current.copy(alpha = alpha)) {
             icon?.invoke()
         }
     }
 
     val styledText = applyTextStyle(
-        typography.subtitle1,
+        typography.titleMedium,
         textColor,
         when {
-            enabled || !darkenOnDisable -> ContentAlpha.high
-            else -> ContentAlpha.disabled
+            enabled || !darkenOnDisable -> 1.0f
+            else -> 0.38f
         },
         text
     )!!
     val styledSecondaryText = applyTextStyle(
-        typography.body2,
+        typography.bodyMedium,
         textColor,
         when {
-            enabled || !darkenOnDisable -> ContentAlpha.medium
-            else -> ContentAlpha.disabled
+            enabled || !darkenOnDisable -> 0.74f
+            else -> 0.38f
         },
         secondaryText
     )
     val styledTrailing = applyTextStyle(
-        typography.caption,
+        typography.bodySmall,
         textColor,
         when {
-            enabled || !darkenOnDisable -> ContentAlpha.high
-            else -> ContentAlpha.disabled
+            enabled || !darkenOnDisable -> 1.0f
+            else -> 0.38f
         },
         trailing
     )
@@ -80,7 +80,7 @@ private object AnyLine {
     private val IconMinPaddedWidth = 40.dp
     private val ContentPadding = 16.dp
     private val VerticalPadding = 16.dp
-    private val SingleLinePadding = 16.dp //used when no secondary text is supplied
+    private val SingleLinePadding = 16.dp
 
     @Composable
     fun CustomListItem(
@@ -143,17 +143,13 @@ private fun applyTextStyle(
 ): @Composable (() -> Unit)? {
     if (content == null) return null
     return {
-        val newTextStyle = textStyle.copy(
-            color = textColor.copy(alpha = contentAlpha)
-        )
+        val resolvedColor = textColor.copy(alpha = contentAlpha)
+        val newTextStyle = textStyle.copy(color = resolvedColor)
         CompositionLocalProvider(
-            LocalContentAlpha provides contentAlpha,
+            LocalContentColor provides resolvedColor,
             LocalTextStyle provides newTextStyle
         ) {
             content()
         }
     }
 }
-
-
-

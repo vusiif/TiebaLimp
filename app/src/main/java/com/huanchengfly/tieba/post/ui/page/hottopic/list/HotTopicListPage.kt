@@ -16,13 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -57,6 +52,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.NetworkImage
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
+import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.LazyListImagePreloadEffect
@@ -98,7 +94,7 @@ private fun TopicImage(
             text = "${index + 1}",
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colors.background,
+            color = MaterialTheme.colorScheme.background,
             fontFamily = BebasFontFamily,
             modifier = Modifier
                 .background(
@@ -106,7 +102,7 @@ private fun TopicImage(
                         0 -> RedA700
                         1 -> OrangeA700
                         2 -> Yellow
-                        else -> MaterialTheme.colors.onBackground.copy(ContentAlpha.medium)
+                        else -> MaterialTheme.colorScheme.onBackground.copy(0.74f)
                     }
                 )
                 .padding(4.dp)
@@ -124,7 +120,7 @@ private fun TopicBody(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = item.topic_name, style = MaterialTheme.typography.subtitle1)
+            Text(text = item.topic_name, style = MaterialTheme.typography.titleMedium)
             when (item.topic_tag) {
                 2 -> Text(
                     text = stringResource(id = R.string.topic_tag_hot),
@@ -151,17 +147,16 @@ private fun TopicBody(
             text = item.topic_desc,
             maxLines = if (index < 3) 3 else 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.body2
+            style = MaterialTheme.typography.bodyMedium
         )
         Text(
             text = stringResource(id = R.string.hot_num, item.discuss_num.getShortNumString()),
-            style = MaterialTheme.typography.caption,
+            style = MaterialTheme.typography.bodySmall,
             color = ExtendedTheme.colors.textSecondary
         )
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
 @Destination<RootGraph>
 @Composable
 fun HotTopicListPage(
@@ -189,7 +184,7 @@ fun HotTopicListPage(
                 title = {
                     Text(
                         text = stringResource(id = R.string.title_hot_message_list),
-                        fontWeight = FontWeight.Bold, style = MaterialTheme.typography.h6
+                        fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {
@@ -198,10 +193,6 @@ fun HotTopicListPage(
             )
         },
     ) { contentPaddings ->
-        val pullRefreshState = rememberPullRefreshState(
-            refreshing = isRefreshing,
-            onRefresh = { viewModel.send(HotTopicListUiIntent.Load) }
-        )
         val lazyListState = rememberLazyListState()
 
         LazyListImagePreloadEffect(
@@ -221,10 +212,10 @@ fun HotTopicListPage(
             onReload = { viewModel.send(HotTopicListUiIntent.Load) },
             errorScreen = { ErrorScreen(error = error.getOrNull()) }
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pullRefresh(pullRefreshState)
+            TiebaPullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = { viewModel.send(HotTopicListUiIntent.Load) },
+                modifier = Modifier.fillMaxSize(),
             ) {
                 MyLazyColumn(
                     state = lazyListState,
@@ -271,14 +262,6 @@ fun HotTopicListPage(
                         }
                     }
                 }
-
-                PullRefreshIndicator(
-                    refreshing = isRefreshing,
-                    state = pullRefreshState,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
-                    contentColor = ExtendedTheme.colors.primary,
-                )
             }
         }
     }

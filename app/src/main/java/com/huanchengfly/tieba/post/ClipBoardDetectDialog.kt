@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -90,10 +90,10 @@ fun ClipBoardDetectDialog(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         it.title?.let { title ->
-                            Text(text = title, style = MaterialTheme.typography.subtitle1)
+                            Text(text = title, style = MaterialTheme.typography.titleMedium)
                         }
                         it.subtitle?.let { subtitle ->
-                            Text(text = subtitle, style = MaterialTheme.typography.body2)
+                            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

@@ -1,7 +1,7 @@
 package com.huanchengfly.tieba.post.ui.page.thread
 
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.ScaffoldState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
@@ -29,7 +29,7 @@ private suspend fun LazyListState.awaitTotalItemsCount(): Int {
 fun ThreadPageEventHandler(
     viewModel: ThreadViewModel,
     lazyListState: LazyListState,
-    scaffoldState: ScaffoldState,
+    snackbarHostState: SnackbarHostState,
     threadId: Long,
     curForumId: Long?,
     curSortType: Int,
@@ -65,12 +65,12 @@ fun ThreadPageEventHandler(
         }
     }
     viewModel.onEvent<ThreadUiEvent.AddFavoriteSuccess> {
-        scaffoldState.snackbarHostState.showSnackbar(
+        snackbarHostState.showSnackbar(
             resources.getString(R.string.message_add_favorite_success, it.floor)
         )
     }
     viewModel.onEvent<ThreadUiEvent.RemoveFavoriteSuccess> {
-        scaffoldState.snackbarHostState.showSnackbar(
+        snackbarHostState.showSnackbar(
             resources.getString(R.string.message_remove_favorite_success)
         )
     }

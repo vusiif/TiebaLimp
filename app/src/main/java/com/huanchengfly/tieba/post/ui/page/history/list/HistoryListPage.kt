@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -230,12 +230,12 @@ private fun HistoryItem(
 
     LongClickMenu(
         menuContent = {
-            DropdownMenuItem(onClick = {
+            DropdownMenuItem(text = {
+                Text(text = stringResource(id = R.string.title_delete))
+            }, onClick = {
                 onItemDelete()
                 menuState.expanded = false
-            }) {
-                Text(text = stringResource(id = R.string.title_delete))
-            }
+            })
         },
         menuState = menuState,
         onClick = onItemClick

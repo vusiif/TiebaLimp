@@ -28,18 +28,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.darkColors
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.lightColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,10 +76,10 @@ class CrashRecoveryActivity : ComponentActivity() {
 
         setContent {
             val isDark = isSystemInDarkTheme()
-            val colors = if (isDark) {
-                darkColors(
+            val colorScheme = if (isDark) {
+                darkColorScheme(
                     primary = Color(0xFFEF5350),
-                    primaryVariant = Color(0xFFD32F2F),
+                    primaryContainer = Color(0xFFD32F2F),
                     secondary = Color(0xFF42A5F5),
                     background = Color(0xFF121212),
                     surface = Color(0xFF1E1E1E),
@@ -87,9 +88,9 @@ class CrashRecoveryActivity : ComponentActivity() {
                     onSurface = Color(0xFFE0E0E0)
                 )
             } else {
-                lightColors(
+                lightColorScheme(
                     primary = Color(0xFFD32F2F),
-                    primaryVariant = Color(0xFFB71C1C),
+                    primaryContainer = Color(0xFFB71C1C),
                     secondary = Color(0xFF1976D2),
                     background = Color(0xFFF7F8FA),
                     surface = Color.White,
@@ -99,10 +100,10 @@ class CrashRecoveryActivity : ComponentActivity() {
                 )
             }
 
-            MaterialTheme(colors = colors) {
+            MaterialTheme(colorScheme = colorScheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colors.background
+                    color = MaterialTheme.colorScheme.background
                 ) {
                     CrashRecoveryScreen(
                         report = report,
@@ -170,7 +171,7 @@ fun CrashRecoveryScreen(
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = "Crash Icon",
-                    tint = MaterialTheme.colors.primary,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(40.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -179,13 +180,13 @@ fun CrashRecoveryScreen(
                         text = "应用遇到异常并已安全隔离",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.onBackground
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "进程已隔离保护，您的数据与登录状态未受损。",
                         fontSize = 13.sp,
-                        color = MaterialTheme.colors.onBackground.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -196,7 +197,7 @@ fun CrashRecoveryScreen(
             if (isCrashLoop) {
                 Card(
                     shape = RoundedCornerShape(8.dp),
-                    backgroundColor = Color(0xFFFFF3E0),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -222,19 +223,19 @@ fun CrashRecoveryScreen(
                 text = "异常详细信息",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colors.onBackground
+                color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(8.dp))
 
             Card(
                 shape = RoundedCornerShape(8.dp),
-                elevation = 2.dp,
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colors.surface)
+                        .background(MaterialTheme.colorScheme.surface)
                         .padding(12.dp)
                 ) {
                     SelectionContainer {
@@ -243,7 +244,7 @@ fun CrashRecoveryScreen(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             lineHeight = 15.sp,
-                            color = MaterialTheme.colors.onSurface
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -276,7 +277,7 @@ fun CrashRecoveryScreen(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = MaterialTheme.colors.secondary,
+                        containerColor = MaterialTheme.colorScheme.secondary,
                         contentColor = Color.White
                     )
                 ) {
@@ -289,7 +290,7 @@ fun CrashRecoveryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    backgroundColor = MaterialTheme.colors.primary,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = Color.White
                 )
             ) {

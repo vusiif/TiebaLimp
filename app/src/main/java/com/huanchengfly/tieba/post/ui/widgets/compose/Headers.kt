@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -84,7 +84,7 @@ fun UserHeader(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             ProvideTextStyle(
-                value = MaterialTheme.typography.subtitle1.merge(
+                value = MaterialTheme.typography.titleMedium.merge(
                     TextStyle(
                         color = ExtendedTheme.colors.text,
                         fontSize = 13.sp
@@ -95,7 +95,7 @@ fun UserHeader(
             }
             if (desc != null) {
                 ProvideTextStyle(
-                    value = MaterialTheme.typography.caption.merge(
+                    value = MaterialTheme.typography.bodySmall.merge(
                         TextStyle(
                             color = ExtendedTheme.colors.textSecondary,
                             fontSize = 11.sp

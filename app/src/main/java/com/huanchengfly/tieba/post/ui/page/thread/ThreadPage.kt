@@ -4,13 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.SnackbarDuration
-import androidx.compose.material.SnackbarResult
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
-import androidx.compose.material.rememberModalBottomSheetState
-import androidx.compose.material.rememberScaffoldState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -49,7 +45,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Destination<RootGraph>(
     deepLinks = [
         DeepLink(uriPattern = "tblite://thread/{threadId}"),
@@ -93,7 +89,7 @@ fun ThreadPage(
         )
         viewModel.initialized = true
     }
-    val scaffoldState = rememberScaffoldState()
+    val snackbarHostState = remember { SnackbarHostState() }
     val data by viewModel.uiState.collectPartialAsState(
         prop1 = ThreadUiState::data,
         initial = persistentListOf()
@@ -230,10 +226,7 @@ fun ThreadPage(
     var waitLoadSuccessAndScrollToFirstReply by remember { mutableStateOf(scrollToReply) }
 
     val lazyListState = rememberLazyListState()
-    val bottomSheetState = rememberModalBottomSheetState(
-        initialValue = ModalBottomSheetValue.Hidden,
-        skipHalfExpanded = true
-    )
+    var showMenuSheet by remember { mutableStateOf(false) }
     val lastVisibilityPostItem by remember {
         derivedStateOf {
             val lastVisibleId = lazyListState.layoutInfo.visibleItemsInfo
@@ -300,18 +293,14 @@ fun ThreadPage(
     )
 
     val openBottomSheet: () -> Unit = {
-        coroutineScope.launch {
-            bottomSheetState.show()
-        }
+        showMenuSheet = true
     }
     val closeBottomSheet: () -> Unit = {
-        coroutineScope.launch {
-            bottomSheetState.hide()
-        }
+        showMenuSheet = false
     }
 
     MyBackHandler(
-        enabled = bottomSheetState.isVisible,
+        enabled = showMenuSheet,
         currentScreen = ThreadPageDestination
     ) {
         closeBottomSheet()
@@ -320,7 +309,7 @@ fun ThreadPage(
     ThreadPageEventHandler(
         viewModel = viewModel,
         lazyListState = lazyListState,
-        scaffoldState = scaffoldState,
+        snackbarHostState = snackbarHostState,
         threadId = threadId,
         curForumId = curForumId,
         curSortType = curSortType,
@@ -360,10 +349,10 @@ fun ThreadPage(
 
     LaunchedEffect(Unit) {
         if (from == ThreadPageFrom.FROM_STORE && extra is ThreadPageFromStoreExtra && extra.maxPid != postId) {
-            val result = scaffoldState.snackbarHostState.showSnackbar(
-                resources.getString(R.string.message_store_thread_update, extra.maxFloor),
-                resources.getString(R.string.button_load_new),
-                SnackbarDuration.Long
+            val result = snackbarHostState.showSnackbar(
+                message = resources.getString(R.string.message_store_thread_update, extra.maxFloor),
+                actionLabel = resources.getString(R.string.button_load_new),
+                duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) {
                 viewModel.send(
@@ -390,19 +379,16 @@ fun ThreadPage(
         isSeeLz = isSeeLz,
     )
 
-    val pullRefreshState = rememberPullRefreshState(
-        refreshing = isRefreshing,
-        onRefresh = {
-            viewModel.send(
-                ThreadUiIntent.LoadFirstPage(
-                    threadId,
-                    forumId,
-                    isSeeLz,
-                    curSortType
-                )
+    val onPullRefresh: () -> Unit = {
+        viewModel.send(
+            ThreadUiIntent.LoadFirstPage(
+                threadId,
+                forumId,
+                isSeeLz,
+                curSortType
             )
-        }
-    )
+        )
+    }
 
     val handleBack: () -> Unit = {
         if (isGalleryMode) {
@@ -421,7 +407,7 @@ fun ThreadPage(
 
     ProvideNavigator(navigator = navigator) {
         PredictiveBackBox(
-            enabled = !bottomSheetState.isVisible && !isGalleryMode,
+            enabled = !showMenuSheet && !isGalleryMode,
             currentScreen = ThreadPageDestination,
             onBackConfirm = { reset ->
                 if (isCollected) {
@@ -465,7 +451,7 @@ fun ThreadPage(
             }
         ) {
             ThreadScaffold(
-                scaffoldState = scaffoldState,
+                snackbarHostState = snackbarHostState,
                 forum = forum,
                 onBack = handleBack,
                 navigator = navigator,
@@ -479,13 +465,14 @@ fun ThreadPage(
                 firstPost = firstPost,
                 hasThreadAgreed = hasThreadAgreed,
                 threadAgreeNum = threadAgreeNum,
-                bottomSheetState = bottomSheetState,
+                isBottomSheetVisible = showMenuSheet,
                 openBottomSheet = openBottomSheet,
                 closeBottomSheet = closeBottomSheet,
                 viewModel = viewModel,
             ) { paddingValues ->
                 ThreadPageMenuSheetContainer(
-                    sheetState = bottomSheetState,
+                    showSheet = showMenuSheet,
+                    onDismissSheet = closeBottomSheet,
                     viewModel = viewModel,
                     navigator = navigator,
                     threadId = threadId,
@@ -547,7 +534,7 @@ fun ThreadPage(
                         antiTbs = curTbs,
                         viewModel = viewModel,
                         navigator = navigator,
-                        pullRefreshState = pullRefreshState,
+                        onPullRefresh = onPullRefresh,
                         enablePullRefresh = enablePullRefresh,
                         readingProgressState = readingProgressState,
                         activeSearchKeyword = jumpController.activeSearchKeyword,
@@ -561,7 +548,7 @@ fun ThreadPage(
                         onDeletePost = dialogController::openDeletePost,
                         onExitGalleryMode = { isGalleryMode = false },
                         onPendingScrollToPost = { jumpController.pendingScrollToPostId = it },
-                        scaffoldState = scaffoldState,
+                        snackbarHostState = snackbarHostState,
                     )
                 }
             }

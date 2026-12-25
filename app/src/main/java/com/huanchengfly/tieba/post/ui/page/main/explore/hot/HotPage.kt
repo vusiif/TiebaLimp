@@ -15,16 +15,11 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -67,6 +62,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.FeedCard
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.ProvideContentColor
+import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalDivider
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalGrid
 import com.huanchengfly.tieba.post.ui.widgets.compose.items
@@ -77,7 +73,6 @@ import com.huanchengfly.tieba.post.utils.url
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 
-@OptIn(ExperimentalMaterialApi::class)
 @Destination<RootGraph>
 @Composable
 fun HotPage(
@@ -117,9 +112,6 @@ fun HotPage(
         prop1 = HotUiState::isLoadingThreadList,
         initial = false
     )
-    val pullRefreshState = rememberPullRefreshState(
-        refreshing = isLoading,
-        onRefresh = { viewModel.send(HotUiIntent.Load) })
 
     val lazyListState = rememberLazyListState()
     val headerItemCount = remember(topicList.isNotEmpty(), threadList.isNotEmpty(), tabList.isNotEmpty()) {
@@ -177,7 +169,10 @@ fun HotPage(
         { it: User -> navigator.navigate(UserProfilePageDestination(it.id)) }
     }
 
-    Box(modifier = Modifier.pullRefresh(pullRefreshState)) {
+    TiebaPullToRefreshBox(
+        isRefreshing = isLoading,
+        onRefresh = { viewModel.send(HotUiIntent.Load) },
+    ) {
         MyLazyColumn(
             state = lazyListState,
             modifier = Modifier
@@ -225,8 +220,8 @@ fun HotPage(
                                             0 -> RedA700
                                             1 -> OrangeA700
                                             2 -> Yellow
-                                            else -> MaterialTheme.colors.onBackground.copy(
-                                                ContentAlpha.medium
+                                            else -> MaterialTheme.colorScheme.onBackground.copy(
+                                                0.74f
                                             )
                                         },
                                         fontFamily = BebasFontFamily,
@@ -385,8 +380,8 @@ fun HotPage(
                                         0 -> RedA700
                                         1 -> OrangeA700
                                         2 -> Yellow
-                                        else -> MaterialTheme.colors.onBackground.copy(
-                                            ContentAlpha.medium
+                                        else -> MaterialTheme.colorScheme.onBackground.copy(
+                                            0.74f
                                         )
                                     }
                                     Text(
@@ -400,7 +395,7 @@ fun HotPage(
                                             id = R.string.hot_num,
                                             item.get { hotNum }.getShortNumString()
                                         ),
-                                        style = MaterialTheme.typography.caption,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = color
                                     )
                                 }
@@ -410,14 +405,6 @@ fun HotPage(
                 }
             }
         }
-
-        PullRefreshIndicator(
-            refreshing = isLoading,
-            state = pullRefreshState,
-            modifier = Modifier.align(Alignment.TopCenter),
-            backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
-            contentColor = ExtendedTheme.colors.primary,
-        )
     }
 }
 
@@ -450,7 +437,7 @@ private fun ThreadListItemPlaceholder() {
                 )
                 Text(
                     text = stringResource(id = R.string.hot_num, "666"),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.bodySmall,
                     color = ExtendedTheme.colors.textSecondary,
                     modifier = Modifier.placeholder(visible = true)
                 )
@@ -491,14 +478,14 @@ private fun ChipHeader(
     modifier: Modifier = Modifier
 ) {
     Text(
-        color = if (invert) MaterialTheme.colors.onSecondary else ExtendedTheme.colors.onChip,
+        color = if (invert) MaterialTheme.colorScheme.onSecondary else ExtendedTheme.colors.onChip,
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
         text = text,
         modifier = Modifier
             .clip(RoundedCornerShape(100))
             .then(modifier)
-            .background(color = if (invert) MaterialTheme.colors.secondary else ExtendedTheme.colors.chip)
+            .background(color = if (invert) MaterialTheme.colorScheme.secondary else ExtendedTheme.colors.chip)
             .padding(horizontal = 16.dp, vertical = 4.dp)
     )
 }

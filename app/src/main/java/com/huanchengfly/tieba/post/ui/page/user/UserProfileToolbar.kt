@@ -6,9 +6,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NoAccounts
 import androidx.compose.runtime.Composable
@@ -53,8 +53,9 @@ internal fun UserProfileToolbar(
             user.takeUnless { isSelf }?.let {
                 ClickMenu(
                     menuContent = {
-                        DropdownMenuItem(
-                            onClick = {
+                        DropdownMenuItem(text = {
+                            Text(text = stringResource(id = R.string.menu_add_user_to_black_list))
+                        }, onClick = {
                                 BlockManager.addBlockAsync(
                                     Block(
                                         category = Block.CATEGORY_BLACK_LIST,
@@ -65,12 +66,10 @@ internal fun UserProfileToolbar(
                                 ) {
                                     if (it) context.toastShort(R.string.toast_add_success)
                                 }
-                            }
-                        ) {
-                            Text(text = stringResource(id = R.string.menu_add_user_to_black_list))
-                        }
-                        DropdownMenuItem(
-                            onClick = {
+                            })
+                        DropdownMenuItem(text = {
+                            Text(text = stringResource(id = R.string.menu_add_user_to_white_list))
+                        }, onClick = {
                                 BlockManager.addBlockAsync(
                                     Block(
                                         category = Block.CATEGORY_WHITE_LIST,
@@ -81,10 +80,7 @@ internal fun UserProfileToolbar(
                                 ) {
                                     if (it) context.toastShort(R.string.toast_add_success)
                                 }
-                            }
-                        ) {
-                            Text(text = stringResource(id = R.string.menu_add_user_to_white_list))
-                        }
+                            })
                     },
                     triggerShape = CircleShape
                 ) {

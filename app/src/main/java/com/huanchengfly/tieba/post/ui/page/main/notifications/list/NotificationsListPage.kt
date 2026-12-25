@@ -103,6 +103,7 @@ fun NotificationsListPage(
                 items(
                     items = data,
                     key = { "${it.info.threadId}_${it.info.postId}_${it.info.replyer?.id}_${it.info.time}_${it.info.isFloor}_${it.info.quotePid}_${it.info.hashCode()}" },
+                    contentType = { (_, blocked) -> if (blocked) "BlockedNotification" else "Notification" },
                 ) { (info, blocked) ->
                     Container {
                         BlockableContent(

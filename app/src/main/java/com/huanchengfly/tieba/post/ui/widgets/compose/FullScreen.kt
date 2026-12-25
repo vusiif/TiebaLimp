@@ -27,7 +27,6 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.findViewTreeSavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.huanchengfly.tieba.post.R
 import java.util.UUID
 
 @Composable
@@ -77,7 +76,7 @@ private class FullScreenLayout(
         composeView.findViewTreeOnBackPressedDispatcherOwner()
             ?.let { setViewTreeOnBackPressedDispatcherOwner(it) }
 
-        setTag(R.id.compose_view_saveable_id_tag, "CustomLayout:$uniqueId")
+        setTag(androidx.compose.ui.R.id.compose_view_saveable_id_tag, "CustomLayout:$uniqueId")
     }
 
     private var content: @Composable () -> Unit by mutableStateOf({})

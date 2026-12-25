@@ -33,36 +33,32 @@ class NotifyJobService : JobService() {
     private var activeCall: Call<MsgBean>? = null
 
     private fun ensureChannels() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val nm = notificationManager ?: return
-            if (channelsInitialized) return
-            runCatching {
-                val channelGroup = NotificationChannelGroup(CHANNEL_GROUP, CHANNEL_GROUP_NAME).apply {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        description = "贴吧的各种消息通知"
-                    }
+        val nm = notificationManager ?: return
+        if (channelsInitialized) return
+        runCatching {
+            val channelGroup = NotificationChannelGroup(CHANNEL_GROUP, CHANNEL_GROUP_NAME).apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    description = "贴吧的各种消息通知"
                 }
-                nm.createNotificationChannelGroup(channelGroup)
-                createChannel(nm, CHANNEL_REPLY, CHANNEL_REPLY_NAME)
-                createChannel(nm, CHANNEL_AT, CHANNEL_AT_NAME)
-                channelsInitialized = true
             }
+            nm.createNotificationChannelGroup(channelGroup)
+            createChannel(nm, CHANNEL_REPLY, CHANNEL_REPLY_NAME)
+            createChannel(nm, CHANNEL_AT, CHANNEL_AT_NAME)
+            channelsInitialized = true
         }
     }
 
     private fun createChannel(nm: NotificationManager, id: String, name: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (nm.getNotificationChannel(id) == null) {
-                val channel = NotificationChannel(
-                    id,
-                    name,
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply {
-                    group = CHANNEL_GROUP
-                    setShowBadge(true)
-                }
-                nm.createNotificationChannel(channel)
+        if (nm.getNotificationChannel(id) == null) {
+            val channel = NotificationChannel(
+                id,
+                name,
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                group = CHANNEL_GROUP
+                setShowBadge(true)
             }
+            nm.createNotificationChannel(channel)
         }
     }
 

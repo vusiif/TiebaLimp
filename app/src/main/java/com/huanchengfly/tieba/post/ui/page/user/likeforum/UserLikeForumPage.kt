@@ -150,7 +150,8 @@ private fun UserLikeForumList(
     MyLazyColumn(state = lazyListState) {
         items(
             items = data,
-            key = { it.id }
+            key = { it.id },
+            contentType = { "LikeForumItem" }
         ) {
             Container(fluid = fluid) {
                 UserLikeForumItem(

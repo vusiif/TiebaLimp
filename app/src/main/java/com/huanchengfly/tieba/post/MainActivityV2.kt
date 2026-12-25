@@ -13,8 +13,8 @@ import android.os.Looper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.flowWithLifecycle
@@ -314,7 +314,7 @@ class MainActivityV2 : BaseComposeActivity() {
     fun TiebaLiteLocalProvider(content: @Composable () -> Unit) {
         CompositionLocalProvider(
             LocalNotificationCountFlow provides notificationCountFlow,
-            LocalDevicePosture provides devicePostureFlow.collectAsState(),
+            LocalDevicePosture provides devicePostureFlow.collectAsStateWithLifecycle(),
         ) {
             content()
         }

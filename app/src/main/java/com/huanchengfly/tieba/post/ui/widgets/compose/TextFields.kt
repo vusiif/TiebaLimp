@@ -3,6 +3,11 @@ package com.huanchengfly.tieba.post.ui.widgets.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,8 +30,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 
 @Composable
@@ -126,18 +129,8 @@ fun CounterTextField(
         maxLines = maxLines,
         colors = colors,
         decorationBox = { innerTextField ->
-            ConstraintLayout {
-                val (innerTextFieldBox, counter) = createRefs()
-
-                Box(
-                    modifier = Modifier
-                        .constrainAs(innerTextFieldBox) {
-                            start.linkTo(parent.start)
-                            end.linkTo(parent.end)
-                            top.linkTo(parent.top)
-                            width = Dimension.fillToConstraints
-                        }
-                ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Box(modifier = Modifier.fillMaxWidth()) {
                     PlaceholderDecoration(
                         show = value.isEmpty(),
                         placeholderColor = colors.placeholderColor(enabled = enabled).value,
@@ -145,16 +138,14 @@ fun CounterTextField(
                     )
                     innerTextField()
                 }
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "${value.count(countWhitespace)}${if (maxLengthRestrictEnable) "/$maxLength" else ""}",
                     color = colors.counterColor(enabled = enabled).value,
                     fontSize = 12.sp,
                     modifier = Modifier
-                        .constrainAs(counter) {
-                            top.linkTo(innerTextFieldBox.bottom, 8.dp)
-                            end.linkTo(parent.end, 4.dp)
-                            bottom.linkTo(parent.bottom)
-                        },
+                        .align(Alignment.End)
+                        .padding(end = 4.dp),
                 )
             }
         }

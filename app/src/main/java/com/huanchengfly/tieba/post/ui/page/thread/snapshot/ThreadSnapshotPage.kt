@@ -185,7 +185,7 @@ fun ThreadSnapshotPage(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
+                    item(key = "SnapshotHeader", contentType = "SnapshotHeader") {
                         Card(
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
@@ -245,7 +245,7 @@ fun ThreadSnapshotPage(
                         }
                     }
 
-                    items(data.posts, key = { "${it.floor}_${it.postId}" }) { post ->
+                    items(data.posts, key = { "${it.floor}_${it.postId}" }, contentType = { "SnapshotPost" }) { post ->
                         Card(
                             shape = RoundedCornerShape(10.dp),
                             colors = CardDefaults.cardColors(containerColor = ExtendedTheme.colors.card),
@@ -373,7 +373,7 @@ fun ThreadSnapshotPage(
                         }
                     }
 
-                    item {
+                    item(key = "SnapshotFooter", contentType = "SnapshotFooter") {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()

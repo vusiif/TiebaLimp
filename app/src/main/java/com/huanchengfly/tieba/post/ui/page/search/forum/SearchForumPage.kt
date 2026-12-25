@@ -120,7 +120,7 @@ fun SearchForumPage(
         ) {
             MyLazyColumn(modifier = Modifier.fillMaxSize()) {
                 if (showExactMatchResult) {
-                    stickyHeader(key = "ExactMatchHeader") {
+                    stickyHeader(key = "ExactMatchHeader", contentType = "SectionHeader") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -133,7 +133,7 @@ fun SearchForumPage(
                             )
                         }
                     }
-                    item(key = "ExactMatch") {
+                    item(key = "ExactMatch", contentType = "ForumItem") {
                         SearchForumItem(
                             item = exactMatchForum!!,
                             onClick = {
@@ -143,7 +143,7 @@ fun SearchForumPage(
                     }
                 }
                 if (showFuzzyMatchResult) {
-                    stickyHeader(key = "FuzzyMatchHeader") {
+                    stickyHeader(key = "FuzzyMatchHeader", contentType = "SectionHeader") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -158,7 +158,8 @@ fun SearchForumPage(
                     }
                     itemsIndexed(
                         items = fuzzyMatchForumList,
-                        key = { index, item -> "FuzzyForum_${index}_${item.forumId ?: item.forumName.orEmpty()}" }
+                        key = { index, item -> "FuzzyForum_${index}_${item.forumId ?: item.forumName.orEmpty()}" },
+                        contentType = { _, _ -> "ForumItem" }
                     ) { _, item ->
                         SearchForumItem(
                             item = item,

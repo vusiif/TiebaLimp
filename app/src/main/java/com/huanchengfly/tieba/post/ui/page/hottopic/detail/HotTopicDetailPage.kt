@@ -185,7 +185,7 @@ fun HotTopicDetailPage(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        item(key = "TopicHeader") {
+                        item(key = "TopicHeader", contentType = "TopicHeader") {
                             TopicHeaderCard(
                                 topicInfo = topicInfo,
                                 fallbackTopicName = topicName,
@@ -193,7 +193,7 @@ fun HotTopicDetailPage(
                         }
 
                         if (relateForums.isNotEmpty()) {
-                            item(key = "RelateForumsHeader") {
+                            item(key = "RelateForumsHeader", contentType = "SectionHeader") {
                                 Text(
                                     text = stringResource(id = R.string.title_topic_relate_forums),
                                     style = MaterialTheme.typography.titleMedium,
@@ -201,7 +201,7 @@ fun HotTopicDetailPage(
                                     color = ExtendedTheme.colors.text,
                                 )
                             }
-                            item(key = "RelateForums") {
+                            item(key = "RelateForums", contentType = "RelateForumsRow") {
                                 RelateForumsRow(
                                     forums = relateForums,
                                     onForumClick = { forum ->
@@ -213,7 +213,7 @@ fun HotTopicDetailPage(
                             }
                         }
 
-                        item(key = "RelateThreadsHeader") {
+                        item(key = "RelateThreadsHeader", contentType = "SectionHeader") {
                             Text(
                                 text = stringResource(id = R.string.title_topic_relate_threads),
                                 style = MaterialTheme.typography.titleMedium,
@@ -223,7 +223,7 @@ fun HotTopicDetailPage(
                         }
 
                         if (threads.isEmpty()) {
-                            item(key = "EmptyThreads") {
+                            item(key = "EmptyThreads", contentType = "EmptyState") {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -243,7 +243,8 @@ fun HotTopicDetailPage(
                                 key = { item ->
                                     val tid = item.effectiveThreadId
                                     if (tid != 0L) "Thread_$tid" else "Feed_${item.feedId}"
-                                }
+                                },
+                                contentType = { "TopicThread" }
                             ) { thread ->
                                 TopicThreadCard(
                                     item = thread,
@@ -343,7 +344,8 @@ private fun RelateForumsRow(
     ) {
         items(
             items = forums,
-            key = { forum -> forum.forumId.takeIf { it != 0L } ?: forum.forumName }
+            key = { forum -> forum.forumId.takeIf { it != 0L } ?: forum.forumName },
+            contentType = { "RelateForumChip" }
         ) { forum ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,

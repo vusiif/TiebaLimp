@@ -37,21 +37,21 @@ fun ForumFilterBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        item {
+        item(contentType = "FilterChip") {
             ForumFilterChip(
                 label = stringResource(R.string.filter_all_rules),
                 selected = selectedForum == null,
                 onClick = { onSelectForum(null) }
             )
         }
-        item {
+        item(contentType = "FilterChip") {
             ForumFilterChip(
                 label = stringResource(R.string.filter_global_rules),
                 selected = selectedForum == "",
                 onClick = { onSelectForum("") }
             )
         }
-        items(availableForums, key = { it }) { forum ->
+        items(availableForums, key = { it }, contentType = { "FilterChip" }) { forum ->
             ForumFilterChip(
                 label = "${forum}吧",
                 selected = selectedForum.equals(forum, ignoreCase = true),

@@ -43,7 +43,7 @@ internal fun HomePageSkeletonScreen(
         modifier = Modifier
             .fillMaxSize(),
     ) {
-        item(key = "TopForumHeaderPlaceholder", span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "TopForumHeaderPlaceholder", span = { GridItemSpan(maxLineSpan) }, contentType = "ForumHeaderPlaceholder") {
             Column(
                 modifier = Modifier.padding(vertical = 8.dp)
             ) {
@@ -57,19 +57,20 @@ internal fun HomePageSkeletonScreen(
                 )
             }
         }
-        items(6, key = { "TopPlaceholder$it" }) {
+        items(6, key = { "TopPlaceholder$it" }, contentType = { "ForumItemPlaceholder" }) {
             ForumItemPlaceholder(listSingle)
         }
         item(
             key = "Spacer",
-            span = { GridItemSpan(maxLineSpan) }) {
+            span = { GridItemSpan(maxLineSpan) },
+            contentType = "Spacer") {
             Spacer(
                 modifier = Modifier.height(
                     16.dp
                 )
             )
         }
-        item(key = "ForumHeaderPlaceholder", span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "ForumHeaderPlaceholder", span = { GridItemSpan(maxLineSpan) }, contentType = "ForumHeaderPlaceholder") {
             Column {
                 Header(
                     text = stringResource(id = R.string.forum_list_title),
@@ -82,7 +83,7 @@ internal fun HomePageSkeletonScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
-        items(12, key = { "Placeholder$it" }) {
+        items(12, key = { "Placeholder$it" }, contentType = { "ForumItemPlaceholder" }) {
             ForumItemPlaceholder(listSingle)
         }
     }

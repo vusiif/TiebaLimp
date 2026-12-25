@@ -114,7 +114,7 @@ fun ThreadSnapshotListPage(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(snapshots, key = { it.threadId }) { snapshot ->
+            items(snapshots, key = { it.threadId }, contentType = { "SnapshotCard" }) { snapshot ->
                 val menuState = rememberMenuState()
                 LongClickMenu(
                     menuState = menuState,

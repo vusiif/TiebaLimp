@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.os.Build
 import android.util.Log
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
 import com.huanchengfly.tieba.post.api.retrofit.TiebaDns
@@ -55,19 +54,15 @@ object AppNetworkManager {
 
                     override fun onLost(network: Network) {
                         Log.d(TAG, "Network lost: $network")
-                        val stillConnected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            runCatching {
-                                val active = cm.activeNetwork
-                                if (active != null && active != network) {
-                                    val caps = cm.getNetworkCapabilities(active)
-                                    caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-                                } else {
-                                    false
-                                }
-                            }.getOrDefault(false)
-                        } else {
-                            false
-                        }
+                        val stillConnected = runCatching {
+                            val active = cm.activeNetwork
+                            if (active != null && active != network) {
+                                val caps = cm.getNetworkCapabilities(active)
+                                caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                            } else {
+                                false
+                            }
+                        }.getOrDefault(false)
                         if (stillConnected) {
                             Log.d(TAG, "Active backup network still connected; skipping disconnect state.")
                             return
@@ -81,9 +76,7 @@ object AppNetworkManager {
                     }
                 }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    cm.registerDefaultNetworkCallback(callback)
-                }
+                cm.registerDefaultNetworkCallback(callback)
                 networkCallback = callback
                 isRegistered = true
                 Log.d(TAG, "AppNetworkManager initialized and network callback registered.")

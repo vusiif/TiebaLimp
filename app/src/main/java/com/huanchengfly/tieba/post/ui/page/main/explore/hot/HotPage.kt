@@ -179,7 +179,7 @@ fun HotPage(
                 .fillMaxWidth(),
         ) {
             if (topicList.isNotEmpty()) {
-                item(key = "TopicHeader") {
+                item(key = "TopicHeader", contentType = "TopicHeader") {
                     Container {
                         Box(
                             modifier = Modifier
@@ -188,7 +188,7 @@ fun HotPage(
                         ) { ChipHeader(text = stringResource(id = R.string.hot_topic_rank)) }
                     }
                 }
-                item(key = "TopicList") {
+                item(key = "TopicList", contentType = "TopicList") {
                     Container {
                         VerticalGrid(
                             column = 2,
@@ -283,7 +283,7 @@ fun HotPage(
                         }
                     }
                 }
-                item(key = "TopicDivider") {
+                item(key = "TopicDivider", contentType = "Divider") {
                     Container {
                         VerticalDivider(
                             modifier = Modifier
@@ -296,7 +296,7 @@ fun HotPage(
             }
             if (threadList.isNotEmpty()) {
                 if (tabList.isNotEmpty()) {
-                    item(key = "ThreadTabs") {
+                    item(key = "ThreadTabs", contentType = "ThreadTabs") {
                         Container {
                             VerticalGrid(
                                 column = 5,
@@ -336,7 +336,7 @@ fun HotPage(
                         }
                     }
                 }
-                item(key = "ThreadListTip") {
+                item(key = "ThreadListTip", contentType = "ThreadListTip") {
                     Container(
                         modifier = Modifier
                             .padding(bottom = 8.dp)
@@ -353,7 +353,8 @@ fun HotPage(
                 if (isLoadingThreadList) {
                     items(
                         count = 10,
-                        key = { "HotThreadPlaceholder_$it" }
+                        key = { "HotThreadPlaceholder_$it" },
+                        contentType = { "HotThreadPlaceholder" }
                     ) { ThreadListItemPlaceholder() }
                 } else {
                     itemsIndexed(
@@ -361,6 +362,14 @@ fun HotPage(
                         key = { index, item ->
                             val normalizedId = item.get { threadId.takeIf { it != 0L } ?: id }
                             if (normalizedId != 0L) "Thread_$normalizedId" else "Thread_0_$index"
+                        },
+                        contentType = { _, item ->
+                            when {
+                                item.get { videoInfo } != null -> "HotThreadVideo"
+                                item.get { media.size } == 1 -> "HotThreadSingleMedia"
+                                item.get { media.size } > 1 -> "HotThreadMultiMedia"
+                                else -> "HotThreadPlainText"
+                            }
                         }
                     ) { index, item ->
                         Container {

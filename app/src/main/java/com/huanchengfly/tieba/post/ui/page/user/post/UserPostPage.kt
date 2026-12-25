@@ -300,7 +300,8 @@ private fun UserPostList(
             items = data,
             key = {
                 "${it.data.get { thread_id }}_${it.data.get { post_id }}"
-            }
+            },
+            contentType = { "UserPostItem" }
         ) { itemData ->
             Container(fluid = fluid) {
                 UserPostItem(

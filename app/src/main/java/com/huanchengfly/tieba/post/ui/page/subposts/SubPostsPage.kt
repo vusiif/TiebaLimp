@@ -398,7 +398,7 @@ internal fun SubPostsContent(
                 isEmpty = post == null && subPosts.isEmpty(),
             ) {
                 MyLazyColumn(state = lazyListState) {
-                    item(key = "Post$postId") {
+                    item(key = "Post$postId", contentType = "MainPost") {
                         post?.let {
                             Column {
                                 PostCard(
@@ -416,7 +416,7 @@ internal fun SubPostsContent(
                             }
                         }
                     }
-                    stickyHeader(key = "SubPostsHeader") {
+                    stickyHeader(key = "SubPostsHeader", contentType = "SectionHeader") {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -434,7 +434,8 @@ internal fun SubPostsContent(
                     }
                     itemsIndexed(
                         items = subPosts,
-                        key = { _, subPost -> subPost.id }
+                        key = { _, subPost -> subPost.id },
+                        contentType = { _, item -> if (item.blocked) "BlockedSubPost" else "SubPost" }
                     ) { _, item ->
                         RenderSubPostItemRow(
                             item = item,

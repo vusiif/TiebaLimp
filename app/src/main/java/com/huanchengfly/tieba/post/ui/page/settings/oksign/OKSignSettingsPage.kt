@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.ui.page.settings.oksign
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -82,15 +81,12 @@ fun OKSignSettingsPage(
         val resources = LocalResources.current
         val lifecycleOwner = LocalLifecycleOwner.current
         var ignoringBatteryOptimizations by remember {
-            mutableStateOf(
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && context.isIgnoringBatteryOptimizations()
-            )
+            mutableStateOf(context.isIgnoringBatteryOptimizations())
         }
         DisposableEffect(lifecycleOwner, context) {
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    ignoringBatteryOptimizations =
-                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && context.isIgnoringBatteryOptimizations()
+                    ignoringBatteryOptimizations = context.isIgnoringBatteryOptimizations()
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -201,19 +197,16 @@ fun OKSignSettingsPage(
                         }
                     },
                     title = stringResource(id = R.string.title_ignore_battery_optimization),
-                    enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !ignoringBatteryOptimizations,
+                    enabled = !ignoringBatteryOptimizations,
                     summary =
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) stringResource(id = R.string.summary_battery_optimization_old_android_version)
-                    else if (ignoringBatteryOptimizations) stringResource(id = R.string.summary_battery_optimization_ignored)
+                    if (ignoringBatteryOptimizations) stringResource(id = R.string.summary_battery_optimization_ignored)
                     else stringResource(id = R.string.summary_ignore_battery_optimization),
                     onClick = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            if (!context.powerManager.isIgnoringBatteryOptimizations(context.packageName)) {
-                                context.requestIgnoreBatteryOptimizations()
-                            } else {
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(resources.getString(R.string.toast_ignore_battery_optimization_already))
-                                }
+                        if (!context.powerManager.isIgnoringBatteryOptimizations(context.packageName)) {
+                            context.requestIgnoreBatteryOptimizations()
+                        } else {
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(resources.getString(R.string.toast_ignore_battery_optimization_already))
                             }
                         }
                     }

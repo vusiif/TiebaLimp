@@ -14,7 +14,6 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -44,8 +43,8 @@ public class Util {
         Snackbar snackbar = Snackbar.make(view, text, duration);
         snackbar.setActionTextColor(ThemeUtils.getColorByAttr(view.getContext(), R.attr.colorAccent));
         View mView = snackbar.getView();
-        Button mButton = mView.findViewById(R.id.snackbar_action);
-        TextView mTextView = mView.findViewById(R.id.snackbar_text);
+        Button mButton = mView.findViewById(com.google.android.material.R.id.snackbar_action);
+        TextView mTextView = mView.findViewById(com.google.android.material.R.id.snackbar_text);
         mButton.setTextAppearance(view.getContext(), R.style.TextAppearance_Bold);
         if (ThemeUtil.THEME_TRANSLUCENT.equals(ThemeUtil.getRawTheme())) {
             mView.setBackgroundTintList(ColorStateList.valueOf(view.getResources().getColor(R.color.white)));
@@ -207,7 +206,7 @@ public class Util {
 
     @SuppressLint("PrivateApi")
     public static void setStatusBarTransparent(Activity activity) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) try {
+        try {
             Class decorViewClazz = Class.forName("com.android.internal.policy.DecorView");
             Field field = decorViewClazz.getDeclaredField("mSemiTransparentStatusBarColor");
             field.setAccessible(true);

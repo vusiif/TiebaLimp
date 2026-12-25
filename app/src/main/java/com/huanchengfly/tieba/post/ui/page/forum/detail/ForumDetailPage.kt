@@ -489,7 +489,8 @@ private fun ForumGodsSection(
         ) {
             items(
                 items = forumGods,
-                key = { user -> if (user.id > 0L) user.id else user.portrait.ifBlank { user.hashCode() } }
+                key = { user -> if (user.id > 0L) user.id else user.portrait.ifBlank { user.hashCode() } },
+                contentType = { "ForumGod" }
             ) { user ->
                 val displayName = remember(user.nameShow, user.name) {
                     user.nameShow.ifBlank { user.name }

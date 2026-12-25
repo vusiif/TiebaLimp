@@ -101,7 +101,7 @@ fun DraftsListPage(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(items, key = { it.hash }) { item ->
+            items(items, key = { it.hash }, contentType = { "DraftCard" }) { item ->
                 val hasTarget = item.model.threadId > 0L
                 val openThread: () -> Unit = {
                     if (hasTarget) {

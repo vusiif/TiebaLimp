@@ -2,7 +2,6 @@ package com.huanchengfly.tieba.post.ui.page.photoview
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.view.MotionEvent
 import android.webkit.MimeTypeMap
 import androidx.activity.viewModels
@@ -42,8 +41,8 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -212,7 +211,7 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
             viewModel.send(PhotoViewUiIntent.Init(data))
             viewModel.initialized = true
         }
-        val uiState by viewModel.uiState.collectAsState()
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val items = uiState.data
         val initialIndex = uiState.initialIndex
         val totalAmount = uiState.totalAmount
@@ -248,12 +247,8 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
                                 ?: inferImageMimeType(uri, item.originUrl)
                             val chooser = Intent(Intent.ACTION_SEND).apply {
                                 type = Intent.normalizeMimeType(resolvedMime)
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                } else {
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                }
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }.let {
                                 Intent.createChooser(
                                     it,

@@ -243,7 +243,7 @@ fun BlockListPage(
                     isLoading = isLoading,
                     loadingScreen = {
                         MyLazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(4) {
+                            items(4, contentType = { "BlockPlaceholder" }) {
                                 BlockItemPlaceholder()
                             }
                         }
@@ -251,7 +251,7 @@ fun BlockListPage(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     MyLazyColumn(Modifier.fillMaxSize()) {
-                        items(items, key = { it.id }) { item ->
+                        items(items, key = { it.id }, contentType = { it.type }) { item ->
                             LongClickMenu(
                                 menuContent = {
                                     DropdownMenuItem(text = {

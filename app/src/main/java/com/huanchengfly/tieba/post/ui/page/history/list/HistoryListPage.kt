@@ -157,7 +157,7 @@ fun HistoryListPage(
                 state = lazyListState
             ) {
                 if (todayHistoryData.isNotEmpty()) {
-                    stickyHeader(key = "TodayHistoryHeader") {
+                    stickyHeader(key = "TodayHistoryHeader", contentType = "HistoryHeader") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -172,7 +172,8 @@ fun HistoryListPage(
                     }
                     items(
                         items = todayHistoryData,
-                        key = { it.id }
+                        key = { it.id },
+                        contentType = { it.type }
                     ) { info ->
                         HistoryItem(
                             info = info,
@@ -182,7 +183,7 @@ fun HistoryListPage(
                     }
                 }
                 if (beforeHistoryData.isNotEmpty()) {
-                    stickyHeader(key = "BeforeHistoryHeader") {
+                    stickyHeader(key = "BeforeHistoryHeader", contentType = "HistoryHeader") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -194,7 +195,8 @@ fun HistoryListPage(
                     }
                     items(
                         items = beforeHistoryData,
-                        key = { it.id }
+                        key = { it.id },
+                        contentType = { it.type }
                     ) { info ->
                         HistoryItem(
                             info = info,

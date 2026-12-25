@@ -253,14 +253,7 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
         }
         runCatching {
             // 3. Clear WebView app cache directory
-            val dataDir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                context.dataDir
-            } else {
-                context.filesDir.parentFile
-            }
-            if (dataDir != null) {
-                File(dataDir, "app_webview").deleteRecursively()
-            }
+            File(context.dataDir, "app_webview").deleteRecursively()
         }
         runCatching {
             // 4. Signal main process to reset crash-loop counter via flag file

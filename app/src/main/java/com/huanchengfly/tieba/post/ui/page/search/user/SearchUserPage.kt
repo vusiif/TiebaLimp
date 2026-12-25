@@ -123,7 +123,7 @@ fun SearchUserPage(
         ) {
             MyLazyColumn(modifier = Modifier.fillMaxSize()) {
                 if (showExactMatchResult) {
-                    stickyHeader(key = "ExactMatchHeader") {
+                    stickyHeader(key = "ExactMatchHeader", contentType = "SectionHeader") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -137,7 +137,7 @@ fun SearchUserPage(
                         }
                     }
                     exactMatch?.let {
-                        item(key = "ExactMatch") {
+                        item(key = "ExactMatch", contentType = "UserItem") {
                             SearchUserItem(
                                 item = it,
                                 onClick = {
@@ -151,7 +151,7 @@ fun SearchUserPage(
                     }
                 }
                 if (showFuzzyMatchResult) {
-                    stickyHeader(key = "FuzzyMatchHeader") {
+                    stickyHeader(key = "FuzzyMatchHeader", contentType = "SectionHeader") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -166,7 +166,8 @@ fun SearchUserPage(
                     }
                     itemsIndexed(
                         items = fuzzyMatch,
-                        key = { index, item -> "FuzzyUser_${index}_${item.id ?: item.portrait.orEmpty()}" }
+                        key = { index, item -> "FuzzyUser_${index}_${item.id ?: item.portrait.orEmpty()}" },
+                        contentType = { _, _ -> "UserItem" }
                     ) { _, item ->
                         SearchUserItem(
                             item = item,

@@ -27,14 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import com.github.panpf.sketch.AsyncImage
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.toastShort
@@ -101,147 +101,134 @@ fun EditProfileCard(
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
-            ConstraintLayout(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                val (
-                    nameTitle,
-                    nameContent,
-                    nickNameTitle,
-                    nickNameContent,
-                    sexTitle,
-                    sexContent,
-                    introTitle,
-                    introContent,
-                ) = createRefs()
-
-                val titleEndBarrier = createEndBarrier(
-                    nameTitle,
-                    nickNameTitle,
-                    sexTitle,
-                    introTitle,
-                    margin = 24.dp
-                )
-
-                Text(
-                    text = stringResource(id = R.string.title_username),
-                    color = ExtendedTheme.colors.textDisabled,
-                    modifier = Modifier.constrainAs(nameTitle) {
-                        top.linkTo(parent.top)
-                        bottom.linkTo(nameContent.bottom)
-                        start.linkTo(parent.start)
-                    }
-                )
-                Text(
-                    text = name,
-                    color = ExtendedTheme.colors.textDisabled,
-                    modifier = Modifier
-                        .constrainAs(nameContent) {
-                            top.linkTo(nameTitle.top)
-                            bottom.linkTo(nameTitle.bottom)
-                            start.linkTo(titleEndBarrier)
-                            end.linkTo(parent.end)
-                            width = Dimension.fillToConstraints
-                        }
-                        .placeholder(visible = loading)
-                )
-
-                Text(
-                    text = stringResource(id = R.string.title_nickname),
-                    color = ExtendedTheme.colors.textDisabled,
-                    modifier = Modifier.constrainAs(nickNameTitle) {
-                        top.linkTo(nameTitle.bottom, margin = 16.dp)
-                        start.linkTo(parent.start)
-                    }
-                )
-                Row(
-                    modifier = Modifier
-                        .constrainAs(nickNameContent) {
-                            top.linkTo(nickNameTitle.top)
-                            bottom.linkTo(nickNameTitle.bottom)
-                            start.linkTo(titleEndBarrier)
-                            end.linkTo(parent.end)
-                            width = Dimension.fillToConstraints
-                        }
-                        .placeholder(visible = loading)
-                ) {
-                    BaseTextField(
-                        value = nickName,
-                        onValueChange = { onNickNameChange?.invoke(it) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        maxLines = 1,
-                    )
-                }
-
-                Text(
-                    text = stringResource(id = R.string.profile_sex),
-                    color = ExtendedTheme.colors.textDisabled,
-                    modifier = Modifier.constrainAs(sexTitle) {
-                        top.linkTo(nickNameTitle.bottom, margin = 16.dp)
-                        start.linkTo(parent.start)
-                    }
-                )
-                Row(
-                    modifier = Modifier
-                        .constrainAs(sexContent) {
-                            top.linkTo(sexTitle.top)
-                            bottom.linkTo(sexTitle.bottom)
-                            start.linkTo(titleEndBarrier)
-                            end.linkTo(parent.end)
-                            width = Dimension.fillToConstraints
-                        }
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onModifySex?.invoke() }
-                        .placeholder(visible = loading)
-                ) {
+            ProfileFieldGrid(
+                modifier = Modifier.fillMaxWidth(),
+                content = {
                     Text(
-                        text = stringResource(
-                            id = when (sex) {
-                                1 -> R.string.profile_sex_male
-                                2 -> R.string.profile_sex_female
-                                else -> R.string.profile_sex_unset
-                            }
-                        ),
-                        color = ExtendedTheme.colors.text,
-                        modifier = Modifier.weight(1f)
+                        text = stringResource(id = R.string.title_username),
+                        color = ExtendedTheme.colors.textDisabled,
                     )
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = R.drawable.ic_round_chevron_right),
-                        contentDescription = null,
-                        tint = ExtendedTheme.colors.textSecondary,
+                    Text(
+                        text = name,
+                        color = ExtendedTheme.colors.textDisabled,
+                        modifier = Modifier.placeholder(visible = loading)
+                    )
+
+                    Text(
+                        text = stringResource(id = R.string.title_nickname),
+                        color = ExtendedTheme.colors.textDisabled,
+                    )
+                    Row(
+                        modifier = Modifier.placeholder(visible = loading)
+                    ) {
+                        BaseTextField(
+                            value = nickName,
+                            onValueChange = { onNickNameChange?.invoke(it) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            maxLines = 1,
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(id = R.string.profile_sex),
+                        color = ExtendedTheme.colors.textDisabled,
+                    )
+                    Row(
                         modifier = Modifier
-                            .size(16.dp)
-                            .align(Alignment.CenterVertically)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { onModifySex?.invoke() }
+                            .placeholder(visible = loading)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                id = when (sex) {
+                                    1 -> R.string.profile_sex_male
+                                    2 -> R.string.profile_sex_female
+                                    else -> R.string.profile_sex_unset
+                                }
+                            ),
+                            color = ExtendedTheme.colors.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Icon(
+                            imageVector = ImageVector.vectorResource(id = R.drawable.ic_round_chevron_right),
+                            contentDescription = null,
+                            tint = ExtendedTheme.colors.textSecondary,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .align(Alignment.CenterVertically)
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(id = R.string.title_intro),
+                        color = ExtendedTheme.colors.textDisabled,
+                    )
+                    CounterTextField(
+                        value = intro,
+                        onValueChange = { onIntroChange?.invoke(it) },
+                        maxLength = 500,
+                        countWhitespace = false,
+                        onLengthBeyondRestrict = { context.toastShort(R.string.toast_intro_length_beyond_restrict) },
+                        placeholder = { Text(text = stringResource(id = R.string.tip_no_intro)) },
+                        modifier = Modifier.placeholder(visible = loading),
                     )
                 }
+            )
+        }
+    }
+}
 
-                Text(
-                    text = stringResource(id = R.string.title_intro),
-                    color = ExtendedTheme.colors.textDisabled,
-                    modifier = Modifier.constrainAs(introTitle) {
-                        top.linkTo(sexTitle.bottom, margin = 16.dp)
-                        start.linkTo(parent.start)
-                    }
-                )
-                CounterTextField(
-                    value = intro,
-                    onValueChange = { onIntroChange?.invoke(it) },
-                    maxLength = 500,
-                    countWhitespace = false,
-                    onLengthBeyondRestrict = { context.toastShort(R.string.toast_intro_length_beyond_restrict) },
-                    placeholder = { Text(text = stringResource(id = R.string.tip_no_intro)) },
-                    modifier = Modifier
-                        .constrainAs(introContent) {
-                            top.linkTo(introTitle.top)
-                            start.linkTo(titleEndBarrier)
-                            end.linkTo(parent.end)
-                            width = Dimension.fillToConstraints
-                        }
-                        .placeholder(visible = loading),
-                )
+@Composable
+private fun ProfileFieldGrid(
+    modifier: Modifier = Modifier,
+    columnSpacing: androidx.compose.ui.unit.Dp = 24.dp,
+    rowSpacing: androidx.compose.ui.unit.Dp = 16.dp,
+    content: @Composable () -> Unit,
+) {
+    Layout(
+        content = content,
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val rowCount = measurables.size / 2
+        val columnGapPx = columnSpacing.roundToPx()
+        val rowGapPx = rowSpacing.roundToPx()
+        val labelConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val labelPlaceables = List(rowCount) { row ->
+            measurables[row * 2].measure(labelConstraints)
+        }
+        val maxLabelWidth = labelPlaceables.maxOfOrNull { it.width } ?: 0
+        val fieldWidth = (constraints.maxWidth - maxLabelWidth - columnGapPx).coerceAtLeast(0)
+        val fieldConstraints = Constraints(
+            minWidth = fieldWidth,
+            maxWidth = fieldWidth,
+            minHeight = 0,
+            maxHeight = constraints.maxHeight,
+        )
+        val fieldPlaceables = List(rowCount) { row ->
+            measurables[row * 2 + 1].measure(fieldConstraints)
+        }
+        val rowHeights = List(rowCount) { row ->
+            maxOf(labelPlaceables[row].height, fieldPlaceables[row].height)
+        }
+        val totalHeight = rowHeights.sum() + rowGapPx * (rowCount - 1).coerceAtLeast(0)
+        val layoutHeight = totalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(constraints.maxWidth, layoutHeight) {
+            var y = 0
+            val fieldX = maxLabelWidth + columnGapPx
+            for (row in 0 until rowCount) {
+                val label = labelPlaceables[row]
+                val field = fieldPlaceables[row]
+                val isTopAligned = row == rowCount - 1
+                val rowHeight = rowHeights[row]
+                val labelY = if (isTopAligned) y else y + (rowHeight - label.height) / 2
+                val fieldY = if (isTopAligned) y else y + (rowHeight - field.height) / 2
+                label.placeRelative(0, labelY)
+                field.placeRelative(fieldX, fieldY)
+                y += rowHeight + rowGapPx
             }
         }
     }

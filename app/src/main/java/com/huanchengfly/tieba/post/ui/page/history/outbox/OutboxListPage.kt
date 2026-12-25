@@ -115,7 +115,7 @@ fun OutboxListPage(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item(key = "outbox_header") {
+            item(key = "outbox_header", contentType = "OutboxHeader") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -145,7 +145,7 @@ fun OutboxListPage(
                     }
                 }
             }
-            items(items, key = { it.id }) { item ->
+            items(items, key = { it.id }, contentType = { "OutboxReplyCard" }) { item ->
                 OutboxReplyCard(
                     item = item,
                     enabled = !isRetrying,

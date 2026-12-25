@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.utils
 
-import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -52,11 +51,7 @@ object AppStartupProfiler {
     @Synchronized
     fun reset() {
         processStartTimeMillis = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Process.getStartUptimeMillis()
-            } else {
-                nowUptime()
-            }
+            Process.getStartUptimeMillis()
         } catch (_: Throwable) {
             nowUptime()
         }

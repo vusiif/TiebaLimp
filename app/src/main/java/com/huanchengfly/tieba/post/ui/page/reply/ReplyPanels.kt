@@ -123,7 +123,8 @@ internal fun ImagePanel(
         ) {
             itemsIndexed(
                 items = selectedImages,
-                key = { index, imageUri -> "SelectedImage_${index}_$imageUri" }
+                key = { index, imageUri -> "SelectedImage_${index}_$imageUri" },
+                contentType = { _, _ -> "SelectedImage" }
             ) { index, imageUri ->
                 Box {
                     AsyncImage(
@@ -146,7 +147,7 @@ internal fun ImagePanel(
                 }
             }
             if (selectedImages.size < 9) {
-                item(key = "AddImage") {
+                item(key = "AddImage", contentType = "AddImageButton") {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()

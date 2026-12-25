@@ -4,7 +4,6 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
-import android.os.Build
 import android.util.Log
 import androidx.annotation.WorkerThread
 import com.huanchengfly.tieba.post.services.NotifyJobService
@@ -40,11 +39,7 @@ object JobServiceUtil {
         return runCatching {
             val jobScheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler
                 ?: return false
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                jobScheduler.getPendingJob(targetJobId) != null
-            } else {
-                jobScheduler.allPendingJobs.any { it.id == targetJobId }
-            }
+            jobScheduler.getPendingJob(targetJobId) != null
         }.getOrDefault(false)
     }
 
@@ -74,10 +69,7 @@ object JobServiceUtil {
                 .setPersisted(true)
                 .setPeriodic(intervalMillis)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                builder.setRequiresBatteryNotLow(true)
-            }
+                .setRequiresBatteryNotLow(true)
 
             val result = jobScheduler.schedule(builder.build())
             val success = result == JobScheduler.RESULT_SUCCESS

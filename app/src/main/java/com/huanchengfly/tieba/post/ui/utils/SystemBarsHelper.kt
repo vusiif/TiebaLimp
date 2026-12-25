@@ -31,11 +31,11 @@ object SystemBarsHelper {
 
     /** Dark status bar icons are available since API 23. */
     val isDarkStatusIconsSupported: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+        get() = true
 
     /** Dark navigation bar icons are available since API 26. */
     val isDarkNavigationIconsSupported: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        get() = true
 
     // region Pure helpers (JVM testable)
 

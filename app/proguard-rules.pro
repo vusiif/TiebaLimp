@@ -12,8 +12,6 @@
     *** get*();
 }
 
-# 保留R下面的资源
--keep class **.R$* {*;}
 # 保留四大组件，自定义的Application等这些类不被混淆
 # -keep public class * extends android.app.Fragment
 -keep public class * extends android.app.Activity
@@ -101,12 +99,6 @@
 # OkHttp platform used only on JVM and when Conscrypt dependency is available.
 -dontwarn okhttp3.internal.platform.ConscryptPlatform
 
-# Keep app data models and serializable DTOs while excluding Wire protos (handled below).
--keep class com.huanchengfly.tieba.post.models.** { *; }
--keep class com.huanchengfly.tieba.post.api.models.* { *; }
--keep class com.huanchengfly.tieba.post.api.models.*$* { *; }
--keep class com.huanchengfly.tieba.post.api.models.web.** { *; }
-
 # Wire: Retrofit WireConverterFactory resolves static ADAPTER field via reflection on Message subclasses.
 -keepclassmembers,allowshrinking class * extends com.squareup.wire.Message {
     public static final com.squareup.wire.ProtoAdapter ADAPTER;
@@ -118,18 +110,10 @@
 -keep interface com.yalantis.ucrop** { *; }
 
 # kotlin
--keep class kotlin.Metadata { *; }
--keepclassmembers class kotlin.Metadata {
-    public <methods>;
-}
 -keepclassmembers class **$WhenMappings {
     <fields>;
 }
 -dontwarn kotlin.**
-
-# MonetTestPage reflects on TonalPalette declaredMemberProperties.
--keep class kotlin.reflect.jvm.internal.ReflectionFactoryImpl { *; }
--keep class com.huanchengfly.tieba.post.ui.common.theme.compose.TonalPalette { *; }
 
 # OkHttp3 / Retrofit (rely on library consumer ProGuard rules)
 -dontwarn okhttp3.logging.**
@@ -141,45 +125,7 @@
 -keep class androidx.recyclerview.widget.ChildHelper { *; }
 -keep class androidx.recyclerview.widget.ChildHelper$Bucket { *; }
 
-# Keep `Companion` object fields of serializable classes.
-# This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.
--if @kotlinx.serialization.Serializable class **
--keepclassmembers class <1> {
-    static <1>$Companion Companion;
-}
-
-# Keep `serializer()` on companion objects (both default and named) of serializable classes.
--if @kotlinx.serialization.Serializable class ** {
-    static **$* *;
-}
--keepclassmembers class <2>$<3> {
-    kotlinx.serialization.KSerializer serializer(...);
-}
-
-# Keep `INSTANCE.serializer()` of serializable objects.
--if @kotlinx.serialization.Serializable class ** {
-    public static ** INSTANCE;
-}
--keepclassmembers class <1> {
-    public static <1> INSTANCE;
-    kotlinx.serialization.KSerializer serializer(...);
-}
-
-# Serializer lookup rules for kotlinx.serialization (consumer rules also applied).
-
-# Serializer for classes with named companion objects are retrieved using `getDeclaredClasses`.
-# If you have any, uncomment and replace classes with those containing named companion objects.
-#-keepattributes InnerClasses # Needed for `getDeclaredClasses`.
-#-if @kotlinx.serialization.Serializable class
-#com.example.myapplication.HasNamedCompanion, # <-- List serializable classes with named companions.
-#com.example.myapplication.HasNamedCompanion2
-#{
-#    static **$* *;
-#}
-#-keepnames class <1>$$serializer { # -keepnames suffices; class is kept when serializer() is kept.
-#    static <1>$$serializer INSTANCE;
-#}
-
+# kotlinx.serialization 1.12.0 ships its own consumer ProGuard rules.
 -dontwarn org.bouncycastle.jsse.BCSSLParameters
 -dontwarn org.bouncycastle.jsse.BCSSLSocket
 -dontwarn org.bouncycastle.jsse.provider.BouncyCastleJsseProvider

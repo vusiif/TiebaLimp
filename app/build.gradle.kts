@@ -49,7 +49,7 @@ wire {
     }
 
     kotlin {
-        android = true
+        android = false
     }
 }
 
@@ -71,10 +71,10 @@ android {
         versionCode = applicationVersionCode
         versionName = applicationVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        vectorDrawables {
-            useSupportLibrary = true
-        }
         manifestPlaceholders["is_self_build"] = "$isSelfBuild"
+    }
+    androidResources {
+        localeFilters += listOf("zh", "zh-rCN", "en")
     }
     buildFeatures {
         compose = true
@@ -87,7 +87,6 @@ android {
                 storePassword = keystorePassword
                 keyAlias = keystoreKeyAlias
                 keyPassword = keystoreKeyPassword
-                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
                 enableV4Signing = true
@@ -117,6 +116,8 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/**/LICENSE.txt"
+            excludes += "/META-INF/*.version"
             excludes += "DebugProbesKt.bin"
         }
     }
@@ -149,12 +150,6 @@ composeCompiler {
     reportsDestination = layout.buildDirectory.dir("compose_metrics")
     metricsDestination = layout.buildDirectory.dir("compose_metrics")
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_stability_configuration.txt"))
-}
-
-configurations.configureEach {
-    resolutionStrategy {
-        force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
-    }
 }
 
 dependencies {
@@ -209,19 +204,17 @@ dependencies {
     androidTestImplementation(libs.compose.ui.testJunit4)
     debugRuntimeOnly(libs.compose.ui.testManifest)
 
-    implementation(libs.androidx.constraintlayoutCompose)
-
     implementation(libs.github.oaid)
 
     implementation(libs.jetbrains.annotations)
 
     implementation(libs.kotlin.stdlib)
-    implementation(libs.kotlin.reflect)
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
@@ -231,11 +224,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.browser)
-    implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.gridlayout)
     implementation(libs.androidx.palette)
     implementation(libs.androidx.window)
     implementation(libs.androidx.startup.runtime)

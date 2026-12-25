@@ -45,7 +45,14 @@ fun PrefsScreen(
 
                     items(
                         count = prefsScope.prefsItems.size,
-                        key = { index -> "PrefItem_$index" }
+                        key = { index -> "PrefItem_$index" },
+                        contentType = { index ->
+                            when {
+                                prefsScope.headerIndexes.contains(index) -> "PrefHeader"
+                                prefsScope.footerIndexes.contains(index) -> "PrefFooter"
+                                else -> "PrefItem"
+                            }
+                        }
                     ) { index ->
                         prefsScope.getPrefsItem(index)()
 

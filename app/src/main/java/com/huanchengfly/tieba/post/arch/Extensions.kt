@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
@@ -52,7 +52,7 @@ inline fun <reified T : UiState, A> Flow<T>.collectPartialAsState(
             .map { prop1.get(it) }
             .distinctUntilChanged()
     }
-    return stateFlow.collectAsState(initial = initial)
+    return stateFlow.collectAsStateWithLifecycle(initialValue = initial)
 }
 
 @Composable

@@ -40,7 +40,8 @@ fun SearchSuggestionList(
     ) {
         items(
             items = suggestions,
-            key = { it }
+            key = { it },
+            contentType = { "SearchSuggestion" }
         ) {
             Container(
                 modifier = Modifier.animateItem()

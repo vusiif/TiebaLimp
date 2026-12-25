@@ -149,7 +149,8 @@ private fun GoodClassifyTabs(
     ) {
         items(
             items = goodClassifyHolders,
-            key = { it.get { "${class_id}_$class_name" } }
+            key = { it.get { "${class_id}_$class_name" } },
+            contentType = { "ClassifyChip" }
         ) { holder ->
             val classId = holder.get { class_id }
             val className = holder.get { class_name }
@@ -226,7 +227,7 @@ private fun ThreadList(
         contentPadding = WindowInsets.navigationBars.asPaddingValues()
     ) {
         if (!forumRuleTitle.isNullOrEmpty()) {
-            item(key = "ForumRule") {
+            item(key = "ForumRule", contentType = ItemType.Top) {
                 TopThreadItem(
                     title = forumRuleTitle,
                     onClick = {

@@ -29,8 +29,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -181,7 +181,7 @@ internal fun ReplyPageContent(
     var isDraftLoaded by remember { mutableStateOf(false) }
     var isReplyCompleted by remember { mutableStateOf(false) }
     val curTextFlow = remember { MutableStateFlow("") }
-    val curText by curTextFlow.collectAsState()
+    val curText by curTextFlow.collectAsStateWithLifecycle()
     val currentReplySuccess by rememberUpdatedState(replySuccess || isReplyCompleted)
     val currentIsDraftLoaded by rememberUpdatedState(isDraftLoaded)
     val currentSelectedImages by rememberUpdatedState(selectedImageList)
@@ -336,10 +336,10 @@ internal fun ReplyPageContent(
 
     val imeCurrentHeight by remember(imeInset, density) {
         snapshotFlow { imeInset.getBottom(density) }.distinctUntilChanged()
-    }.collectAsState(initial = 0)
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val imeAnimationTargetHeight by remember(imeAnimationTargetInset, density) {
         snapshotFlow { imeAnimationTargetInset.getBottom(density) }.distinctUntilChanged()
-    }.collectAsState(initial = 0)
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val imeAnimationEnd by remember { derivedStateOf { imeCurrentHeight == imeAnimationTargetHeight } }
     val initialImeHeight = remember { context.appPreferences.imeHeight }
     val imeVisibleHeightPx by remember(imeAnimationTargetInset, density) {
@@ -347,7 +347,7 @@ internal fun ReplyPageContent(
             .filter { it > 0 }
             .distinctUntilChanged()
             .onEach { context.appPreferences.imeHeight = it }
-    }.collectAsState(initial = initialImeHeight)
+    }.collectAsStateWithLifecycle(initialValue = initialImeHeight)
 
     val panelHeight by remember {
         derivedStateOf { max(imeVisibleHeightPx.pxToDpFloat(), 150f).dp }

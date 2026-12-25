@@ -10,20 +10,18 @@
 
     <include layout="@layout/layout_new_appbar" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/appbar"
+        android:orientation="vertical"
         android:padding="8dp">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/app_font_size_bubbles"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@+id/app_font_size_card"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_weight="1" />
 
         <com.huanchengfly.tieba.post.ui.widgets.theme.TintLinearLayout
             android:id="@+id/app_font_size_card"
@@ -33,10 +31,7 @@
             app:backgroundTint="@color/default_color_card"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="16dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            android:padding="16dp">
 
             <com.huanchengfly.tieba.post.ui.widgets.theme.TintTextView
                 android:id="@+id/app_font_size_text"
@@ -67,6 +62,6 @@
                 app:rulerSize="12dp" />
 
         </com.huanchengfly.tieba.post.ui.widgets.theme.TintLinearLayout>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
 </com.huanchengfly.tieba.post.ui.widgets.theme.TintRelativeLayout>

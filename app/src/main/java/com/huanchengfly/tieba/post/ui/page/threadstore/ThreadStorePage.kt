@@ -220,7 +220,8 @@ fun ThreadStorePage(
                     MyLazyColumn(state = lazyListState) {
                         items(
                             items = data,
-                            key = { it.threadId }
+                            key = { it.threadId },
+                            contentType = { "StoreItem" }
                         ) { info ->
                             val userClickAction = remember(info, onUserClick) { { onUserClick(info) } }
                             val clickAction = remember(info, onItemClick) { { onItemClick(info) } }

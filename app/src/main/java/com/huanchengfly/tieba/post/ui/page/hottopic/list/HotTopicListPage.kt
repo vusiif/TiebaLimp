@@ -225,6 +225,7 @@ fun HotTopicListPage(
                     itemsIndexed(
                         items = topicList,
                         key = { _, item -> item.topic_id },
+                        contentType = { index, _ -> if (index < 3) "TopTopic" else "Topic" },
                     ) { index, item ->
                         val onTopicClick = remember(navigator, item.topic_id, item.topic_name) {
                             {

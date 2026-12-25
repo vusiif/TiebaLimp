@@ -27,7 +27,7 @@ fun LazyListScope.threadLatestPosts(
     if (latestPosts.isEmpty()) return
 
     if (!desc) {
-        item("LatestPostsTip") {
+        item("LatestPostsTip", contentType = "LatestPostsTip") {
             Container {
                 Row(
                     modifier = Modifier
@@ -61,7 +61,7 @@ fun LazyListScope.threadLatestPosts(
         }
     }
     if (desc) {
-        item("LatestPostsTip") {
+        item("LatestPostsTip", contentType = "LatestPostsTip") {
             Container {
                 Row(
                     modifier = Modifier

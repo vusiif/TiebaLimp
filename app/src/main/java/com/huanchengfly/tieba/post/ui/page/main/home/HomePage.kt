@@ -211,7 +211,7 @@ fun HomePage(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         if (showHistoryForum) {
-                            item(key = "HistoryForums", span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = "HistoryForums", span = { GridItemSpan(maxLineSpan) }, contentType = "HistoryForumsSection") {
                                 val rotate by animateFloatAsState(
                                     targetValue = if (expandHistoryForum) 90f else 0f,
                                     label = "rotate"
@@ -252,12 +252,13 @@ fun HomePage(
                                         LazyRow(
                                             contentPadding = PaddingValues(bottom = 8.dp),
                                         ) {
-                                            item(key = "Spacer1") {
+                                            item(key = "Spacer1", contentType = "Spacer") {
                                                 Spacer(modifier = Modifier.width(12.dp))
                                             }
                                             items(
                                                 historyForums,
-                                                key = { it.data }
+                                                key = { it.data },
+                                                contentType = { "HistoryForumChip" }
                                             ) {
                                                 Row(
                                                     modifier = Modifier
@@ -290,7 +291,7 @@ fun HomePage(
                                                     )
                                                 }
                                             }
-                                            item(key = "Spacer2") {
+                                            item(key = "Spacer2", contentType = "Spacer") {
                                                 Spacer(modifier = Modifier.width(12.dp))
                                             }
                                         }
@@ -299,7 +300,7 @@ fun HomePage(
                             }
                         }
                         if (hasTopForum) {
-                            item(key = "TopForumHeader", span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = "TopForumHeader", span = { GridItemSpan(maxLineSpan) }, contentType = "ForumHeader") {
                                 Column(
                                     modifier = Modifier.padding(vertical = 8.dp)
                                 ) {
@@ -311,7 +312,8 @@ fun HomePage(
                             }
                             items(
                                 items = topForums,
-                                key = { "Top${it.forumId}" }
+                                key = { "Top${it.forumId}" },
+                                contentType = { "ForumItem" }
                             ) { item ->
                                 ForumItem(
                                     item,
@@ -334,7 +336,7 @@ fun HomePage(
                             }
                         }
                         if (showHistoryForum || hasTopForum) {
-                            item(key = "ForumHeader", span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = "ForumHeader", span = { GridItemSpan(maxLineSpan) }, contentType = "ForumHeader") {
                                 Column(
                                     modifier = Modifier.padding(vertical = 8.dp)
                                 ) {
@@ -344,7 +346,8 @@ fun HomePage(
                         }
                         items(
                             items = forums,
-                            key = { it.forumId }
+                            key = { it.forumId },
+                            contentType = { "ForumItem" }
                         ) { item ->
                             ForumItem(
                                 item,

@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.api.models.protos.personalized.DislikeReason
 import com.huanchengfly.tieba.post.api.models.protos.personalized.ThreadPersonalized
@@ -62,18 +62,14 @@ fun Dislike(
                     selectedReasons.clear()
                 }
             }
-            ConstraintLayout(
-                modifier = Modifier.padding(vertical = 8.dp)
+            Column(
+                modifier = Modifier.padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                val (title, grid) = createRefs()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .constrainAs(title) {
-                            start.linkTo(parent.start)
-                            end.linkTo(parent.end)
-                            top.linkTo(parent.top)
-                        }
+                        .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                 ) {
                     Text(
@@ -101,12 +97,7 @@ fun Dislike(
                 VerticalGrid(
                     column = 2,
                     modifier = Modifier
-                        .constrainAs(grid) {
-                            start.linkTo(title.start)
-                            end.linkTo(title.end)
-                            top.linkTo(title.bottom, 16.dp)
-                            bottom.linkTo(parent.bottom)
-                        }
+                        .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

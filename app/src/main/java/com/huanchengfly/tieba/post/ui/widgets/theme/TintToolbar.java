@@ -29,7 +29,7 @@ public class TintToolbar extends Toolbar implements Tintable {
     }
 
     public TintToolbar(Context context, @Nullable AttributeSet attrs) {
-        this(context, attrs, R.attr.toolbarStyle);
+        this(context, attrs, androidx.appcompat.R.attr.toolbarStyle);
     }
 
     @SuppressLint("CustomViewStyleable")

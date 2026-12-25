@@ -29,17 +29,15 @@ object DisplayModeUtil {
         } ?: return
 
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val display = getDisplayFromActivity(activity) ?: return
-                val supportedModes = display.supportedModes
-                if (!supportedModes.isNullOrEmpty()) {
-                    // Find the display mode with the maximum refresh rate
-                    val maxMode = supportedModes.maxByOrNull { it.refreshRate }
-                    if (maxMode != null && maxMode.refreshRate > DEFAULT_REFRESH_RATE) {
-                        val layoutParams = window.attributes
-                        layoutParams.preferredDisplayModeId = maxMode.modeId
-                        window.attributes = layoutParams
-                    }
+            val display = getDisplayFromActivity(activity) ?: return
+            val supportedModes = display.supportedModes
+            if (!supportedModes.isNullOrEmpty()) {
+                // Find the display mode with the maximum refresh rate
+                val maxMode = supportedModes.maxByOrNull { it.refreshRate }
+                if (maxMode != null && maxMode.refreshRate > DEFAULT_REFRESH_RATE) {
+                    val layoutParams = window.attributes
+                    layoutParams.preferredDisplayModeId = maxMode.modeId
+                    window.attributes = layoutParams
                 }
             }
         } catch (_: Throwable) {

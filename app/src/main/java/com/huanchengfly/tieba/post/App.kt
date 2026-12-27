@@ -91,13 +91,11 @@ class App : Application(), SingletonSketch.Factory {
         }
         AppStartupProfiler.traceStage("Room") {
             TiebaDatabase.init(this)
-            // Enable WAL synchronously before early queries to prevent enableWriteAheadLogging() races
-            AppDatabaseManager.prepareWal(this)
         }
         AppStartupProfiler.traceStage("AccountUtil") {
             AccountUtil.init(this)
         }
-        // Run heavy index verification and periodic maintenance asynchronously after WAL & account init
+        // Run WAL warmup, index verification and periodic maintenance asynchronously off the main thread
         AppDatabaseManager.initAsync(this)
         AppStartupProfiler.traceStage("Config") {
             Config.init(this)
@@ -203,14 +201,11 @@ class App : Application(), SingletonSketch.Factory {
 
                 AppCoroutines.ioScope.launch {
                     runCatching {
-                        val supported = DeviceID.supportedOAID(context)
-                        isOAIDSupported = supported
-                        if (supported) {
-                            DeviceID.getOAID(context, OAIDGetter)
-                        } else {
-                            statusCode = -200
-                            isTrackLimited = false
-                        }
+                        OAIDGetter.fetchOaidIfEnabled(
+                            isEnabled = context.appPreferences.enableOaidCollection,
+                            isSupported = { DeviceID.supportedOAID(context) },
+                            fetch = { DeviceID.getOAID(context, OAIDGetter) },
+                        )
                     }
                 }
             }

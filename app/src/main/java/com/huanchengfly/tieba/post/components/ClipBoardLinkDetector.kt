@@ -9,13 +9,12 @@ import com.huanchengfly.tieba.post.MainActivityV2
 import com.huanchengfly.tieba.post.activities.BaseActivity
 import com.huanchengfly.tieba.post.arch.collectIn
 import com.huanchengfly.tieba.post.utils.QuickPreviewUtil
+import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.getClipBoardText
 import com.huanchengfly.tieba.post.utils.getClipBoardTimestamp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import org.intellij.lang.annotations.RegExp
 import java.util.regex.Pattern
 
 open class ClipBoardLink(
@@ -37,11 +36,21 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
     val previewInfoStateFlow
         get() = mutablePreviewInfoStateFlow.asStateFlow()
 
+    private val URL_PATTERN: Pattern = Pattern.compile(
+        "((http|https)://)(([a-zA-Z0-9._-]+\\.[a-zA-Z]{2,6})|([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}))(:[0-9]{1,4})*(/[a-zA-Z0-9&%_./-~-]*)?"
+    )
+
+    @Volatile
     private var clipBoardHash: String? = null
+    @Volatile
     private var lastTimestamp: Long = 0L
+    @Volatile
     private var previewJob: Job? = null
-    private fun updateClipBoardHashCode() {
-        clipBoardHash = getClipBoardHash()
+
+    fun clearPreview() {
+        previewJob?.cancel()
+        previewJob = null
+        mutablePreviewInfoStateFlow.value = null
     }
 
     private fun getClipBoardHash(): String {
@@ -71,6 +80,10 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
 
     override fun onActivityStarted(activity: Activity) {
+        if (!activity.appPreferences.enableClipboardLinkDetect) {
+            clearPreview()
+            return
+        }
         activity.window.decorView.post { checkClipBoard(activity) }
     }
 
@@ -110,32 +123,55 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
     override fun onActivityResumed(activity: Activity) {}
 
     private fun checkClipBoard(activity: Activity) {
-        if (activity !is BaseActivity) return
-        if (clipBoardHash == getClipBoardHash()) {
+        val isEnabled = activity.appPreferences.enableClipboardLinkDetect
+        checkClipBoard(
+            isEnabled = isEnabled,
+            isSupportedActivity = activity is BaseActivity,
+            readClipBoardHash = ::getClipBoardHash,
+            readClipBoardText = { clipBoard },
+            onLinkDetected = { link ->
+                if (activity is MainActivityV2) {
+                    previewJob?.cancel()
+                    previewJob = QuickPreviewUtil.getPreviewInfoFlow(
+                        activity,
+                        link,
+                        activity.lifecycle
+                    ).collectIn(activity) {
+                        mutablePreviewInfoStateFlow.value = it
+                    }
+                }
+            },
+        )
+    }
+
+    internal fun checkClipBoard(
+        isEnabled: Boolean,
+        isSupportedActivity: Boolean,
+        readClipBoardHash: () -> String,
+        readClipBoardText: () -> String?,
+        onLinkDetected: (ClipBoardLink) -> Unit,
+    ) {
+        if (!isEnabled) {
+            clearPreview()
+            return
+        }
+        if (!isSupportedActivity) return
+        val currentHash = readClipBoardHash()
+        if (clipBoardHash == currentHash) {
             mutablePreviewInfoStateFlow.value = null
             return
         }
-        updateClipBoardHashCode()
-        val clipBoardText = clipBoard
+        clipBoardHash = currentHash
+        val clipBoardText = readClipBoardText()
         if (clipBoardText != null) {
-            @RegExp val regex =
-                "((http|https)://)(([a-zA-Z0-9._-]+\\.[a-zA-Z]{2,6})|([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}))(:[0-9]{1,4})*(/[a-zA-Z0-9&%_./-~-]*)?"
-            val pattern = Pattern.compile(regex)
-            val matcher = pattern.matcher(clipBoardText)
+            val matcher = URL_PATTERN.matcher(clipBoardText)
             if (matcher.find()) {
                 val url = matcher.group()
                 val link = parseLink(url)
                 if (link != null) {
-                    if (activity is MainActivityV2) {
-                        previewJob?.cancel()
-                        previewJob = QuickPreviewUtil.getPreviewInfoFlow(
-                            activity,
-                            link,
-                            activity.lifecycle
-                        ).collectIn(activity) {
-                            mutablePreviewInfoStateFlow.value = it
-                        }
-                    }
+                    onLinkDetected(link)
+                } else {
+                    mutablePreviewInfoStateFlow.value = null
                 }
             } else {
                 mutablePreviewInfoStateFlow.value = null

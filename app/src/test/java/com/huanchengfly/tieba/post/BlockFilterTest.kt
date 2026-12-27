@@ -20,11 +20,49 @@ class BlockFilterTest {
     }
 
     @Test
-    fun regexCompilation_validRegexDoesNotThrow() {
-        val pattern = "^(广告|推广|兼职).*"
-        val regex = Regex(pattern, setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
-        assertTrue(regex.containsMatchIn("广告兼职日结"))
-        assertFalse(regex.containsMatchIn("正常讨论帖子"))
+    fun validateRegexPattern_enforcesSyntaxLengthAndSafety() {
+        assertTrue(
+            BlockFilterUtil.validateRegexPattern("^(广告|推广|兼职).*") is
+                BlockFilterUtil.RuleValidationResult.Valid
+        )
+        assertTrue(
+            BlockFilterUtil.validateRegexPattern(null) is
+                BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateRegexPattern("   ") is
+                BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateRegexPattern("a".repeat(BlockFilterUtil.MAX_REGEX_LENGTH + 1)) is
+                BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateRegexPattern("(a+)+") is
+                BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateRegexPattern("(unclosed") is
+                BlockFilterUtil.RuleValidationResult.Invalid
+        )
+    }
+
+    @Test
+    fun safeContainsMatchIn_matchesNormalInputAndBoundsBacktracking() {
+        val spamRegex = Regex("^(广告|推广|兼职).*", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+        assertTrue(BlockFilterUtil.safeContainsMatchIn(spamRegex, "广告兼职日结"))
+        assertFalse(BlockFilterUtil.safeContainsMatchIn(spamRegex, "正常讨论帖子"))
+
+        val evilRegex = Regex("(a+)+b")
+        val adversarialInput = "a".repeat(30) + "c"
+        assertFalse(
+            BlockFilterUtil.safeContainsMatchIn(
+                regex = evilRegex,
+                input = adversarialInput,
+                maxCharAccess = 10_000,
+                timeoutMs = 50L,
+            )
+        )
     }
 
     @Test
@@ -96,8 +134,86 @@ class BlockFilterTest {
     }
 
     @Test
-    fun rulesVersion_initialValueIsAccessible() {
-        assertTrue(BlockManager.rulesVersion >= 0)
+    fun validateBlockRule_checksAllRuleTypesAndCategories() {
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = -1, type = Block.TYPE_KEYWORD, keywords = "[\"spam\"]")
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = 999)
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_KEYWORD, keywords = "[]")
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_KEYWORD, keywords = "[\" \"]")
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_KEYWORD, keywords = "[\"推广\"]")
+            ) is BlockFilterUtil.RuleValidationResult.Valid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_WHITE_LIST, type = Block.TYPE_USER, username = " ", uid = "")
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_WHITE_LIST, type = Block.TYPE_USER, uid = "12345")
+            ) is BlockFilterUtil.RuleValidationResult.Valid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_USER_LEVEL, minLevel = 0)
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_USER_LEVEL, minLevel = 19)
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_USER_LEVEL, minLevel = 5)
+            ) is BlockFilterUtil.RuleValidationResult.Valid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_IP_REGION, ipRegion = " ")
+            ) is BlockFilterUtil.RuleValidationResult.Invalid
+        )
+        assertTrue(
+            BlockFilterUtil.validateBlockRule(
+                Block(category = Block.CATEGORY_BLACK_LIST, type = Block.TYPE_IP_REGION, ipRegion = "北京")
+            ) is BlockFilterUtil.RuleValidationResult.Valid
+        )
+    }
+
+    @Test
+    fun normalizeBlock_trimsFieldsAndConvertsBlanksToNull() {
+        val raw = Block(
+            category = Block.CATEGORY_BLACK_LIST,
+            type = Block.TYPE_IP_REGION,
+            username = "   ",
+            uid = " 42 ",
+            pattern = "  ^ad  ",
+            ipRegion = "IP属地：上海 ",
+            forum = "  ",
+        )
+        val normalized = BlockFilterUtil.normalizeBlock(raw)
+        assertEquals(null, normalized.username)
+        assertEquals("42", normalized.uid)
+        assertEquals("^ad", normalized.pattern)
+        assertEquals("上海", normalized.ipRegion)
+        assertEquals(null, normalized.forum)
     }
 
     @Test

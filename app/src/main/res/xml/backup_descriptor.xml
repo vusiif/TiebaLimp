@@ -1,67 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<full-backup-content xmlns:tools="http://schemas.android.com/tools">
-    <exclude
-        domain="database"
-        path="tblite.db" />
-    <exclude
-        domain="database"
-        path="tblite.db-journal" />
-    <exclude
-        domain="database"
-        path="tblite.db-wal" />
-    <exclude
-        domain="database"
-        path="tblite.db-shm" />
+<full-backup-content>
+    <!-- Deny-by-default: prevent unlisted stores, credentials, caches, DBs, and media from leaking into backups. -->
     <exclude
         domain="root"
-        path="app_webview" />
-    <exclude
-        domain="sharedpref"
-        path="crash.xml" />
-    <exclude
-        domain="sharedpref"
-        path="accountData.xml" />
-    <exclude
-        domain="sharedpref"
-        path="account_security_keystore.xml" />
-    <exclude
-        domain="sharedpref"
-        path="crash_recovery.xml" />
-    <exclude
-        domain="sharedpref"
-        path="permission.xml" />
-    <exclude
-        domain="sharedpref"
-        path="appData.xml" />
-    <exclude
-        domain="sharedpref"
-        path="draft.xml" />
-    <exclude
-        domain="sharedpref"
-        path="settings.xml" />
-    <exclude
-        domain="sharedpref"
-        path="webview_info.xml" />
-    <exclude
-        domain="sharedpref"
-        path="database_optimizer.xml" />
+        path="." />
     <exclude
         domain="file"
-        path="error"
-        tools:ignore="FullBackupContent" />
+        path="." />
     <exclude
-        domain="file"
-        path="crash_logs"
-        tools:ignore="FullBackupContent" />
+        domain="database"
+        path="." />
     <exclude
-        domain="file"
-        path="swr_cache"
-        tools:ignore="FullBackupContent" />
+        domain="sharedpref"
+        path="." />
     <exclude
-        domain="file"
-        path="snapshots"
-        tools:ignore="FullBackupContent" />
-    <exclude
-        domain="file"
-        path="datastore/app_preferences.preferences_pb" />
+        domain="external"
+        path="." />
 </full-backup-content>

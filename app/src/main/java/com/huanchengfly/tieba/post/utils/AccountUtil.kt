@@ -19,13 +19,16 @@ import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.Account
 import com.huanchengfly.tieba.post.repository.FrsPageRepository
 import com.huanchengfly.tieba.post.ui.page.webview.WebResourceInterceptor
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicLong
 
 @Stable
 object AccountUtil {
@@ -53,13 +56,26 @@ object AccountUtil {
     private var mutableAllAccountsState: MutableState<List<Account>> = mutableStateOf(emptyList())
 
     private val accountPersistMutex = Mutex()
+    private val stateLock = Any()
+    private val stateVersion = AtomicLong(0L)
+
+    @Volatile
+    private var initDeferred: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+
+    private var initJob: Job? = null
 
     internal fun updateAllAccounts(accounts: List<Account>) {
-        mutableAllAccountsState.value = accounts
+        synchronized(stateLock) {
+            stateVersion.incrementAndGet()
+            mutableAllAccountsState.value = accounts
+        }
     }
 
     internal fun updateCurrentAccount(account: Account?) {
-        mutableCurrentAccountState.value = account
+        synchronized(stateLock) {
+            stateVersion.incrementAndGet()
+            mutableCurrentAccountState.value = account
+        }
     }
 
     val currentAccount
@@ -68,43 +84,77 @@ object AccountUtil {
     val allAccounts: List<Account>
         get() = mutableAllAccountsState.value
 
+    private fun hasPlaintextCredentials(acc: Account): Boolean =
+        AccountSecurityUtil.isPlaintext(acc.bduss) ||
+            AccountSecurityUtil.isPlaintext(acc.sToken) ||
+            AccountSecurityUtil.isPlaintext(acc.cookie) ||
+            AccountSecurityUtil.isPlaintext(acc.tbs) ||
+            AccountSecurityUtil.isPlaintext(acc.zid)
+
+    suspend fun awaitInit() {
+        initDeferred.await()
+    }
+
     fun init(context: Context) {
-        val accountDao = TiebaDatabase.getInstance(context).accountDao()
-        val rawAccounts = accountDao.getAll()
-        val accountsToMigrate = rawAccounts.filter { acc ->
-            AccountSecurityUtil.isPlaintext(acc.bduss) ||
-                AccountSecurityUtil.isPlaintext(acc.sToken) ||
-                AccountSecurityUtil.isPlaintext(acc.cookie) ||
-                AccountSecurityUtil.isPlaintext(acc.tbs) ||
-                AccountSecurityUtil.isPlaintext(acc.zid)
+        val appContext = context.applicationContext ?: context
+        val (deferred, startVersion) = synchronized(stateLock) {
+            if (initJob?.isActive == true) {
+                return
+            }
+            val newDeferred = CompletableDeferred<Unit>()
+            initDeferred = newDeferred
+            newDeferred to stateVersion.get()
         }
-        if (accountsToMigrate.isNotEmpty()) {
-            val snapshots = accountsToMigrate.map { acc -> acc.copy() }
-            AppCoroutines.ioScope.launch {
-                accountPersistMutex.withLock {
-                    for (snapshot in snapshots) {
-                        runCatching {
-                            accountDao.update(snapshot.toEncryptedCopy())
-                        }.onFailure { e ->
-                            Log.e(TAG, "Failed to migrate plaintext account credentials", e)
+        initJob = AppCoroutines.ioScope.launch {
+            try {
+                // Ensure WAL mode and pragmas are initialized on IO before querying account table.
+                AppDatabaseManager.prepareWal(appContext)
+                val accountDao = TiebaDatabase.getInstance(appContext).accountDao()
+                val rawAccounts = runCatching { accountDao.getAll() }.getOrElse { e ->
+                    runCatching { Log.e(TAG, "Failed to load accounts from database", e) }
+                    return@launch
+                }
+                val migrationIds = rawAccounts.filter(::hasPlaintextCredentials).map { it.id }
+                val decryptedAccounts = rawAccounts.map { it.decryptSensitiveFields() }
+                val activeAccount = runCatching {
+                    val loginUser = appContext
+                        .getSharedPreferences("accountData", Context.MODE_PRIVATE)
+                        .getInt("now", -1)
+                    if (loginUser == -1) {
+                        null
+                    } else {
+                        decryptedAccounts.firstOrNull { it.id == loginUser }
+                    }
+                }.getOrNull()
+
+                withContext(Dispatchers.Main.immediate) {
+                    synchronized(stateLock) {
+                        // Do not clobber newer login/switch/update/exit state produced while loading.
+                        if (stateVersion.get() == startVersion) {
+                            mutableAllAccountsState.value = decryptedAccounts
+                            mutableCurrentAccountState.value = activeAccount
                         }
                     }
                 }
+
+                if (migrationIds.isNotEmpty()) {
+                    accountPersistMutex.withLock {
+                        for (accountId in migrationIds) {
+                            runCatching {
+                                val latest = accountDao.findById(accountId) ?: return@runCatching
+                                if (hasPlaintextCredentials(latest)) {
+                                    accountDao.update(latest.toEncryptedCopy())
+                                }
+                            }.onFailure { e ->
+                                runCatching { Log.e(TAG, "Failed to migrate plaintext account credentials", e) }
+                            }
+                        }
+                    }
+                }
+            } finally {
+                deferred.complete(Unit)
             }
         }
-        val decryptedAccounts = rawAccounts.map { it.decryptSensitiveFields() }
-        mutableAllAccountsState.value = decryptedAccounts
-
-        val account = runCatching {
-            val loginUser =
-                context.getSharedPreferences("accountData", Context.MODE_PRIVATE).getInt("now", -1)
-            if (loginUser == -1) {
-                null
-            } else {
-                decryptedAccounts.firstOrNull { it.id == loginUser } ?: getAccountInfo(loginUser)
-            }
-        }.getOrNull()
-        mutableCurrentAccountState.value = account
     }
 
     @JvmStatic
@@ -150,12 +200,15 @@ object AccountUtil {
                 return@withLock false
             }
             withContext(Dispatchers.Main.immediate) {
-                if (decryptedAccounts.isNotEmpty()) {
-                    mutableAllAccountsState.value = decryptedAccounts
-                }
-                if (currentAccount?.uid == uid) {
-                    mutableCurrentAccountState.value =
-                        decryptedAccounts.firstOrNull { it.uid == uid } ?: account
+                synchronized(stateLock) {
+                    stateVersion.incrementAndGet()
+                    if (decryptedAccounts.isNotEmpty()) {
+                        mutableAllAccountsState.value = decryptedAccounts
+                    }
+                    if (currentAccount?.uid == uid) {
+                        mutableCurrentAccountState.value =
+                            decryptedAccounts.firstOrNull { it.uid == uid } ?: account
+                    }
                 }
             }
             true
@@ -181,24 +234,16 @@ object AccountUtil {
 
     private fun getAccountInfo(accountId: Int): Account? {
         return allAccounts.firstOrNull { it.id == accountId }
-            ?: TiebaDatabase.getOrNull()?.accountDao()?.findById(accountId)?.decryptSensitiveFields()
     }
 
     @JvmStatic
     fun getAccountInfoByUid(uid: String): Account? {
         return allAccounts.firstOrNull { it.uid == uid }
-            ?: TiebaDatabase.getOrNull()?.accountDao()?.findByUid(uid)?.decryptSensitiveFields()
     }
 
     @JvmStatic
     fun getAccountInfoByBduss(bduss: String): Account {
-        return allAccounts.firstOrNull { it.bduss == bduss }
-            ?: runCatching {
-                TiebaDatabase.getOrNull()?.accountDao()?.getAll()
-                    ?.map { it.decryptSensitiveFields() }
-                    ?.firstOrNull { it.bduss == bduss }
-            }.getOrNull()
-            ?: Account()
+        return allAccounts.firstOrNull { it.bduss == bduss } ?: Account()
     }
 
     @JvmStatic
@@ -227,7 +272,10 @@ object AccountUtil {
         val account = runCatching { getAccountInfo(id) }.getOrNull() ?: return false
         if (account.uid.isBlank() && account.bduss.isBlank()) return false
 
-        mutableCurrentAccountState.value = account
+        synchronized(stateLock) {
+            stateVersion.incrementAndGet()
+            mutableCurrentAccountState.value = account
+        }
         context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit()
             .putInt("now", id)
             .apply()
@@ -275,37 +323,40 @@ object AccountUtil {
         val bduss = AccountCookieUtil.extractBduss(cookie)
         val sToken = AccountCookieUtil.extractSToken(cookie)
         if (bduss != null && sToken != null) {
-            val account = getAccountInfoByBduss(bduss)
-            if (account.id <= 0 || account.uid.isBlank()) {
-                return false
+            val savedId = synchronized(stateLock) {
+                val account = getAccountInfoByBduss(bduss)
+                if (account.id <= 0 || account.uid.isBlank()) {
+                    return false
+                }
+                val updatedAccount = account.copy(
+                    sToken = sToken,
+                    cookie = cookie
+                )
+                stateVersion.incrementAndGet()
+                mutableAllAccountsState.value = allAccounts.map { if (it.id == account.id) updatedAccount else it }
+                if (currentAccount?.id == account.id) {
+                    mutableCurrentAccountState.value = updatedAccount
+                }
+                account.id
             }
-            val updatedAccount = account.copy(
-                sToken = sToken,
-                cookie = cookie
-            )
-            val encrypted = runCatching {
-                updatedAccount.toEncryptedCopy()
-            }.getOrElse { e ->
-                Log.e(TAG, "Failed to encrypt updated account credentials", e)
-                return false
-            }
-            val rowsUpdated = runCatching {
-                TiebaDatabase.getOrNull()?.accountDao()?.update(encrypted) ?: 0
-            }.getOrElse { e ->
-                Log.e(TAG, "Failed to persist updated login info", e)
-                return false
-            }
-            if (rowsUpdated <= 0) {
-                return false
-            }
-            val savedId = account.id
             AppCoroutines.ioScope.launch {
-                val reloaded = runCatching {
-                    TiebaDatabase.getOrNull()?.accountDao()?.findById(savedId)?.decryptSensitiveFields()
-                }.getOrNull() ?: updatedAccount
-                mutableAllAccountsState.value = allAccounts.map { if (it.id == savedId) reloaded else it }
-                if (currentAccount?.id == savedId) {
-                    mutableCurrentAccountState.value = reloaded
+                accountPersistMutex.withLock {
+                    // Re-read the latest in-memory snapshot so out-of-order updates cannot clobber newer tokens
+                    // or resurrect an account removed by exit().
+                    val latestAccount = synchronized(stateLock) {
+                        allAccounts.firstOrNull { it.id == savedId }
+                    } ?: return@withLock
+                    val encrypted = runCatching {
+                        latestAccount.toEncryptedCopy()
+                    }.getOrElse { e ->
+                        runCatching { Log.e(TAG, "Failed to encrypt updated account credentials", e) }
+                        return@withLock
+                    }
+                    runCatching {
+                        TiebaDatabase.getOrNull()?.accountDao()?.update(encrypted)
+                    }.onFailure { e ->
+                        runCatching { Log.e(TAG, "Failed to persist updated login info", e) }
+                    }
                 }
             }
             return true
@@ -326,8 +377,12 @@ object AccountUtil {
                 }
             }
         }
-        val remaining = allAccounts.filter { it.id != account.id }
-        mutableAllAccountsState.value = remaining
+        val remaining = synchronized(stateLock) {
+            stateVersion.incrementAndGet()
+            allAccounts.filter { it.id != account.id }.also {
+                mutableAllAccountsState.value = it
+            }
+        }
 
         if (remaining.isNotEmpty()) {
             val nextAccount = remaining.first()
@@ -337,7 +392,10 @@ object AccountUtil {
             return
         }
 
-        mutableCurrentAccountState.value = null
+        synchronized(stateLock) {
+            stateVersion.incrementAndGet()
+            mutableCurrentAccountState.value = null
+        }
         context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit().clear().apply()
         clearSessionCaches()
         runCatching {

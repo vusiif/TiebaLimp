@@ -1,5 +1,8 @@
 package com.huanchengfly.tieba.post.utils
 
+import android.os.Looper
+import androidx.annotation.VisibleForTesting
+import androidx.annotation.WorkerThread
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.fromJson
 import com.huanchengfly.tieba.post.models.ThreadHistoryInfoBean
@@ -16,15 +19,27 @@ object HistoryUtil {
     const val TYPE_FORUM = 1
     const val TYPE_THREAD = 2
 
+    @VisibleForTesting
+    internal var mainThreadChecker: () -> Boolean = {
+        runCatching {
+            val mainLooper = Looper.getMainLooper()
+            mainLooper != null && Looper.myLooper() === mainLooper
+        }.getOrDefault(false)
+    }
+
     private fun dao() = TiebaDatabase.getOrNull()?.historyDao()
 
     fun deleteAll() {
-        runCatching { dao()?.deleteAll() }
+        if (mainThreadChecker()) {
+            scope.launch { runCatching { dao()?.deleteAll() } }
+        } else {
+            runCatching { dao()?.deleteAll() }
+        }
     }
 
     @JvmOverloads
     fun saveHistory(history: History, async: Boolean = true, incrementCount: Boolean = true) {
-        if (async) {
+        if (async || mainThreadChecker()) {
             saveOrUpdateAsync(history, incrementCount)
         } else {
             saveOrUpdate(history, incrementCount)
@@ -32,9 +47,14 @@ object HistoryUtil {
     }
 
     val all: List<History>
-        get() = runCatching { dao()?.getTopAll(100) }.getOrNull() ?: emptyList()
+        get() {
+            if (mainThreadChecker()) return emptyList()
+            return runCatching { dao()?.getTopAll(100) }.getOrNull() ?: emptyList()
+        }
 
+    @WorkerThread
     fun getAll(type: Int): List<History> {
+        if (mainThreadChecker()) return emptyList()
         return runCatching { dao()?.getByType(type, PAGE_SIZE, 0) }.getOrNull() ?: emptyList()
     }
 
@@ -45,19 +65,34 @@ object HistoryUtil {
         emit(dao()?.getByType(type, PAGE_SIZE, page * PAGE_SIZE) ?: emptyList())
     }.flowOn(Dispatchers.IO)
 
+    @WorkerThread
     fun getHistory(data: String, type: Int = TYPE_THREAD): History? {
+        if (mainThreadChecker()) return null
         return runCatching { dao()?.findByDataAndType(data, type) }.getOrNull()
     }
 
+    @WorkerThread
     fun getThreadProgress(threadId: Long): ThreadHistoryInfoBean? {
         val history = getHistory(threadId.toString(), TYPE_THREAD) ?: return null
         return history.extras?.fromJson<ThreadHistoryInfoBean>()
     }
 
-    fun updateThreadProgress(threadId: Long, extras: String): Boolean = synchronized(this) {
-        val historyDao = dao() ?: return@synchronized false
+    @WorkerThread
+    fun updateThreadProgress(threadId: Long, extras: String): Boolean {
+        if (mainThreadChecker()) {
+            scope.launch {
+                runCatching { updateThreadProgressInternal(threadId, extras) }
+            }
+            return true
+        }
+        return updateThreadProgressInternal(threadId, extras)
+    }
+
+    @Synchronized
+    private fun updateThreadProgressInternal(threadId: Long, extras: String): Boolean {
+        val historyDao = dao() ?: return false
         val historyBean = historyDao.findByDataAndType(threadId.toString(), TYPE_THREAD)
-        if (historyBean != null) {
+        return if (historyBean != null) {
             historyDao.update(
                 historyBean.copy(
                     timestamp = System.currentTimeMillis(),

@@ -17,6 +17,10 @@ open class AppPreferencesUtils private constructor(ctx: Context) : DataStorePref
     companion object {
         private const val FONT_SCALE_CACHE_SP = "font_scale_cache"
         private const val KEY_CACHED_FONT_SCALE = "font_scale"
+        const val KEY_ENABLE_CLIPBOARD_LINK_DETECT = "enable_clipboard_link_detect"
+        const val DEFAULT_ENABLE_CLIPBOARD_LINK_DETECT = true
+        const val KEY_ENABLE_OAID_COLLECTION = "enable_oaid_collection"
+        const val DEFAULT_ENABLE_OAID_COLLECTION = true
 
         @Volatile
         private var cachedFontScale: Float? = null
@@ -123,6 +127,16 @@ open class AppPreferencesUtils private constructor(ctx: Context) : DataStorePref
     var darkTheme by DataStoreDelegates.string(key = "dark_theme", defaultValue = "grey_dark")
 
     var doNotUsePhotoPicker by DataStoreDelegates.boolean(defaultValue = false)
+
+    var enableClipboardLinkDetect by DataStoreDelegates.boolean(
+        defaultValue = DEFAULT_ENABLE_CLIPBOARD_LINK_DETECT,
+        key = KEY_ENABLE_CLIPBOARD_LINK_DETECT
+    )
+
+    var enableOaidCollection by DataStoreDelegates.boolean(
+        defaultValue = DEFAULT_ENABLE_OAID_COLLECTION,
+        key = KEY_ENABLE_OAID_COLLECTION
+    )
 
     var useDynamicColorTheme by DataStoreDelegates.boolean(defaultValue = false)
 

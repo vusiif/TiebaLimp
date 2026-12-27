@@ -678,4 +678,10 @@
     <string name="title_topic_relate_threads">热门讨论</string>
     <string name="tip_empty_topic_threads">该话题下暂无讨论贴</string>
     <string name="text_topic_thread_stats">%1$s 讨论 · %2$s 赞</string>
+    <string name="title_clipboard_link_detect">剪贴板链接自动检测</string>
+    <string name="summary_clipboard_link_detect_on">返回应用时自动识别剪贴板中的贴吧链接并弹出预览</string>
+    <string name="summary_clipboard_link_detect_off">已关闭，不再读取剪贴板内容</string>
+    <string name="title_oaid_collection">采集 OAID 设备标识符</string>
+    <string name="summary_oaid_collection_on">用于生成匿名设备标识以兼容官方接口请求</string>
+    <string name="summary_oaid_collection_off">已关闭，不再获取或发送 OAID 设备标识</string>
 </resources>

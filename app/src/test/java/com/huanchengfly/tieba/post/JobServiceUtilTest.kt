@@ -5,7 +5,6 @@ import com.huanchengfly.tieba.post.services.OKSignService
 import com.huanchengfly.tieba.post.utils.JobServiceUtil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,12 +46,5 @@ class JobServiceUtilTest {
 
         val cancelled = JobServiceUtil.cancelNotifyJob(null)
         assertFalse(cancelled)
-    }
-
-    @Test
-    fun testJobIdGenerationIntegrity() {
-        // In JVM test environment, test random generation bounds
-        val randomJobId = (Math.random() * 100000).toInt()
-        assertTrue(randomJobId in 0..100000)
     }
 }

@@ -79,7 +79,6 @@ abstract class TiebaDatabase : RoomDatabase() {
 
             return Room.databaseBuilder(appContext, TiebaDatabase::class.java, DB_NAME)
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
-                .allowMainThreadQueries()
                 .addMigrations(*TiebaDatabaseMigrations.ALL_MIGRATIONS)
                 .addCallback(object : Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {

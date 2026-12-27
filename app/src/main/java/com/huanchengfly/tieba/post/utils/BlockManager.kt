@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
+import android.os.Looper
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +11,8 @@ import com.huanchengfly.tieba.post.api.models.protos.SubPostList
 import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.Block
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.util.concurrent.CopyOnWriteArrayList
@@ -50,6 +54,17 @@ object BlockManager {
     private val lock = Any()
     private val blockList: MutableList<Block> = CopyOnWriteArrayList()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val blockIoScope = AppCoroutines.createSupervisedScope(Dispatchers.IO.limitedParallelism(1))
+
+    @VisibleForTesting
+    internal var mainThreadChecker: () -> Boolean = {
+        runCatching {
+            val mainLooper = Looper.getMainLooper()
+            mainLooper != null && Looper.myLooper() === mainLooper
+        }.getOrDefault(false)
+    }
+
     val blackList: List<Block>
         get() = blockList.filter { it.category == Block.CATEGORY_BLACK_LIST }
 
@@ -79,6 +94,11 @@ object BlockManager {
         if (BlockRuleJsonHelper.isDuplicateRule(blockList, normalized)) {
             return@synchronized Result.failure(IllegalStateException("已存在相同的屏蔽规则"))
         }
+        if (mainThreadChecker()) {
+            return@synchronized Result.failure(
+                IllegalStateException("Cannot access database on the main thread; use addBlockAsync()")
+            )
+        }
         val insertedId = runCatching {
             TiebaDatabase.getOrNull()?.blockDao()?.insert(normalized) ?: -1L
         }.getOrDefault(-1L)
@@ -95,6 +115,10 @@ object BlockManager {
     }
 
     fun addBlock(block: Block) {
+        if (mainThreadChecker()) {
+            addBlockAsync(block)
+            return
+        }
         addBlockValidated(block).getOrThrow()
     }
 
@@ -102,39 +126,60 @@ object BlockManager {
         block: Block,
         callback: ((Boolean) -> Unit)? = null,
     ) {
-        AppCoroutines.ioScope.launch {
+        blockIoScope.launch {
             val result = addBlockValidated(block)
             callback?.invoke(result.isSuccess)
         }
     }
 
-    fun removeBlock(id: Long) = synchronized(lock) {
-        runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteById(id) }
-        val removed = blockList.firstOrNull { it.id == id }
-        blockList.removeAll { it.id == id }
-        if (removed?.type == Block.TYPE_REGEX && !removed.pattern.isNullOrBlank()) {
-            BlockRuleMatcher.evictPattern(removed.pattern)
+    fun removeBlock(id: Long) {
+        synchronized(lock) {
+            val removed = blockList.firstOrNull { it.id == id }
+            blockList.removeAll { it.id == id }
+            if (removed?.type == Block.TYPE_REGEX && !removed.pattern.isNullOrBlank()) {
+                BlockRuleMatcher.evictPattern(removed.pattern)
+            }
+            rulesVersion++
         }
-        rulesVersion++
+        if (mainThreadChecker()) {
+            blockIoScope.launch {
+                runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteById(id) }
+            }
+        } else {
+            runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteById(id) }
+        }
     }
 
-    fun clearAll(category: Int? = null) = synchronized(lock) {
-        if (category == null) {
-            runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteAll() }
-            blockList.clear()
-        } else {
-            runCatching { TiebaDatabase.getOrNull()?.blockDao()?.deleteByCategory(category) }
-            blockList.removeAll { it.category == category }
+    fun clearAll(category: Int? = null) {
+        synchronized(lock) {
+            if (category == null) {
+                blockList.clear()
+            } else {
+                blockList.removeAll { it.category == category }
+            }
+            BlockRuleMatcher.clearCache()
+            rulesVersion++
         }
-        BlockRuleMatcher.clearCache()
-        rulesVersion++
+        if (mainThreadChecker()) {
+            blockIoScope.launch {
+                runCatching {
+                    val dao = TiebaDatabase.getOrNull()?.blockDao() ?: return@launch
+                    if (category == null) dao.deleteAll() else dao.deleteByCategory(category)
+                }
+            }
+        } else {
+            runCatching {
+                val dao = TiebaDatabase.getOrNull()?.blockDao() ?: return
+                if (category == null) dao.deleteAll() else dao.deleteByCategory(category)
+            }
+        }
     }
 
     fun init() {
-        AppCoroutines.ioScope.launch {
+        blockIoScope.launch {
+            val blocks = runCatching { TiebaDatabase.getOrNull()?.blockDao()?.getAll() }.getOrNull()
+                ?: return@launch
             synchronized(lock) {
-                val blocks = runCatching { TiebaDatabase.getOrNull()?.blockDao()?.getAll() }.getOrNull()
-                    ?: return@synchronized
                 blockList.clear()
                 blockList.addAll(blocks)
                 BlockRuleMatcher.clearCache()
@@ -198,21 +243,45 @@ object BlockManager {
         BlockRuleJsonHelper.isDuplicateRule(blockList, BlockFilterUtil.normalizeBlock(newBlock))
     }
 
-    fun importRulesFromJson(json: String): Int = synchronized(lock) {
-        val blocksToSave = BlockRuleJsonHelper.parseRulesFromJson(json, blockList)
-            .map { BlockFilterUtil.normalizeBlock(it) }
-            .filter { BlockFilterUtil.validateBlockRule(it) is BlockFilterUtil.RuleValidationResult.Valid }
-        if (blocksToSave.isEmpty()) return@synchronized 0
+    fun importRulesFromJson(json: String): Int {
+        val blocksToSave = synchronized(lock) {
+            BlockRuleJsonHelper.parseRulesFromJson(json, blockList)
+                .map { BlockFilterUtil.normalizeBlock(it) }
+                .filter { BlockFilterUtil.validateBlockRule(it) is BlockFilterUtil.RuleValidationResult.Valid }
+        }
+        if (blocksToSave.isEmpty()) return 0
 
-        val persistedBlocks = persistBlocksTransactionally(blocksToSave)
-        if (persistedBlocks == null) {
-            return@synchronized 0
+        if (mainThreadChecker()) {
+            blockIoScope.launch {
+                val deduped = synchronized(lock) {
+                    val pending = mutableListOf<Block>()
+                    for (candidate in blocksToSave) {
+                        if (!BlockRuleJsonHelper.isDuplicateRule(blockList, candidate) &&
+                            !BlockRuleJsonHelper.isDuplicateRule(pending, candidate)
+                        ) {
+                            pending.add(candidate)
+                        }
+                    }
+                    pending
+                }
+                if (deduped.isEmpty()) return@launch
+                val persistedBlocks = persistBlocksTransactionally(deduped) ?: return@launch
+                synchronized(lock) {
+                    blockList.addAll(persistedBlocks)
+                    BlockRuleMatcher.clearCache()
+                    rulesVersion++
+                }
+            }
+            return blocksToSave.size
         }
 
-        blockList.addAll(persistedBlocks)
-        BlockRuleMatcher.clearCache()
-        rulesVersion++
-        persistedBlocks.size
+        return synchronized(lock) {
+            val persistedBlocks = persistBlocksTransactionally(blocksToSave) ?: return@synchronized 0
+            blockList.addAll(persistedBlocks)
+            BlockRuleMatcher.clearCache()
+            rulesVersion++
+            persistedBlocks.size
+        }
     }
 
     private fun persistBlocksTransactionally(blocksToSave: List<Block>): List<Block>? {

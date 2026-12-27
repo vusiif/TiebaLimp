@@ -1,6 +1,14 @@
 name: Build, Deploy
 
-on: [ push, pull_request ]
+on:
+  push:
+    paths-ignore:
+      - 'TiebaLimp-*.md'
+      - 'ROADMAP.md'
+  pull_request:
+    paths-ignore:
+      - 'TiebaLimp-*.md'
+      - 'ROADMAP.md'
 
 permissions:
   contents: read
@@ -45,17 +53,39 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/4.0-dev' }}
 
-      - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest
-
-      - name: Compile Android Tests
-        run: ./gradlew compileDebugAndroidTestKotlin
-
-      - name: Run Android Lint
-        run: ./gradlew lintDebug
+      - name: Verify Debug Build (Tests, AndroidTest Compile, Lint)
+        run: ./gradlew testDebugUnitTest compileDebugAndroidTestKotlin lintDebug
 
       - name: Build with Gradle
         run: ./gradlew assembleRelease
+
+      - name: Check Release APK Size Budget
+        run: |
+          RELEASE_APK=$(find ./app/build/outputs/apk/release -maxdepth 1 -type f -name "*.apk" | sort | head -n 1)
+          if [ -z "$RELEASE_APK" ]; then
+            echo "::error::No release APK found in ./app/build/outputs/apk/release"
+            exit 1
+          fi
+          APK_BYTES=$(stat -c%s "$RELEASE_APK")
+          BUDGET_BYTES=8388608
+          APK_MIB=$(awk -v b="$APK_BYTES" 'BEGIN { printf "%.2f", b / 1048576 }')
+          BUDGET_MIB=$(awk -v b="$BUDGET_BYTES" 'BEGIN { printf "%.2f", b / 1048576 }')
+          APK_NAME=$(basename "$RELEASE_APK")
+          echo "Release APK: ${APK_NAME} = ${APK_BYTES} bytes (${APK_MIB} MiB), budget = ${BUDGET_BYTES} bytes (${BUDGET_MIB} MiB)"
+          {
+            echo "### Release APK Size Budget"
+            echo "| Artifact | Size (bytes) | Size (MiB) | Budget (bytes) | Status |"
+            echo "| --- | ---: | ---: | ---: | --- |"
+            if [ "$APK_BYTES" -gt "$BUDGET_BYTES" ]; then
+              echo "| \`${APK_NAME}\` | ${APK_BYTES} | ${APK_MIB} | ${BUDGET_BYTES} | EXCEEDED |"
+            else
+              echo "| \`${APK_NAME}\` | ${APK_BYTES} | ${APK_MIB} | ${BUDGET_BYTES} | OK |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$APK_BYTES" -gt "$BUDGET_BYTES" ]; then
+            echo "::error::Release APK ${APK_NAME} (${APK_BYTES} bytes / ${APK_MIB} MiB) exceeds budget (${BUDGET_BYTES} bytes / ${BUDGET_MIB} MiB)."
+            exit 1
+          fi
 
       - name: Read Output Metadata
         id: read_output_metadata
@@ -86,12 +116,36 @@ jobs:
         with:
           name: "release-${{ steps.read_output_metadata.outputs.version_name }}(${{ steps.read_output_metadata.outputs.version_code }})"
           path: ./app/build/outputs/apk/release
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Upload Mapping
         uses: actions/upload-artifact@v7
         with:
           name: mapping
           path: ./app/build/outputs/mapping/release
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: ./app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload Lint Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-reports
+          path: |
+            ./app/build/reports/lint-results-debug.html
+            ./app/build/reports/lint-results-debug.xml
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Post to channel
         if: contains(github.event.head_commit.message, '[skip post]') == false && github.event_name != 'pull_request' && steps.check_signing.outputs.is_signed == 'true'
@@ -149,7 +203,13 @@ jobs:
             )
             MEDIA_JSON=$(printf '%s' "$PAYLOAD_JSON" | jq -r '.media')
             MARKUP_JSON=$(printf '%s' "$PAYLOAD_JSON" | jq -r '.reply_markup')
-            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMediaGroup" \
+            CURL_URL_CONFIG=$(python3 - <<'PY'
+          import os
+          token = os.environ["BOT_TOKEN"].strip().replace("\\", "\\\\").replace('"', '\\"')
+          print(f'url = "https://api.telegram.org/bot{token}/sendMediaGroup"')
+          PY
+            )
+            printf '%s\n' "$CURL_URL_CONFIG" | curl -sS --fail -K - -X POST \
               -F "chat_id=${CHANNEL_ID}" \
               -F "media=${MEDIA_JSON}" \
               -F "reply_markup=${MARKUP_JSON}" \

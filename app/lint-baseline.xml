@@ -68,94 +68,6 @@
     </issue>
 
     <issue
-        id="DefaultLocale"
-        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
-        errorLine1="        return String.format(&quot;%02d&quot;, h) + &quot;:&quot; + String.format(&quot;%02d&quot;, m);"
-        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/prefs/TimePickerPreference.java"
-            line="36"
-            column="16"/>
-    </issue>
-
-    <issue
-        id="DefaultLocale"
-        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
-        errorLine1="        return String.format(&quot;%02d&quot;, h) + &quot;:&quot; + String.format(&quot;%02d&quot;, m);"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/prefs/TimePickerPreference.java"
-            line="36"
-            column="49"/>
-    </issue>
-
-    <issue
-        id="InlinedApi"
-        message="Field requires version 2 of the R Extensions SDK (current min is 0): `android.provider.MediaStore#ACTION_PICK_IMAGES`"
-        errorLine1="            return Intent(MediaStore.ACTION_PICK_IMAGES).apply {"
-        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/ImagePicker.kt"
-            line="112"
-            column="27"/>
-    </issue>
-
-    <issue
-        id="InlinedApi"
-        message="Field requires version 2 of the R Extensions SDK (current min is 0): `android.provider.MediaStore#EXTRA_PICK_IMAGES_MAX`"
-        errorLine1="                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, input.maxItems)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/ImagePicker.kt"
-            line="115"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `drawableTint` is only used in API level 23 and higher (current min is 21)"
-        errorLine1="                    android:drawableTint=&quot;@color/white&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_translucent_theme.xml"
-            line="120"
-            column="21"/>
-    </issue>
-
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `drawableTint` is only used in API level 23 and higher (current min is 21)"
-        errorLine1="                    android:drawableTint=&quot;@color/white&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_translucent_theme.xml"
-            line="136"
-            column="21"/>
-    </issue>
-
-    <issue
-        id="SelectedPhotoAccess"
-        message="Your app is currently not handling Selected Photos Access introduced in Android 14+"
-        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.READ_MEDIA_IMAGES&quot; />"
-        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="19"
-            column="36"/>
-    </issue>
-
-    <issue
-        id="GradleDependency"
-        message="A newer version of `compileSdkVersion` than 35 is available: 36"
-        errorLine1="    compileSdk = 35"
-        errorLine2="    ~~~~~~~~~~~~~~~">
-        <location
-            file="build.gradle.kts"
-            line="39"
-            column="5"/>
-    </issue>
-
-    <issue
         id="LockedOrientationActivity"
         message="Expecting `android:screenOrientation=&quot;unspecified&quot;` or `&quot;fullSensor&quot;` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices"
         errorLine1="            android:screenOrientation=&quot;portrait&quot;"
@@ -376,138 +288,6 @@
     </issue>
 
     <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(24) instead of `@TargetApi` to propagate the requirement to users of `OKSignTileService`"
-        errorLine1="@TargetApi(24)"
-        errorLine2="~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/services/OKSignTileService.java"
-            line="10"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2) instead of `@TargetApi` to propagate the requirement to callers of `blur`"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/RSBlur.java"
-            line="31"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2) instead of `@TargetApi` to propagate the requirement to callers of `blur`"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/SupportRSBlur.java"
-            line="31"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                            drawable = LocalContext.current.getDrawable("
-        errorLine2="                                       ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/about/AboutPage.kt"
-            line="80"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                                    drawable = LocalContext.current.getDrawable("
-        errorLine2="                                               ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/custom/CustomSettingsPage.kt"
-            line="153"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                                    drawable = LocalContext.current.getDrawable("
-        errorLine2="                                               ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/custom/CustomSettingsPage.kt"
-            line="164"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                                    drawable = LocalContext.current.getDrawable("
-        errorLine2="                                               ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/custom/CustomSettingsPage.kt"
-            line="175"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                        ThemeUtils.tintDrawable(context.getDrawable(R.drawable.bg_popup),"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/PopupUtil.java"
-            line="71"
-            column="49"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                        ThemeUtils.tintDrawable(context.getDrawable(R.drawable.bg_popup),"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/PopupUtil.java"
-            line="76"
-            column="49"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                        ThemeUtils.tintDrawable(context.getDrawable(R.drawable.bg_popup),"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/PopupUtil.java"
-            line="81"
-            column="49"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="            drawable = context.getDrawable(maskId);"
-        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
-            line="33"
-            column="24"/>
-    </issue>
-
-    <issue
-        id="UseCompatLoadingForDrawables"
-        message="Use `ResourcesCompat.getDrawable()`"
-        errorLine1="            drawable = context.getResources().getDrawable(maskId);"
-        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
-            line="35"
-            column="24"/>
-    </issue>
-
-    <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="        notifyDataSetChanged()"
@@ -586,56 +366,12 @@
 
     <issue
         id="ObsoleteSdkInt"
-        message="Unnecessary; `Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP` is always true here (`SDK_INT` ≥ 21 and &lt; 23)"
-        errorLine1="                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP -> getOrCreateLegacyWrappedAesKey()"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountSecurityUtil.kt"
-            line="63"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
         message="Unnecessary; `SDK_INT` is always >= 28"
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/huanchengfly/tieba/post/App.kt"
             line="57"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 18"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/RSBlur.java"
-            line="31"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 18"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/SupportRSBlur.java"
-            line="31"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 21"
-        errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/transformations/internal/Utils.java"
-            line="32"
             column="13"/>
     </issue>
 
@@ -2279,74 +2015,10 @@
     </issue>
 
     <issue
-        id="MonochromeLauncherIcon"
-        message="The application adaptive roundIcon is missing a monochrome tag"
-        errorLine1="&lt;adaptive-icon xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
-        errorLine2="^">
-        <location
-            file="src/main/res/mipmap-anydpi-v26/ic_launcher_new_round.xml"
-            line="2"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="IconDipSize"
-        message="The image `ic_launcher_new_themed.png` varies significantly in its density-independent (dip) size across the various density versions: mipmap-hdpi/ic_launcher_new_themed.png: 48x48 dp (72x72 px), mipmap-mdpi/ic_launcher_new_themed.png: 48x48 dp (48x48 px), mipmap-xhdpi/ic_launcher_new_themed.png: 24x24 dp (48x48 px), mipmap-xxhdpi/ic_launcher_new_themed.png: 48x48 dp (144x144 px), mipmap-xxxhdpi/ic_launcher_new_themed.png: 48x48 dp (192x192 px)">
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed.png"/>
-    </issue>
-
-    <issue
-        id="IconDipSize"
-        message="The image `ic_launcher_new_themed_round.png` varies significantly in its density-independent (dip) size across the various density versions: mipmap-hdpi/ic_launcher_new_themed_round.png: 96x96 dp (144x144 px), mipmap-mdpi/ic_launcher_new_themed_round.png: 48x48 dp (48x48 px), mipmap-xhdpi/ic_launcher_new_themed_round.png: 24x24 dp (48x48 px), mipmap-xxhdpi/ic_launcher_new_themed_round.png: 48x48 dp (144x144 px), mipmap-xxxhdpi/ic_launcher_new_themed_round.png: 48x48 dp (192x192 px)">
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed_round.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicatesConfig"
-        message="The `ic_launcher_round.png` icon has identical contents in the following configuration folders: drawable, mipmap-xxxhdpi">
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"/>
-        <location
-            file="src/main/res/drawable/ic_launcher_round.png"/>
-    </issue>
-
-    <issue
         id="IconLocation"
         message="Found bitmap drawable `res/drawable/ic_launcher_new_invert_round.webp` in densityless folder">
         <location
             file="src/main/res/drawable/ic_launcher_new_invert_round.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_launcher_new_round.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_launcher_new_round.png"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_launcher_round.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_launcher_round.png"/>
     </issue>
 
     <issue
@@ -2721,123 +2393,6 @@
     </issue>
 
     <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/user_header.jpg` in densityless folder">
-        <location
-            file="src/main/res/drawable/user_header.jpg"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_invert_round.png"/>
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_invert.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_invert_round.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_invert.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_invert_round.png"/>
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_invert.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_invert_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_invert.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new_invert.png, ic_launcher_new_invert_round.png">
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_invert_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_invert.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png">
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_round.png"/>
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png">
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_round.png"/>
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png">
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxxhdpi/ic_launcher_new.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png">
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-xhdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new_round.png"/>
-        <location
-            file="src/main/res/mipmap-mdpi/ic_launcher_new.png"/>
-    </issue>
-
-    <issue
-        id="IconDuplicates"
-        message="The following unrelated icon files have identical contents: ic_launcher_new_themed_round.png, ic_launcher_new.png, ic_launcher_new_round.png, ic_launcher_new_themed.png, ic_launcher_new_themed_round.png">
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_themed.png"/>
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new_round.png"/>
-        <location
-            file="src/main/res/mipmap-xxhdpi/ic_launcher_new.png"/>
-        <location
-            file="src/main/res/mipmap-hdpi/ic_launcher_new_themed_round.png"/>
-    </issue>
-
-    <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
         errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit()"
@@ -2982,17 +2537,6 @@
 
     <issue
         id="UseKtx"
-        message="Use the KTX function `createBitmap` instead?"
-        errorLine1="        val bitmap = Bitmap.createBitmap("
-        errorLine2="                     ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/ImageCompressUtil.kt"
-            line="81"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
         message="Use the KTX extension function `Bitmap.scale` instead?"
         errorLine1="                        val newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)"
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -3033,28 +2577,6 @@
             file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
             line="227"
             column="38"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                myNavController?.navigate(Uri.parse(&quot;tblite://thread/${link.threadId}&quot;))"
-        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
-            line="246"
-            column="43"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                myNavController?.navigate(Uri.parse(&quot;tblite://forum/${link.forumName}&quot;))"
-        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
-            line="250"
-            column="43"/>
     </issue>
 
     <issue

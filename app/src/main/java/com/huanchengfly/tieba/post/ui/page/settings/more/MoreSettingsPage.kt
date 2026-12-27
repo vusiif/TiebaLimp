@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.OfflineBolt
@@ -29,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.BuildConfig
 import com.huanchengfly.tieba.post.R
+import com.huanchengfly.tieba.post.components.ClipBoardLinkDetector
+import com.huanchengfly.tieba.post.components.OAIDGetter
 import com.huanchengfly.tieba.post.dataStore
 import com.huanchengfly.tieba.post.ui.common.prefs.PrefsScreen
 import com.huanchengfly.tieba.post.ui.common.prefs.dependNot
@@ -44,6 +48,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.utils.AppDatabaseManager
 import com.huanchengfly.tieba.post.utils.AppMemoryManager
+import com.huanchengfly.tieba.post.utils.AppPreferencesUtils
 import com.huanchengfly.tieba.post.utils.DatabaseMaintenanceCoordinator
 import com.huanchengfly.tieba.post.utils.DatabaseStats
 import com.huanchengfly.tieba.post.utils.ImageCacheUtil
@@ -153,6 +158,54 @@ fun MoreSettingsPage(
                     summary = {
                         if (it) stringResource(id = R.string.tip_use_custom_tab_on)
                         else stringResource(id = R.string.tip_use_custom_tab)
+                    },
+                )
+            }
+            prefsItem {
+                SwitchPref(
+                    leadingIcon = {
+                        LeadingIcon {
+                            AvatarIcon(
+                                icon = Icons.Outlined.ContentPaste,
+                                size = Sizes.Small,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    key = AppPreferencesUtils.KEY_ENABLE_CLIPBOARD_LINK_DETECT,
+                    title = stringResource(id = R.string.title_clipboard_link_detect),
+                    defaultChecked = AppPreferencesUtils.DEFAULT_ENABLE_CLIPBOARD_LINK_DETECT,
+                    onCheckedChange = { enabled ->
+                        if (!enabled) {
+                            ClipBoardLinkDetector.clearPreview()
+                        }
+                    },
+                    summary = {
+                        if (it) stringResource(id = R.string.summary_clipboard_link_detect_on)
+                        else stringResource(id = R.string.summary_clipboard_link_detect_off)
+                    },
+                )
+            }
+            prefsItem {
+                SwitchPref(
+                    leadingIcon = {
+                        LeadingIcon {
+                            AvatarIcon(
+                                icon = Icons.Outlined.Fingerprint,
+                                size = Sizes.Small,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    key = AppPreferencesUtils.KEY_ENABLE_OAID_COLLECTION,
+                    title = stringResource(id = R.string.title_oaid_collection),
+                    defaultChecked = AppPreferencesUtils.DEFAULT_ENABLE_OAID_COLLECTION,
+                    onCheckedChange = { enabled ->
+                        OAIDGetter.onPreferenceChanged(enabled)
+                    },
+                    summary = {
+                        if (it) stringResource(id = R.string.summary_oaid_collection_on)
+                        else stringResource(id = R.string.summary_oaid_collection_off)
                     },
                 )
             }

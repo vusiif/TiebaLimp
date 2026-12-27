@@ -110,6 +110,9 @@ internal fun <Intent : UiIntent, PC : PartialChange<State>, State : UiState> bui
             }
             .distinctUntilChanged()
             .catch { cause ->
+                if (cause is CancellationException) {
+                    throw cause
+                }
                 Log.e(tag, "State stream terminated after unrecoverable error: ${cause.javaClass.simpleName}")
             }
     )

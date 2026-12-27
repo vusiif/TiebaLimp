@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
 import androidx.palette.graphics.Palette
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.godaddy.android.colorpicker.HsvColor
 import com.godaddy.android.colorpicker.harmony.ColorHarmonyMode
@@ -32,7 +31,6 @@ import com.godaddy.android.colorpicker.harmony.HarmonyColorPicker
 import com.huanchengfly.tieba.post.App.Companion.translucentBackground
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.adapters.TranslucentThemeColorAdapter
-import com.huanchengfly.tieba.post.adapters.WallpaperAdapter
 import com.huanchengfly.tieba.post.components.MyLinearLayoutManager
 import com.huanchengfly.tieba.post.components.dividers.HorizontalSpacesDecoration
 import com.huanchengfly.tieba.post.interfaces.OnItemClickListener
@@ -62,8 +60,6 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
     private var mPalette: Palette? = null
 
     val mSelectColor: View by lazy { findViewById(R.id.select_color) }
-    val recommendWallpapers: View by lazy { findViewById(R.id.recommend_wallpapers) }
-    val recommendWallpapersRv: RecyclerView by lazy { findViewById(R.id.wallpapers_rv) }
     val mProgress: View by lazy { findViewById(R.id.progress) }
     val darkColorBtn: TintMaterialButton by lazy { findViewById(R.id.dark_color) }
     val lightColorBtn: TintMaterialButton by lazy { findViewById(R.id.light_color) }
@@ -80,13 +76,6 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
             launchUCrop(sourceUri)
         }
     }
-
-    var wallpapers: List<String>? = null
-        set(value) {
-            field = value
-            refreshWallpapers()
-        }
-    private val wallpaperAdapter: WallpaperAdapter by lazy { WallpaperAdapter(this) }
 
     private val mTranslucentThemeColorAdapter: TranslucentThemeColorAdapter by lazy {
         TranslucentThemeColorAdapter(this)
@@ -106,15 +95,6 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
         } else if (resultCode == UCrop.RESULT_ERROR) {
             val cropError = UCrop.getError(data!!)
             cropError!!.printStackTrace()
-        }
-    }
-
-    private fun refreshWallpapers() {
-        if (wallpapers.isNullOrEmpty()) {
-            recommendWallpapers.visibility = View.GONE
-        } else {
-            recommendWallpapers.visibility = View.VISIBLE
-            wallpaperAdapter.setData(wallpapers)
         }
     }
 
@@ -165,17 +145,7 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
         ).forEach {
             it.setOnClickListener(this@TranslucentThemeActivity)
         }
-        wallpapers = TranslucentWallpaperHelper.getCachedWallpapers(this)
         colorTheme.enableChangingLayoutTransition()
-        wallpaperAdapter.setOnItemClickListener { _, item, _ ->
-            launchUCrop(Uri.parse(item))
-        }
-        recommendWallpapersRv.addItemDecoration(
-            HorizontalSpacesDecoration(0, 0, 16.dpToPx(), 16.dpToPx(), false)
-        )
-        recommendWallpapersRv.adapter = wallpaperAdapter
-        recommendWallpapersRv.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         mTranslucentThemeColorAdapter.onItemClickListener =
             OnItemClickListener { _: View?, themeColor: Int, _: Int, _: Int ->
                 appPreferences.translucentPrimaryColor = toString(themeColor)
@@ -210,13 +180,6 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
         TranslucentBottomSheetHelper.setupBottomSheet(bottomSheet, maskView)
         refreshBackground()
         refreshTheme()
-        fetchWallpapers()
-    }
-
-    private fun fetchWallpapers() {
-        TranslucentWallpaperHelper.fetchWallpapers(this, this) {
-            wallpapers = it
-        }
     }
 
     private fun onPrimaryColorSelected(@ColorInt color: Int) {

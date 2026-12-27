@@ -13,8 +13,6 @@ import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.onGlobalEvent
-import com.huanchengfly.tieba.post.components.dialogs.PermissionDialog
-import com.huanchengfly.tieba.post.models.PermissionBean
 import com.huanchengfly.tieba.post.ui.widgets.compose.AccompanistWebChromeClient
 import com.huanchengfly.tieba.post.utils.DialogUtil
 import com.huanchengfly.tieba.post.utils.compose.launchActivityForResult
@@ -119,44 +117,21 @@ class MyWebChromeClient(
             result.cancel()
             return true
         }
-        if ("ClipboardGuardCopyRequest".equals(message, ignoreCase = true)) {
-            val uri = url?.let { runCatching { it.toUri() }.getOrNull() }
-            if (uri != null && !uri.host.isNullOrBlank()) {
-                PermissionDialog(
-                    dialogContext,
-                    PermissionBean(
-                        PermissionDialog.CustomPermission.PERMISSION_CLIPBOARD_COPY,
-                        uri.host,
-                        dialogContext.getString(
-                            R.string.title_ask_permission_clipboard_copy,
-                            uri.host
-                        ),
-                        R.drawable.ic_round_file_copy
-                    )
-                )
-                    .setOnGrantedCallback { result.confirm() }
-                    .setOnDeniedCallback { result.cancel() }
-                    .show()
-            } else {
+        val origin = url?.let { runCatching { it.toUri().host }.getOrNull() }
+        DialogUtil.build(dialogContext)
+            .setTitle(origin?.takeIf { it.isNotBlank() } ?: "Confirm")
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                result.confirm()
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
                 result.cancel()
             }
-        } else {
-            val origin = url?.let { runCatching { it.toUri().host }.getOrNull() }
-            DialogUtil.build(dialogContext)
-                .setTitle(origin?.takeIf { it.isNotBlank() } ?: "Confirm")
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    result.confirm()
-                }
-                .setNegativeButton(android.R.string.cancel) { _, _ ->
-                    result.cancel()
-                }
-                .setOnCancelListener {
-                    result.cancel()
-                }
-                .create()
-                .show()
-        }
+            .setOnCancelListener {
+                result.cancel()
+            }
+            .create()
+            .show()
         return true
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Info
@@ -52,7 +51,6 @@ import com.huanchengfly.tieba.post.utils.AppPreferencesUtils
 import com.huanchengfly.tieba.post.utils.DatabaseMaintenanceCoordinator
 import com.huanchengfly.tieba.post.utils.DatabaseStats
 import com.huanchengfly.tieba.post.utils.ImageCacheUtil
-import com.huanchengfly.tieba.post.utils.appPreferences
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -101,25 +99,6 @@ fun MoreSettingsPage(
                 .padding(paddingValues)
                 .fillMaxSize(),
         ) {
-            if (context.appPreferences.showExperimentalFeatures) {
-                prefsItem {
-                    SwitchPref(
-                        leadingIcon = {
-                            LeadingIcon {
-                                AvatarIcon(
-                                    icon = Icons.Outlined.BugReport,
-                                    size = Sizes.Small,
-                                    contentDescription = null,
-                                )
-                            }
-                        },
-                        key = "checkCIUpdate",
-                        title = stringResource(id = R.string.title_check_ci_update),
-                        defaultChecked = false,
-                        summary = stringResource(id = R.string.tip_check_ci_update)
-                    )
-                }
-            }
             prefsItem {
                 SwitchPref(
                     leadingIcon = {

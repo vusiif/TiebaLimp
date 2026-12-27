@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             app:tint="@color/default_color_text"
-            tools:text="贴吧 Lite 正在请求“存储空间”权限" />
+            tools:text="TiebaLimp 正在请求“存储空间”权限" />
 
         <com.huanchengfly.tieba.post.ui.widgets.theme.TintTextView
             android:id="@+id/request_permission_tip_dialog_message"

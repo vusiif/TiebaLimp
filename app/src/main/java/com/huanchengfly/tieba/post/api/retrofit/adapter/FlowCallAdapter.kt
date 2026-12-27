@@ -17,9 +17,10 @@ class ResponseCallAdapter<T>(
 ) : CallAdapter<T, Flow<Response<T>>> {
     override fun adapt(call: Call<T>): Flow<Response<T>> {
         return flow {
+            val requestCall = call.clone()
             emit(
                 suspendCancellableCoroutine { continuation ->
-                    call.enqueue(object : Callback<T> {
+                    requestCall.enqueue(object : Callback<T> {
                         override fun onFailure(call: Call<T>, t: Throwable) {
                             continuation.resumeWithException(t)
                         }
@@ -28,7 +29,7 @@ class ResponseCallAdapter<T>(
                             continuation.resume(response)
                         }
                     })
-                    continuation.invokeOnCancellation { call.cancel() }
+                    continuation.invokeOnCancellation { requestCall.cancel() }
                 }
             )
         }
@@ -41,9 +42,10 @@ class ResponseCallAdapter<T>(
 class BodyCallAdapter<T>(private val responseType: Type) : CallAdapter<T, Flow<T>> {
     override fun adapt(call: Call<T>): Flow<T> {
         return flow {
+            val requestCall = call.clone()
             emit(
                 suspendCancellableCoroutine { continuation ->
-                    call.enqueue(object : Callback<T> {
+                    requestCall.enqueue(object : Callback<T> {
                         override fun onFailure(call: Call<T>, t: Throwable) {
                             continuation.resumeWithException(t)
                         }
@@ -61,7 +63,7 @@ class BodyCallAdapter<T>(private val responseType: Type) : CallAdapter<T, Flow<T
                             }
                         }
                     })
-                    continuation.invokeOnCancellation { call.cancel() }
+                    continuation.invokeOnCancellation { requestCall.cancel() }
                 }
             )
         }

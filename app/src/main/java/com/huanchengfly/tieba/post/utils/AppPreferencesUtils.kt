@@ -246,7 +246,7 @@ open class AppPreferencesUtils private constructor(ctx: Context) : DataStorePref
         key = "use_custom_tabs"
     )
 
-    var useWebView by DataStoreDelegates.boolean(defaultValue = true, key = "use_webview")
+    var useWebView by DataStoreDelegates.boolean(defaultValue = false, key = "use_webview")
 }
 
 val Context.appPreferences: AppPreferencesUtils

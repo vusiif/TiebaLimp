@@ -67,7 +67,7 @@ abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineSc
 
     //禁止app字体大小跟随系统字体大小调节
     override fun getResources(): Resources {
-        val fontScale = appPreferences.fontScale
+        val fontScale = AppPreferencesUtils.getCachedFontScaleSync(this)
         val resources = super.getResources()
         if (resources.configuration.fontScale != fontScale) {
             val configuration = resources.configuration

@@ -33,7 +33,6 @@ import com.google.android.material.snackbar.Snackbar;
 import com.huanchengfly.tieba.post.R;
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils;
 
-import java.lang.reflect.Field;
 import java.util.Calendar;
 
 public class Util {
@@ -202,17 +201,6 @@ public class Util {
         calendar.set(Calendar.MINUTE, minute);
         calendar.set(Calendar.SECOND, second);
         return calendar;
-    }
-
-    @SuppressLint("PrivateApi")
-    public static void setStatusBarTransparent(Activity activity) {
-        try {
-            Class decorViewClazz = Class.forName("com.android.internal.policy.DecorView");
-            Field field = decorViewClazz.getDeclaredField("mSemiTransparentStatusBarColor");
-            field.setAccessible(true);
-            field.setInt(activity.getWindow().getDecorView(), Color.TRANSPARENT);
-        } catch (Exception ignored) {
-        }
     }
 
     public static int alphaColor(@ColorInt int color, @IntRange(from = 0, to = 255) int alpha) {

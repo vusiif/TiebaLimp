@@ -288,18 +288,44 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
         )
     }
 
-    override fun onFinish(success: Boolean, signedCount: Int, total: Int) {
+    override fun onProgressFailure(
+        signDataBean: SignDataBean,
+        current: Int,
+        total: Int,
+        errorCode: Int,
+        errorMsg: String
+    ) {
+        lastSignData = signDataBean
         updateNotification(
-            getString(R.string.title_oksign_finish),
-            if (total > 0) getString(
-                R.string.text_oksign_done,
-                signedCount
-            ) else getString(R.string.text_oksign_no_signable),
-            packageManager.getLaunchIntentForPackage(packageName)?.apply {
-                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            }
+            getString(
+                R.string.title_signing_progress,
+                signDataBean.userName,
+                current + 1,
+                total
+            ),
+            getString(R.string.text_singing_progress_fail, signDataBean.forumName, errorMsg),
+            isOngoing = true
         )
-        sendBroadcast(Intent(ACTION_SIGN_SUCCESS_ALL).setPackage(packageName))
+    }
+
+    override fun onFinish(success: Boolean, signedCount: Int, total: Int) {
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        val title = if (success || signedCount > 0 || total == 0) {
+            getString(R.string.title_oksign_finish)
+        } else {
+            getString(R.string.title_oksign_fail)
+        }
+        val text = when {
+            total <= 0 -> getString(R.string.text_oksign_no_signable)
+            success -> getString(R.string.text_oksign_done, signedCount)
+            else -> "${getString(R.string.text_oksign_done, signedCount)} ($signedCount/$total)"
+        }
+        updateNotification(title, text, launchIntent)
+        if (success) {
+            sendBroadcast(Intent(ACTION_SIGN_SUCCESS_ALL).setPackage(packageName))
+        }
         runCatching {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
         }

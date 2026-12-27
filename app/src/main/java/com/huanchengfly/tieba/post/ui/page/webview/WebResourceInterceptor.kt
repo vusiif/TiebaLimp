@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.ui.page.webview
 
-import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import com.huanchengfly.tieba.post.App
@@ -59,16 +58,19 @@ object WebResourceInterceptor {
         return getMimeType(url) != null
     }
 
-    internal fun shouldAttachCookies(host: String): Boolean {
+    internal fun isAuthenticatedHost(host: String): Boolean {
         return isInternalHost(host) || matchesHostOrSubdomain(host, "passport.baidu.com")
     }
+
+    internal fun shouldAttachCookies(host: String): Boolean = false
 
     internal fun filterRequestHeaders(headers: Map<String, String>?): Map<String, String> {
         if (headers.isNullOrEmpty()) return emptyMap()
         val filtered = LinkedHashMap<String, String>(headers.size)
         headers.forEach { (key, value) ->
             if (!key.equals("Accept-Encoding", ignoreCase = true) &&
-                !key.equals("Cookie", ignoreCase = true)
+                !key.equals("Cookie", ignoreCase = true) &&
+                !key.equals("Authorization", ignoreCase = true)
             ) {
                 filtered[key] = value
             }
@@ -122,7 +124,9 @@ object WebResourceInterceptor {
     }
 
     internal fun shouldInterceptForDiskCache(host: String, mimeType: String): Boolean {
-        if (matchesHostOrSubdomain(host, "passport.baidu.com") && mimeType == "application/javascript") {
+        // Never intercept authenticated first-party hosts into OkHttp's plaintext disk cache;
+        // let Chromium's native stack enforce SameSite and cookie-jar isolation.
+        if (isAuthenticatedHost(host)) {
             return false
         }
         return true
@@ -147,14 +151,6 @@ object WebResourceInterceptor {
             val reqBuilder = Request.Builder().url(url).get()
             filterRequestHeaders(request.requestHeaders).forEach { (k, v) ->
                 reqBuilder.header(k, v)
-            }
-            if (shouldAttachCookies(host)) {
-                runCatching {
-                    val cookie = CookieManager.getInstance().getCookie(url)
-                    if (!cookie.isNullOrBlank()) {
-                        reqBuilder.header("Cookie", cookie)
-                    }
-                }
             }
 
             val response = webOkHttpClient.newCall(reqBuilder.build()).execute()

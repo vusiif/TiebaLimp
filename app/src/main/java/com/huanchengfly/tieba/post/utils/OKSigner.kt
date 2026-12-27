@@ -72,7 +72,17 @@ class MultiAccountSigner(
                 total: Int
         )
 
-        fun onFinish(
+        fun onProgressFailure(
+        signDataBean: SignDataBean,
+        current: Int,
+        total: Int,
+        errorCode: Int,
+        errorMsg: String
+    ) {
+        onFailure(current, total, errorCode, errorMsg)
+    }
+
+    fun onFinish(
                 success: Boolean,
                 signedCount: Int,
                 total: Int
@@ -127,6 +137,7 @@ class SingleAccountSigner(
     private val signData: MutableList<SignDataBean> = mutableListOf()
     private var position = 0
     private var successCount = 0
+    private var failedCount = 0
     private var totalCount = 0
     private var mSignCount = 0
 
@@ -145,6 +156,7 @@ class SingleAccountSigner(
         signData.clear()
         position = 0
         successCount = 0
+        failedCount = 0
         totalCount = 0
         mSignCount = 0
         lastFailure = null
@@ -222,8 +234,10 @@ class SingleAccountSigner(
                         signFlow(item)
                             .catch { e ->
                                 if (e is kotlinx.coroutines.CancellationException) throw e
+                                failedCount += 1
                                 withContext(Dispatchers.Main) {
-                                    mProgressListener?.onFailure(
+                                    mProgressListener?.onProgressFailure(
+                                        item,
                                         position,
                                         totalCount,
                                         e.getErrorCode(),
@@ -249,9 +263,11 @@ class SingleAccountSigner(
             }
             .onCompletion { cause ->
                 if (cause == null && lastFailure == null) {
+                    val allSucceeded = failedCount == 0 && successCount == totalCount
+                    result = allSucceeded
                     withContext(Dispatchers.Main) {
                         mProgressListener?.onFinish(
-                            successCount == totalCount,
+                            allSucceeded,
                             successCount,
                             totalCount
                         )
@@ -295,6 +311,16 @@ interface ProgressListener {
         current: Int,
         total: Int
     )
+
+    fun onProgressFailure(
+        signDataBean: SignDataBean,
+        current: Int,
+        total: Int,
+        errorCode: Int,
+        errorMsg: String
+    ) {
+        onFailure(current, total, errorCode, errorMsg)
+    }
 
     fun onFinish(
         success: Boolean,

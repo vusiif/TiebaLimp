@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import kotlinx.coroutines.launch
@@ -17,14 +16,14 @@ object WebViewHelper {
     private val isWarmedUp = AtomicBoolean(false)
 
     /**
-     * Pre-warms Chromium engine, CookieManager, and class loaders in the background
-     * to eliminate the 300-800ms main-thread freeze when user first opens a WebView.
+     * Pre-warms WebView user-agent metadata on an IO worker thread without blocking Main.
      */
     @JvmStatic
     fun warmupAsync(context: Context) {
         if (isWarmedUp.get()) return
-        AppCoroutines.mainScope.launch {
-            warmup(context)
+        val appContext = context.applicationContext ?: context
+        AppCoroutines.ioScope.launch {
+            warmup(appContext)
         }
     }
 
@@ -32,7 +31,6 @@ object WebViewHelper {
     fun warmup(context: Context) {
         if (!isWarmedUp.compareAndSet(false, true)) return
         runCatching {
-            CookieManager.getInstance()
             WebSettings.getDefaultUserAgent(context)
         }
     }

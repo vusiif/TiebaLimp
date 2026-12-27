@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -131,7 +132,10 @@ abstract class BaseViewModel<
     var initialized = false
 
     private val _internalUiEventFlow: MutableSharedFlow<UiEvent> =
-        MutableSharedFlow(extraBufferCapacity = 64)
+        MutableSharedFlow(
+            extraBufferCapacity = 64,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
 
     val uiEventFlow: Flow<UiEvent> = _internalUiEventFlow
 

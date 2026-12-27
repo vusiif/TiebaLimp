@@ -119,11 +119,6 @@
 -dontwarn okhttp3.logging.**
 -dontwarn okio.**
 -dontwarn retrofit2.**
--keep class androidx.recyclerview.widget.RecyclerView$LayoutManager { *; }
--keep class androidx.recyclerview.widget.RecyclerView$LayoutParams { *; }
--keep class androidx.recyclerview.widget.RecyclerView$ViewHolder { *; }
--keep class androidx.recyclerview.widget.ChildHelper { *; }
--keep class androidx.recyclerview.widget.ChildHelper$Bucket { *; }
 
 # kotlinx.serialization 1.12.0 ships its own consumer ProGuard rules.
 -dontwarn org.bouncycastle.jsse.BCSSLParameters

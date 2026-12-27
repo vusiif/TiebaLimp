@@ -299,7 +299,7 @@ object AccountUtil {
                 return false
             }
             val savedId = account.id
-            AppCoroutines.mainScope.launch {
+            AppCoroutines.ioScope.launch {
                 val reloaded = runCatching {
                     TiebaDatabase.getOrNull()?.accountDao()?.findById(savedId)?.decryptSensitiveFields()
                 }.getOrNull() ?: updatedAccount
@@ -315,7 +315,17 @@ object AccountUtil {
 
     fun exit(context: Context) {
         val account = getLoginInfo() ?: return
-        runCatching { TiebaDatabase.getInstance(context).accountDao().deleteById(account.id) }
+        val appContext = context.applicationContext ?: context
+        val deletedAccountId = account.id
+        AppCoroutines.ioScope.launch {
+            accountPersistMutex.withLock {
+                runCatching {
+                    TiebaDatabase.getInstance(appContext).accountDao().deleteById(deletedAccountId)
+                }.onFailure { e ->
+                    Log.e(TAG, "Failed to delete exited account id=$deletedAccountId", e)
+                }
+            }
+        }
         val remaining = allAccounts.filter { it.id != account.id }
         mutableAllAccountsState.value = remaining
 

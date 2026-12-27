@@ -60,8 +60,7 @@
             android:name=".services.OKSignService"
             android:exported="false"
             android:enabled="true"
-            android:foregroundServiceType="specialUse"
-            android:process=":oksign">
+            android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="oksign" />

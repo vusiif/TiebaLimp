@@ -7,6 +7,7 @@ import com.huanchengfly.tieba.post.utils.CacheUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object TranslucentWallpaperHelper {
     private const val CACHE_KEY = "recommend_wallpapers"
@@ -20,12 +21,15 @@ object TranslucentWallpaperHelper {
         scope: CoroutineScope,
         onLoaded: (List<String>) -> Unit
     ) {
+        val appContext = context.applicationContext ?: context
         scope.launch(IO) {
             LiteApi.instance
                 .wallpapersAsync()
-                .doIfSuccess {
-                    CacheUtil.putCache(context, CACHE_KEY, it)
-                    onLoaded(it)
+                .doIfSuccess { wallpapers ->
+                    withContext(IO) {
+                        CacheUtil.putCache(appContext, CACHE_KEY, wallpapers)
+                    }
+                    onLoaded(wallpapers)
                 }
         }
     }

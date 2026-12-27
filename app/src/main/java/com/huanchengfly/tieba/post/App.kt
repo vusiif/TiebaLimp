@@ -93,23 +93,6 @@ class App : Application(), SingletonSketch.Factory {
             super.onCreate()
             return
         }
-        if (processName != null && processName.endsWith(":oksign")) {
-            // Isolated background sign process: initialize only what OKSignService strictly needs.
-            // Do NOT attach single-process DataStore listeners, run DB maintenance, or warm UI/image stacks.
-            isIsolatedProcess = true
-            INSTANCE = this
-            super.onCreate()
-            TiebaDatabase.init(this)
-            AppDatabaseManager.prepareWal(this)
-            AccountUtil.init(this)
-            Config.init(this)
-            val cachedUa = SharedPreferencesUtil.get(this, SharedPreferencesUtil.SP_WEBVIEW_INFO)
-                .getString("user_agent", null)
-            if (!cachedUa.isNullOrEmpty()) {
-                Config.userAgent = cachedUa
-            }
-            return
-        }
         AppStartupProfiler.markAppCreateStart()
         INSTANCE = this
         super.onCreate()
@@ -161,7 +144,6 @@ class App : Application(), SingletonSketch.Factory {
             AppNetworkManager.init(this@App)
             BlockManager.init()
             EmoticonManager.init(this@App)
-            WebViewHelper.warmupAsync(this@App)
             kotlinx.coroutines.delay(30_000L)
             AppCrashManager.markAppStartedSuccessfully(this@App)
         }
@@ -283,6 +265,9 @@ class App : Application(), SingletonSketch.Factory {
 
         val isInitialized: Boolean
             get() = this::INSTANCE.isInitialized
+
+        val isIsolatedProcess: Boolean
+            get() = isInitialized && INSTANCE.isIsolatedProcess
 
         val isSystemNight: Boolean
             get() = nightMode == Configuration.UI_MODE_NIGHT_YES

@@ -1,6 +1,5 @@
 package com.huanchengfly.tieba.post.ui.common.theme.utils;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -25,14 +24,8 @@ import com.huanchengfly.tieba.post.ui.common.theme.interfaces.ExtraRefreshable;
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.ThemeSwitcher;
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.Tintable;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-
 public class ThemeUtils {
     private static ThemeSwitcher mThemeSwitcher;
-    private static Field sRecycler;
-    private static Method sRecycleViewClearMethod;
 
     public static Drawable tintDrawable(Drawable drawable, ColorStateList colorStateList) {
         if (drawable == null) return null;
@@ -95,7 +88,6 @@ public class ThemeUtils {
         }
     }
 
-    @SuppressLint("PrivateApi")
     private static void refreshView(View view, ExtraRefreshable extraRefreshable) {
         if (view == null) return;
         view.destroyDrawingCache();
@@ -122,26 +114,15 @@ public class ThemeUtils {
                 }
             }
             if (view instanceof RecyclerView) {
-                try {
-                    sRecycler = RecyclerView.class.getDeclaredField("mRecycler");
-                    sRecycler.setAccessible(true);
-                    sRecycleViewClearMethod = Class.forName("androidx.recyclerview.widget.RecyclerView$Recycler")
-                            .getDeclaredMethod("clear");
-                    sRecycleViewClearMethod.setAccessible(true);
-                    sRecycleViewClearMethod.invoke(sRecycler.get(view));
-                } catch (NoSuchMethodException e) {
-                    e.printStackTrace();
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                } catch (NoSuchFieldException e) {
-                    e.printStackTrace();
-                } catch (InvocationTargetException e) {
-                    e.printStackTrace();
-                } catch (ClassNotFoundException e) {
-                    e.printStackTrace();
-                }
                 RecyclerView recyclerView = (RecyclerView) view;
                 recyclerView.getRecycledViewPool().clear();
+                RecyclerView.Adapter<?> adapter = recyclerView.getAdapter();
+                if (adapter != null) {
+                    int itemCount = adapter.getItemCount();
+                    if (itemCount > 0) {
+                        adapter.notifyItemRangeChanged(0, itemCount);
+                    }
+                }
                 for (int i = 0; i < recyclerView.getItemDecorationCount(); i++) {
                     RecyclerView.ItemDecoration itemDecoration = recyclerView.getItemDecorationAt(i);
                     if (itemDecoration instanceof Tintable) {

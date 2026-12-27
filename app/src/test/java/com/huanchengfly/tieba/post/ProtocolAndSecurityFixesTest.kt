@@ -274,25 +274,35 @@ class ProtocolAndSecurityFixesTest {
 
     @Test
     fun webResourceInterceptor_restrictsCookiesAndStripsEncodingHeaders() {
-        assertTrue(WebResourceInterceptor.shouldAttachCookies("tieba.baidu.com"))
-        assertTrue(WebResourceInterceptor.shouldAttachCookies("wappass.baidu.com"))
-        assertTrue(WebResourceInterceptor.shouldAttachCookies("passport.baidu.com"))
-        assertFalse(WebResourceInterceptor.shouldAttachCookies("tb1.bdstatic.com"))
-        assertFalse(WebResourceInterceptor.shouldAttachCookies("imgsrc.baidu.com"))
-        assertFalse(WebResourceInterceptor.shouldAttachCookies("evil.com"))
-        assertFalse(WebResourceInterceptor.shouldAttachCookies("tieba.baidu.com.evil.com"))
+        assertTrue(WebResourceInterceptor.isAuthenticatedHost("tieba.baidu.com"))
+        assertTrue(WebResourceInterceptor.isAuthenticatedHost("wappass.baidu.com"))
+        assertTrue(WebResourceInterceptor.isAuthenticatedHost("passport.baidu.com"))
+        assertFalse(WebResourceInterceptor.isAuthenticatedHost("tb1.bdstatic.com"))
+        assertFalse(WebResourceInterceptor.isAuthenticatedHost("imgsrc.baidu.com"))
+        assertFalse(WebResourceInterceptor.isAuthenticatedHost("evil.com"))
+        assertFalse(WebResourceInterceptor.isAuthenticatedHost("tieba.baidu.com.evil.com"))
+
+        // High-05: WebResourceInterceptor never injects cookies and skips disk cache on auth hosts
+        assertFalse(WebResourceInterceptor.shouldAttachCookies("tieba.baidu.com"))
+        assertFalse(WebResourceInterceptor.shouldAttachCookies("passport.baidu.com"))
+        assertFalse(WebResourceInterceptor.shouldInterceptForDiskCache("tieba.baidu.com", "application/javascript"))
+        assertFalse(WebResourceInterceptor.shouldInterceptForDiskCache("wappass.baidu.com", "image/png"))
+        assertFalse(WebResourceInterceptor.shouldInterceptForDiskCache("passport.baidu.com", "text/css"))
+        assertTrue(WebResourceInterceptor.shouldInterceptForDiskCache("tb1.bdstatic.com", "application/javascript"))
 
         val filteredReq = WebResourceInterceptor.filterRequestHeaders(
             mapOf(
                 "Accept-Encoding" to "gzip, deflate, br",
                 "accept-encoding" to "gzip",
                 "Cookie" to "BDUSS=secret",
+                "Authorization" to "Bearer secret",
                 "Referer" to "https://tieba.baidu.com/",
                 "User-Agent" to "TestAgent",
             )
         )
         assertFalse(filteredReq.keys.any { it.equals("Accept-Encoding", ignoreCase = true) })
         assertFalse(filteredReq.keys.any { it.equals("Cookie", ignoreCase = true) })
+        assertFalse(filteredReq.keys.any { it.equals("Authorization", ignoreCase = true) })
         assertEquals("https://tieba.baidu.com/", filteredReq["Referer"])
         assertEquals("TestAgent", filteredReq["User-Agent"])
 

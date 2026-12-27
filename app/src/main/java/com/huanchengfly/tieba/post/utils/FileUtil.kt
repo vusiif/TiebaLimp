@@ -233,14 +233,33 @@ object FileUtil {
         downloadBySystem(context, fileType, url, fileName)
     }
 
+    internal fun sanitizeDownloadFileName(rawName: String?): String {
+        val base = rawName.orEmpty()
+            .substringAfterLast('/')
+            .substringAfterLast('\\')
+            .replace("..", "_")
+            .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            .trim('.')
+        return if (base.none { it.isLetterOrDigit() }) {
+            "download_${System.currentTimeMillis()}"
+        } else {
+            base.take(120)
+        }
+    }
+
     private fun downloadBySystemWithPermission(
         context: Context,
         fileType: Int,
         url: String?,
         fileName: String,
     ) {
+        if (url.isNullOrBlank()) return
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") return
+        val safeFileName = sanitizeDownloadFileName(fileName)
         // 指定下载地址
-        val request = DownloadManager.Request(Uri.parse(url))
+        val request = DownloadManager.Request(uri)
         // 允许媒体扫描，根据下载的文件类型被加入相册、音乐等媒体库
         request.allowScanningByMediaScanner()
         // 设置通知的显示类型，下载进行时和完成后显示通知
@@ -250,8 +269,7 @@ object FileUtil {
         // 允许漫游时下载
         request.setAllowedOverRoaming(false)
         // 设置下载文件保存的路径和文件名
-        val directory: String
-        directory = when (fileType) {
+        val directory: String = when (fileType) {
             FILE_TYPE_VIDEO -> Environment.DIRECTORY_MOVIES
             FILE_TYPE_AUDIO -> Environment.DIRECTORY_PODCASTS
             FILE_TYPE_DOWNLOAD -> Environment.DIRECTORY_DOWNLOADS
@@ -259,7 +277,7 @@ object FileUtil {
         }
         request.setDestinationInExternalPublicDir(
             directory,
-            FILE_FOLDER + File.separator + fileName
+            FILE_FOLDER + File.separator + safeFileName
         )
         val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         // 添加一个下载任务

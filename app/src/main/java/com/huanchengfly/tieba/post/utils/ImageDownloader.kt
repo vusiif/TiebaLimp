@@ -188,7 +188,13 @@ object ImageDownloader {
                         val appDir = File(pictureFolder, FileUtil.FILE_FOLDER)
                         val dirExists = appDir.exists() || appDir.mkdirs()
                         if (dirExists) {
-                            val destFile = File(appDir, fileName)
+                            val safeName = FileUtil.sanitizeDownloadFileName(fileName)
+                            val canonicalAppDir = appDir.canonicalFile
+                            val destFile = File(canonicalAppDir, safeName).canonicalFile
+                            val appDirPrefix = canonicalAppDir.path.trimEnd(File.separatorChar) + File.separatorChar
+                            if (!destFile.path.startsWith(appDirPrefix)) {
+                                return@launch
+                            }
                             if (!destFile.exists()) {
                                 destFile.createNewFile()
                             }

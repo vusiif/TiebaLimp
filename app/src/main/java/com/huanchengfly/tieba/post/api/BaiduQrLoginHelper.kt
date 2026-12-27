@@ -124,8 +124,18 @@ object BaiduQrLoginHelper {
         }
     }
 
+    private inline fun <T> runCatchingCancellable(block: () -> T): Result<T> {
+        return try {
+            Result.success(block())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            Result.failure(t)
+        }
+    }
+
     suspend fun fetchQrCode(): Result<QrCodeData> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val url = buildGetQrCodeUrl(System.currentTimeMillis())
             val request = Request.Builder()
                 .url(url)
@@ -157,7 +167,7 @@ object BaiduQrLoginHelper {
      * @return null if still waiting, "SCANNED" if scanned but waiting confirm, or token string `v` if confirmed.
      */
     suspend fun pollStatusOnce(sign: String): Result<String?> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val url = buildPollStatusUrl(sign, System.currentTimeMillis())
             val request = Request.Builder()
                 .url(url)
@@ -171,7 +181,7 @@ object BaiduQrLoginHelper {
                     throw IllegalStateException("Unicast HTTP error: ${response.code}")
                 }
                 val responseBody = response.body?.string().orEmpty()
-                if (responseBody.isBlank()) return@runCatching null
+                if (responseBody.isBlank()) return@runCatchingCancellable null
 
                 val json = JSONObject(responseBody)
                 val errno = json.optInt("errno", -1)
@@ -181,11 +191,11 @@ object BaiduQrLoginHelper {
                     val vJson = JSONObject(channelV)
                     val token = vJson.optString("v", "")
                     if (token.isNotEmpty()) {
-                        return@runCatching token
+                        return@runCatchingCancellable token
                     }
                     val status = vJson.optInt("status", -1)
                     if (status == 1) {
-                        return@runCatching "SCANNED"
+                        return@runCatchingCancellable "SCANNED"
                     }
                 }
 
@@ -202,7 +212,7 @@ object BaiduQrLoginHelper {
     }
 
     suspend fun exchangeTokens(tokenV: String): Result<QrTokenResult> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val url = buildExchangeTokensUrl(tokenV)
             val request = Request.Builder()
                 .url(url)

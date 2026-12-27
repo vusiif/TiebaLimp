@@ -37,8 +37,7 @@ import com.huanchengfly.tieba.post.utils.DeviceUtils
 import com.huanchengfly.tieba.post.utils.MobileInfoUtil
 import com.huanchengfly.tieba.post.utils.NetworkUtil
 import com.huanchengfly.tieba.post.utils.UIDUtil
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import kotlinx.coroutines.launch
 import okhttp3.Call
 import okhttp3.Callback
@@ -91,7 +90,7 @@ object RetrofitTiebaApi {
 
     @JvmStatic
     fun warmupConnections() {
-        CoroutineScope(Dispatchers.IO).launch {
+        AppCoroutines.ioScope.launch {
             runCatching {
                 TiebaDns.prewarm()
                 val coreHosts = listOf(
@@ -238,7 +237,7 @@ object RetrofitTiebaApi {
                 Param.CUID_GALAXY2 to { CuidUtils.getNewCuid() },
                 Param.CUID_GID to { "" },
                 Param.EVENT_DAY to {
-                    SimpleDateFormat("yyyyMdd", Locale.getDefault()).format(
+                    SimpleDateFormat("yyyyMdd", Locale.US).format(
                         Date(
                             System.currentTimeMillis()
                         )
@@ -352,7 +351,7 @@ object RetrofitTiebaApi {
                 Param.CUID_GID to { "" },
                 Param.DEVICE_SCORE to { "${DeviceUtils.getDeviceScore()}" },
                 Param.EVENT_DAY to {
-                    SimpleDateFormat("yyyyMdd", Locale.getDefault()).format(
+                    SimpleDateFormat("yyyyMdd", Locale.US).format(
                         Date(
                             System.currentTimeMillis()
                         )

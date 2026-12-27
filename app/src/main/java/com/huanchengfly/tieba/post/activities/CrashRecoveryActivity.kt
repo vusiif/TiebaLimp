@@ -1,12 +1,16 @@
 package com.huanchengfly.tieba.post.activities
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.os.Process
 import android.widget.Toast
+import java.io.File
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -70,7 +74,8 @@ class CrashRecoveryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val report = AppCrashManager.readCrashReportFromPath(
             filePath = intent.getStringExtra(EXTRA_CRASH_FILE_PATH),
-            fallback = intent.getStringExtra(EXTRA_CRASH_REPORT)
+            fallback = intent.getStringExtra(EXTRA_CRASH_REPORT),
+            allowedDir = File(filesDir, "crash_logs"),
         )
         val isCrashLoop = intent.getBooleanExtra(EXTRA_IS_CRASH_LOOP, false)
 
@@ -119,7 +124,13 @@ class CrashRecoveryActivity : ComponentActivity() {
 
     private fun copyToClipboard(text: String) {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = ClipData.newPlainText("TiebaLimp Crash Log", text)
+        val clip = ClipData.newPlainText("TiebaLimp Crash Log", text).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                description.extras = PersistableBundle().apply {
+                    putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                }
+            }
+        }
         clipboard.setPrimaryClip(clip)
         Toast.makeText(this, "已复制崩溃日志到剪贴板", Toast.LENGTH_SHORT).show()
     }

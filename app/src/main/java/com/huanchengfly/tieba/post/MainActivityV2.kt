@@ -198,6 +198,10 @@ class MainActivityV2 : BaseComposeActivity() {
         }
     }
 
+    private val notificationPermissionRunnable = Runnable {
+        requestNotificationPermission()
+    }
+
     override fun onStart() {
         super.onStart()
         runCatching {
@@ -214,12 +218,12 @@ class MainActivityV2 : BaseComposeActivity() {
                 JobServiceUtil.scheduleNotifyJob(this@MainActivityV2)
             }
         }
-        handler.postDelayed({
-            requestNotificationPermission()
-        }, 100)
+        handler.removeCallbacks(notificationPermissionRunnable)
+        handler.postDelayed(notificationPermissionRunnable, 100)
     }
 
     override fun onStop() {
+        handler.removeCallbacks(notificationPermissionRunnable)
         if (isNewMessageReceiverRegistered) {
             runCatching {
                 unregisterReceiver(newMessageReceiver)
@@ -253,11 +257,23 @@ class MainActivityV2 : BaseComposeActivity() {
     private fun openClipBoardLink(link: ClipBoardLink) {
         when (link) {
             is ClipBoardThreadLink -> {
-                myNavController?.navigate(Uri.parse("tblite://thread/${link.threadId}"))
+                val safeId = link.threadId.toLongOrNull() ?: return
+                val uri = Uri.Builder()
+                    .scheme("tblite")
+                    .authority("thread")
+                    .appendPath(safeId.toString())
+                    .build()
+                runCatching { myNavController?.navigate(uri) }
             }
 
             is ClipBoardForumLink -> {
-                myNavController?.navigate(Uri.parse("tblite://forum/${link.forumName}"))
+                if (link.forumName.isBlank()) return
+                val uri = Uri.Builder()
+                    .scheme("tblite")
+                    .authority("forum")
+                    .appendPath(link.forumName)
+                    .build()
+                runCatching { myNavController?.navigate(uri) }
             }
 
             else -> {}

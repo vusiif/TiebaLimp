@@ -49,7 +49,6 @@ object BlockManager {
 
     private val lock = Any()
     private val blockList: MutableList<Block> = CopyOnWriteArrayList()
-    private var localMutationGeneration: Long = 0L
 
     val blackList: List<Block>
         get() = blockList.filter { it.category == Block.CATEGORY_BLACK_LIST }
@@ -91,7 +90,6 @@ object BlockManager {
         if (persistedBlock.type == Block.TYPE_REGEX && !persistedBlock.pattern.isNullOrBlank()) {
             BlockRuleMatcher.evictPattern(persistedBlock.pattern)
         }
-        localMutationGeneration++
         rulesVersion++
         Result.success(persistedBlock)
     }
@@ -117,7 +115,6 @@ object BlockManager {
         if (removed?.type == Block.TYPE_REGEX && !removed.pattern.isNullOrBlank()) {
             BlockRuleMatcher.evictPattern(removed.pattern)
         }
-        localMutationGeneration++
         rulesVersion++
     }
 
@@ -130,7 +127,6 @@ object BlockManager {
             blockList.removeAll { it.category == category }
         }
         BlockRuleMatcher.clearCache()
-        localMutationGeneration++
         rulesVersion++
     }
 
@@ -215,7 +211,6 @@ object BlockManager {
 
         blockList.addAll(persistedBlocks)
         BlockRuleMatcher.clearCache()
-        localMutationGeneration++
         rulesVersion++
         persistedBlocks.size
     }

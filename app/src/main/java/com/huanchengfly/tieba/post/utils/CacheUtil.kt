@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets
 object CacheUtil {
     inline fun <reified T> getCache(context: Context?, cacheId: String?): T? {
         if (context == null || cacheId == null) return null
-        val cacheDir = context.externalCacheDir ?: context.cacheDir ?: return null
+        val cacheDir = context.cacheDir ?: return null
         val fileName = MD5Util.toMd5("${T::class.java.name}_$cacheId") ?: return null
         val cacheFile = File(cacheDir, fileName)
         if (!cacheFile.exists()) return null

@@ -13,9 +13,7 @@ import android.os.Build
 import android.os.Looper
 import android.os.Process
 import android.webkit.WebSettings
-import android.webkit.WebView
 import androidx.annotation.Keep
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import com.github.gzuliyujiang.oaid.DeviceID
 import com.github.panpf.sketch.PlatformContext
@@ -40,7 +38,6 @@ import com.huanchengfly.tieba.post.utils.BlockRuleMatcher
 import com.huanchengfly.tieba.post.utils.ClientUtils
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.EmoticonManager
-import com.huanchengfly.tieba.post.utils.WebViewHelper
 import com.huanchengfly.tieba.post.utils.EmoticonUtil
 import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
 import com.huanchengfly.tieba.post.utils.SharedPreferencesUtil
@@ -56,16 +53,6 @@ class App : Application(), SingletonSketch.Factory {
 
     @Volatile
     private var isIsolatedProcess: Boolean = false
-
-    @RequiresApi(api = 28)
-    private fun setWebViewPath(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val processName = getProcessName(context)
-            if (applicationContext.packageName != processName) {
-                WebView.setDataDirectorySuffix(processName!!)
-            }
-        }
-    }
 
     private fun getProcessName(context: Context): String? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -101,9 +88,6 @@ class App : Application(), SingletonSketch.Factory {
         PreferenceSnapshotCoordinator.attach(dataStore, AppCoroutines.ioScope)
         AppStartupProfiler.traceStage("ClientUtils") {
             ClientUtils.init(this)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            setWebViewPath(this)
         }
         AppStartupProfiler.traceStage("Room") {
             TiebaDatabase.init(this)

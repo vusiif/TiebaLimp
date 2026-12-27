@@ -171,7 +171,6 @@ abstract class BaseViewModel<
     }
 
     override fun onCleared() {
-        super.onCleared()
         _intentChannel.close()
     }
 }

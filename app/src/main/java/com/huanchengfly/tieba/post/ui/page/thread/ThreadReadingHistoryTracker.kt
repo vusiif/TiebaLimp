@@ -40,7 +40,7 @@ fun rememberThreadReadingProgress(
 ): ThreadReadingProgressState {
     val state = remember(threadId) { ThreadReadingProgressState() }
 
-    LaunchedEffect(threadId) {
+    LaunchedEffect(threadId, postId) {
         if (postId == 0L) {
             val progress = withContext(Dispatchers.IO) {
                 runCatching { HistoryUtil.getThreadProgress(threadId) }.getOrNull()
@@ -61,7 +61,7 @@ fun rememberThreadReadingProgress(
         }
     }
 
-    LaunchedEffect(currentFloor) {
+    LaunchedEffect(currentFloor, state.showResumePill) {
         if (state.showResumePill) {
             val targetFloor = state.readingProgress?.floor?.toIntOrNull() ?: 0
             if (currentFloor > 5 || (targetFloor > 0 && currentFloor >= targetFloor)) {

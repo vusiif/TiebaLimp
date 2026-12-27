@@ -69,8 +69,11 @@ object TranslucentThemeImageHelper {
         runCatching {
             val oldFilePath = activity.appPreferences.translucentThemeBackgroundPath
             if (oldFilePath != null) {
-                val oldFile = File(oldFilePath)
-                oldFile.delete()
+                val allowedRoot = activity.filesDir.canonicalFile
+                val oldFile = File(oldFilePath).canonicalFile
+                if (oldFile.parentFile == allowedRoot && oldFile.name.startsWith("background_")) {
+                    oldFile.delete()
+                }
             }
         }
         progressView.visibility = View.VISIBLE

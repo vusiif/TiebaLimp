@@ -231,6 +231,7 @@ fun WebView(
         },
         modifier = modifier,
         onRelease = {
+            state.webView = null
             onDispose(it)
         }
     )

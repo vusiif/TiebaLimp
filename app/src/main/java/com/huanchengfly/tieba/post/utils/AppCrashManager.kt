@@ -31,6 +31,28 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
     const val KEY_IS_CRASH_LOOP = "is_crash_loop"
     private const val MAX_FALLBACK_REPORT_CHARS = 2048
 
+    private val sensitiveHeaderLineRegex = Regex(
+        pattern = "(?im)\\b(Cookie|Authorization)(\\s*:\\s*)([^\\r\\n]+)"
+    )
+
+    private val sensitiveKeyValueRegex = Regex(
+        pattern = "(?i)\\b(BDUSS|STOKEN|BAIDUID|BAIDUZID|tbs)(\\s*[=:]\\s*)([^\\s&;,\"'\\r\\n]+)"
+    )
+
+    /**
+     * Redacts sensitive authentication tokens (BDUSS, STOKEN, tbs, Cookie, Authorization, etc.)
+     * from crash logs and diagnostic stack traces before persisting or displaying them.
+     */
+    fun redactSensitiveData(raw: String): String {
+        if (raw.isEmpty()) return raw
+        val headersScrubbed = sensitiveHeaderLineRegex.replace(raw) { match ->
+            "${match.groupValues[1]}${match.groupValues[2]}<redacted>"
+        }
+        return sensitiveKeyValueRegex.replace(headersScrubbed) { match ->
+            "${match.groupValues[1]}${match.groupValues[2]}<redacted>"
+        }
+    }
+
     // Continuous crash window: 60 seconds
     const val CRASH_LOOP_WINDOW_MS = 60_000L
     // Threshold to trigger safe mode / crash loop alert
@@ -95,19 +117,31 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
     }
 
     /**
-     * Reads a crash report from disk path, falling back to a provided inline string if unavailable.
+     * Reads a crash report from disk path, enforcing canonical containment under [allowedDir] when
+     * provided, and falling back to a provided inline string if unavailable.
      */
-    fun readCrashReportFromPath(filePath: String?, fallback: String? = null): String {
+    fun readCrashReportFromPath(
+        filePath: String?,
+        fallback: String? = null,
+        allowedDir: File? = null,
+    ): String {
         if (!filePath.isNullOrBlank()) {
             val fromFile = runCatching {
-                val file = File(filePath)
+                val file = File(filePath).canonicalFile
+                if (allowedDir != null) {
+                    val root = allowedDir.canonicalFile
+                    val rootPrefix = root.path.trimEnd(File.separatorChar) + File.separatorChar
+                    if (!file.path.startsWith(rootPrefix)) {
+                        return@runCatching null
+                    }
+                }
                 if (file.exists() && file.isFile) file.readText() else null
             }.getOrNull()
             if (!fromFile.isNullOrBlank()) {
-                return fromFile
+                return redactSensitiveData(fromFile)
             }
         }
-        return fallback?.takeIf { it.isNotBlank() } ?: "No crash report available"
+        return fallback?.takeIf { it.isNotBlank() }?.let(::redactSensitiveData) ?: "No crash report available"
     }
 
     /**
@@ -215,7 +249,7 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
         pw.flush()
         sb.append(sw.toString())
 
-        return sb.toString()
+        return redactSensitiveData(sb.toString())
     }
 
     fun saveCrashReportToDisk(context: Context, report: String): File? {

@@ -11,6 +11,7 @@ import com.huanchengfly.tieba.post.arch.collectIn
 import com.huanchengfly.tieba.post.utils.QuickPreviewUtil
 import com.huanchengfly.tieba.post.utils.getClipBoardText
 import com.huanchengfly.tieba.post.utils.getClipBoardTimestamp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -38,6 +39,7 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
 
     private var clipBoardHash: String? = null
     private var lastTimestamp: Long = 0L
+    private var previewJob: Job? = null
     private fun updateClipBoardHashCode() {
         clipBoardHash = getClipBoardHash()
     }
@@ -125,14 +127,13 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
                 val link = parseLink(url)
                 if (link != null) {
                     if (activity is MainActivityV2) {
-                        activity.launch {
-                            QuickPreviewUtil.getPreviewInfoFlow(
-                                activity,
-                                link,
-                                activity.lifecycle
-                            ).collectIn(activity) {
-                                mutablePreviewInfoStateFlow.value = it
-                            }
+                        previewJob?.cancel()
+                        previewJob = QuickPreviewUtil.getPreviewInfoFlow(
+                            activity,
+                            link,
+                            activity.lifecycle
+                        ).collectIn(activity) {
+                            mutablePreviewInfoStateFlow.value = it
                         }
                     }
                 }

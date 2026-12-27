@@ -184,31 +184,8 @@ class EditProfileActivity : BaseActivity() {
             }
 
             EditProfileEvent.UploadPortrait.Pick -> {
-                if (shouldUsePhotoPicker()) {
-                    pickMediasLauncher.launch(PickMediasRequest(mediaType = PickMediasRequest.ImageOnly))
-                } else {
-                    requestPermission {
-                        permissions = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                            listOf(
-                                PermissionUtils.READ_EXTERNAL_STORAGE,
-                                PermissionUtils.WRITE_EXTERNAL_STORAGE
-                            )
-                        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            listOf(
-                                PermissionUtils.READ_EXTERNAL_STORAGE
-                            )
-                        } else {
-                            listOf(PermissionUtils.READ_MEDIA_IMAGES)
-                        }
-                        description = context.getString(R.string.tip_permission_storage)
-                        onGranted = {
-                            pickMediasLauncher.launch(PickMediasRequest(mediaType = PickMediasRequest.ImageOnly))
-                        }
-                        onDenied = {
-                            toastShort(R.string.toast_no_permission_upload_portrait)
-                        }
-                    }
-                }
+                // Both system Photo Picker and SAF ACTION_OPEN_DOCUMENT grant URI access without storage permissions.
+                pickMediasLauncher.launch(PickMediasRequest(mediaType = PickMediasRequest.ImageOnly))
             }
 
             is EditProfileEvent.UploadPortrait.Fail -> toastShort(event.error)

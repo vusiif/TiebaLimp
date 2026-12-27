@@ -103,7 +103,6 @@ internal fun dynamicTonalPalette(context: Context): TonalPalette {
     }
 }
 
-@RequiresApi(23)
 private object ColorResourceHelper {
     @DoNotInline
     fun getColor(context: Context, @ColorRes id: Int): Color {

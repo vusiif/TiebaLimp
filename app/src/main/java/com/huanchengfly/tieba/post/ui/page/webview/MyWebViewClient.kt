@@ -164,6 +164,25 @@ open class MyWebViewClient(
             targetPackage = intent.`package`,
             resolvedPackages = externalResolves.mapNotNull { it.activityInfo?.packageName },
         )
+        val launchIntent: Intent = if (externalResolves.size == 1) {
+            Intent(intent).setPackage(externalResolves[0].activityInfo.packageName)
+        } else {
+            val ownComponents = resolves
+                .mapNotNull { info ->
+                    val ai = info.activityInfo ?: return@mapNotNull null
+                    if (ai.packageName.equals(ownPackageName, ignoreCase = true)) {
+                        android.content.ComponentName(ai.packageName, ai.name)
+                    } else {
+                        null
+                    }
+                }
+                .toTypedArray()
+            Intent.createChooser(intent, appName).apply {
+                if (ownComponents.isNotEmpty()) {
+                    putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, ownComponents)
+                }
+            }
+        }
         PermissionDialog(
             context,
             PermissionBean(
@@ -173,7 +192,7 @@ open class MyWebViewClient(
                 R.drawable.ic_round_exit_to_app
             )
         )
-            .setOnGrantedCallback { runCatching { context.startActivity(intent) } }
+            .setOnGrantedCallback { runCatching { context.startActivity(launchIntent) } }
             .show()
     }
 

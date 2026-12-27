@@ -28,8 +28,8 @@ val applicationVersionCode = appProps.getProperty("versionCode")?.toInt()
     ?: error("Missing versionCode in application.properties")
 var applicationVersionName = appProps.getProperty("versionName")
     ?: error("Missing versionName in application.properties")
-val isPerVersion = appProps.getProperty("isPreRelease").toBoolean()
-if (isPerVersion) {
+val isPreVersion = appProps.getProperty("isPreRelease").toBoolean()
+if (isPreVersion) {
     val preReleaseName = appProps.getProperty("preReleaseName").orEmpty()
     val preReleaseVer = appProps.getProperty("preReleaseVer").orEmpty()
     applicationVersionName += "-$preReleaseName.$preReleaseVer"
@@ -173,7 +173,7 @@ dependencies {
 
     implementation(libs.androidx.navigation.compose)
 
-    api(libs.wire.runtime)
+    implementation(libs.wire.runtime)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -209,10 +209,6 @@ dependencies {
     debugRuntimeOnly(libs.compose.ui.testManifest)
 
     implementation(libs.github.oaid)
-
-    implementation(libs.jetbrains.annotations)
-
-    implementation(libs.kotlin.stdlib)
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)

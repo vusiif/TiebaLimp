@@ -21,7 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.TiebaUtil
+import kotlinx.coroutines.launch
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,7 +94,10 @@ fun OKSignSettingsPage(
             lifecycleOwner.lifecycle.addObserver(observer)
             onDispose {
                 lifecycleOwner.lifecycle.removeObserver(observer)
-                TiebaUtil.initAutoSign(context)
+                val appContext = context.applicationContext ?: context
+                AppCoroutines.ioScope.launch {
+                    TiebaUtil.initAutoSign(appContext)
+                }
             }
         }
         val dataStore = context.dataStore

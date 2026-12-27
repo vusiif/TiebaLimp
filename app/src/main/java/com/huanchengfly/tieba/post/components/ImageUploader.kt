@@ -136,19 +136,27 @@ class ImageUploader(
         filePath: String,
         isOriginImage: Boolean = false,
     ): UploadPictureResultBean {
-        val option = BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
+        val (origWidth, origHeight) = withContext(Dispatchers.IO) {
+            val option = BitmapFactory.Options().apply {
+                inJustDecodeBounds = true
+            }
+            BitmapFactory.decodeFile(filePath, option)
+            option.outWidth to option.outHeight
         }
-        BitmapFactory.decodeFile(filePath, option)
-        val width = option.outWidth
-        val height = option.outHeight
-        check(width > 0 && height > 0) { "图片宽高不正确" }
-        val file = compressImage(filePath, isOriginImage, width, height)
+        check(origWidth > 0 && origHeight > 0) { "图片宽高不正确" }
+        val file = compressImage(filePath, isOriginImage, origWidth, origHeight)
         try {
-            val fileLength = file.length()
+            val (width, height, fileLength, fileMd5) = withContext(Dispatchers.IO) {
+                val compressedOpt = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.absolutePath, compressedOpt)
+                val finalWidth = compressedOpt.outWidth.takeIf { it > 0 } ?: origWidth
+                val finalHeight = compressedOpt.outHeight.takeIf { it > 0 } ?: origHeight
+                val len = file.length()
+                val md5 = MD5Util.toMd5(file)
+                Quad(finalWidth, finalHeight, len, md5)
+            }
             val maxSize = if (isOriginImage) ORIGIN_IMAGE_MAX_SIZE else IMAGE_MAX_SIZE
             check(fileLength <= maxSize) { "图片大小超过限制" }
-            val fileMd5 = MD5Util.toMd5(file)
             val isMultipleChunkSize = fileLength % chunkSize == 0L
             val totalChunkNum = fileLength / chunkSize + if (isMultipleChunkSize) 0 else 1
             val picWatermarkType =
@@ -191,8 +199,9 @@ class ImageUploader(
                     }
                     RetrofitTiebaApi.OFFICIAL_TIEBA_API.uploadPicture(body)
                 }
-                .catch {
-                    throw UploadPictureFailedException(it.getErrorCode(), it.getErrorMessage())
+                .catch { e ->
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    throw UploadPictureFailedException(e.getErrorCode(), e.getErrorMessage())
                 }
                 .last()
         } finally {
@@ -201,6 +210,13 @@ class ImageUploader(
             }
         }
     }
+
+    private data class Quad(
+        val width: Int,
+        val height: Int,
+        val fileLength: Long,
+        val md5: String?,
+    )
 }
 
 class UploadPictureFailedException(

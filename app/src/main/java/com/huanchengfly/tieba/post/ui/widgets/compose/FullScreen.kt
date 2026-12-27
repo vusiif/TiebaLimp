@@ -108,12 +108,14 @@ private class FullScreenLayout(
         }
 
     fun show() {
-        windowManager.addView(this, params)
+        runCatching {
+            windowManager.addView(this, params)
+        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
         if (event?.keyCode == KeyEvent.KEYCODE_BACK) {
-            if (event.action == KeyEvent.ACTION_DOWN) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
                 findViewTreeOnBackPressedDispatcherOwner()?.onBackPressedDispatcher?.onBackPressed()
             }
             return true

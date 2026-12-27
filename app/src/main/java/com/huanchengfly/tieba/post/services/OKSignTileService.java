@@ -1,13 +1,11 @@
 package com.huanchengfly.tieba.post.services;
 
-import android.annotation.TargetApi;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 import android.util.Log;
 
 import com.huanchengfly.tieba.post.utils.TiebaUtil;
 
-@TargetApi(24)
 public class OKSignTileService extends TileService {
     private static final String TAG = "OKSignTileService";
 

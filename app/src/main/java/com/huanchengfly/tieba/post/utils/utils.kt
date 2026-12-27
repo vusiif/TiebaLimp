@@ -299,12 +299,12 @@ fun showErrorSnackBar(view: View, throwable: Throwable) {
         Snackbar.LENGTH_LONG
     )
         .setAction(R.string.button_detail) {
-            val stackTrace = throwable.stackTraceToString()
+            val stackTrace = AppCrashManager.redactSensitiveData(throwable.stackTraceToString())
             DialogUtil.build(view.context)
                 .setTitle(R.string.title_dialog_error_detail)
                 .setMessage(stackTrace)
                 .setPositiveButton(R.string.button_copy_detail) { _, _ ->
-                    TiebaUtil.copyText(view.context, stackTrace)
+                    TiebaUtil.copyText(view.context, stackTrace, isSensitive = true)
                 }
                 .setNegativeButton(R.string.btn_close, null)
                 .show()

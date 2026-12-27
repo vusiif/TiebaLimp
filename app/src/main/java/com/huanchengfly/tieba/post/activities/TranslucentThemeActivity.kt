@@ -322,26 +322,8 @@ class TranslucentThemeActivity : BaseActivity(), View.OnClickListener, OnSeekBar
     }
 
     private fun askPermission(granted: () -> Unit) {
-        if (shouldUsePhotoPicker()) {
-            granted()
-            return
-        }
-        requestPermission {
-            unchecked = true
-            permissions = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                listOf(
-                    PermissionUtils.READ_EXTERNAL_STORAGE,
-                    PermissionUtils.WRITE_EXTERNAL_STORAGE
-                )
-            } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                listOf(PermissionUtils.READ_EXTERNAL_STORAGE)
-            } else {
-                listOf(PermissionUtils.READ_MEDIA_IMAGES)
-            }
-            description = getString(R.string.tip_permission_storage)
-            onGranted = granted
-            onDenied = { toastShort(R.string.toast_no_permission_insert_photo) }
-        }
+        // Both system Photo Picker and SAF ACTION_OPEN_DOCUMENT grant URI access without storage permissions.
+        granted()
     }
 
     interface SavePicCallback<T> {

@@ -114,23 +114,19 @@ inline fun <reified VM : BaseViewModel<*, *, *, *>> pageViewModel(
     return hiltViewModel<VM>(key = key).apply {
         val context = LocalContext.current
         if (context is BaseComposeActivity) {
-            val coroutineScope = rememberCoroutineScope()
+            DisposableEffect(key1 = this, key2 = context) {
+                val job =
+                    uiEventFlow
+                        .filterIsInstance<CommonUiEvent>()
+                        .cancellable()
+                        .flowOn(Dispatchers.IO)
+                        .collectIn(context) {
+                            context.handleCommonEvent(it)
+                        }
 
-            DisposableEffect(key1 = this) {
-                with(coroutineScope) {
-                    val job =
-                        uiEventFlow
-                            .filterIsInstance<CommonUiEvent>()
-                            .cancellable()
-                            .flowOn(Dispatchers.IO)
-                            .collectIn(context) {
-                                context.handleCommonEvent(it)
-                            }
-
-                    onDispose {
-                        Log.i("pageViewModel", "onDispose")
-                        job.cancel()
-                    }
+                onDispose {
+                    Log.i("pageViewModel", "onDispose")
+                    job.cancel()
                 }
             }
         }
@@ -144,7 +140,7 @@ inline fun <INTENT : UiIntent, reified VM : BaseViewModel<INTENT, *, *, *>> page
 ): VM {
     return pageViewModel<VM>(key = key).apply {
         if (initialIntent.isNotEmpty()) {
-            LaunchedEffect(key1 = initialized) {
+            LaunchedEffect(key1 = this, key2 = initialized) {
                 if (!initialized) {
                     initialized = true
                     initialIntent.asFlow()

@@ -19,21 +19,11 @@
 -keep public class * extends android.app.Service
 -keep public class * extends android.content.BroadcastReceiver
 -keep public class * extends android.content.ContentProvider
--keep public class * extends android.preference.Preference
 
-# 保留在Activity中的方法参数是view的方法，
-# 这样以来我们在layout中写的onClick就不会被影响
--keepclassmembers class * extends android.app.Activity{
-    public void *(android.view.View);
-}
 # 对于带有回调函数的onXXEvent、**On*Listener的，不能被混淆
 -keepclassmembers class * {
     void *(**On*Event);
     void *(**On*Listener);
-}
-# 保留本地native方法不被混淆
--keepclasseswithmembers class * {
-    native <methods>;
 }
 
 # 保留枚举类不被混淆
@@ -84,8 +74,8 @@
 # Platform used when running on Java 8 VMs. Will not be used at runtime.
 -dontwarn retrofit2.Platform$Java8
 
-# Ignore annotation used for build tooling.
--dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
+# Animal Sniffer compileOnly dependency to ensure APIs are compatible with older versions of Java.
+-dontwarn org.codehaus.mojo.animal_sniffer.*
 
 # Ignore JSR 305 annotations for embedding nullability information.
 -dontwarn javax.annotation.**
@@ -93,16 +83,8 @@
 # A resource is loaded with a relative path so the package of this class must be preserved.
 -keepnames class okhttp3.internal.publicsuffix.PublicSuffixDatabase
 
-# Animal Sniffer compileOnly dependency to ensure APIs are compatible with older versions of Java.
--dontwarn org.codehaus.mojo.animal_sniffer.*
-
 # OkHttp platform used only on JVM and when Conscrypt dependency is available.
 -dontwarn okhttp3.internal.platform.ConscryptPlatform
-
-# Wire: Retrofit WireConverterFactory resolves static ADAPTER field via reflection on Message subclasses.
--keepclassmembers,allowshrinking class * extends com.squareup.wire.Message {
-    public static final com.squareup.wire.ProtoAdapter ADAPTER;
-}
 
 # uCrop
 -dontwarn com.yalantis.ucrop**
@@ -113,12 +95,8 @@
 -keepclassmembers class **$WhenMappings {
     <fields>;
 }
--dontwarn kotlin.**
 
 # OkHttp3 / Retrofit (rely on library consumer ProGuard rules)
--dontwarn okhttp3.logging.**
--dontwarn okio.**
--dontwarn retrofit2.**
 
 # kotlinx.serialization 1.12.0 ships its own consumer ProGuard rules.
 -dontwarn org.bouncycastle.jsse.BCSSLParameters
@@ -151,7 +129,7 @@
 
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
- -keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
 
 -if interface * { @retrofit2.http.* <methods>; }
 -keep,allowobfuscation interface <1>

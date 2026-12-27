@@ -260,12 +260,14 @@ object FileUtil {
         val safeFileName = sanitizeDownloadFileName(fileName)
         // 指定下载地址
         val request = DownloadManager.Request(uri)
-        // 允许媒体扫描，根据下载的文件类型被加入相册、音乐等媒体库
-        request.allowScanningByMediaScanner()
         // 设置通知的显示类型，下载进行时和完成后显示通知
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-        // 允许该记录在下载管理界面可见
-        request.setVisibleInDownloadsUi(true)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            @Suppress("DEPRECATION")
+            request.allowScanningByMediaScanner()
+            @Suppress("DEPRECATION")
+            request.setVisibleInDownloadsUi(true)
+        }
         // 允许漫游时下载
         request.setAllowedOverRoaming(false)
         // 设置下载文件保存的路径和文件名

@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BatteryAlert
-import androidx.compose.material.icons.outlined.BrowseGallery
-import androidx.compose.material.icons.outlined.OfflinePin
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.WatchLater
+import com.huanchengfly.tieba.post.ui.icons.outlined.BatteryAlert
+import com.huanchengfly.tieba.post.ui.icons.outlined.BrowseGallery
+import com.huanchengfly.tieba.post.ui.icons.outlined.OfflinePin
+import com.huanchengfly.tieba.post.ui.icons.outlined.Speed
+import com.huanchengfly.tieba.post.ui.icons.outlined.WatchLater
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue

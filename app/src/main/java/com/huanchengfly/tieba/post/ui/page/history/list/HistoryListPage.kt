@@ -120,8 +120,7 @@ fun HistoryListPage(
 
                 HistoryUtil.TYPE_THREAD -> {
                     val threadId = it.data.toLongOrNull() ?: return@remember
-                    val extra =
-                        if (it.extras != null) it.extras.fromJson<ThreadHistoryInfoBean>() else null
+                    val extra = it.extras?.fromJson<ThreadHistoryInfoBean>()
                     navigator.navigate(
                         ThreadPageDestination(
                             threadId,

@@ -40,7 +40,6 @@ import com.huanchengfly.tieba.post.ui.page.user.edit.EditProfileIntent
 import com.huanchengfly.tieba.post.ui.page.user.edit.EditProfilePartialChange
 import com.huanchengfly.tieba.post.ui.page.user.edit.EditProfileState
 import com.huanchengfly.tieba.post.ui.page.user.edit.EditProfileViewModel
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -249,8 +248,6 @@ class ViewModelAndUiFixesTest {
             currentPage = 1,
         ).reduce(initial)
 
-        assertTrue(updated.todayHistoryData is ImmutableList)
-        assertTrue(updated.beforeHistoryData is ImmutableList)
         assertEquals(listOf(1L, 3L), updated.todayHistoryData.map { it.id })
         assertEquals(listOf(2L, 4L), updated.beforeHistoryData.map { it.id })
     }

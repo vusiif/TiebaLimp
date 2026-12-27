@@ -22,8 +22,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.FullscreenExit
+import com.huanchengfly.tieba.post.ui.icons.rounded.Fullscreen
+import com.huanchengfly.tieba.post.ui.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable

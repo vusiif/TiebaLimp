@@ -15,6 +15,7 @@
         android:layout_width="@dimen/size_avatar_small"
         android:layout_height="@dimen/size_avatar_small"
         android:layout_gravity="top"
+        android:contentDescription="@null"
         app:srcCompat="@mipmap/ic_launcher_round" />
 
     <LinearLayout

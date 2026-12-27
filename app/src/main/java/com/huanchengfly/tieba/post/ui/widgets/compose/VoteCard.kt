@@ -25,12 +25,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
+import com.huanchengfly.tieba.post.ui.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckBox
-import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
-import androidx.compose.material.icons.rounded.RadioButtonChecked
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import com.huanchengfly.tieba.post.ui.icons.rounded.CheckBox
+import com.huanchengfly.tieba.post.ui.icons.rounded.CheckBoxOutlineBlank
+import com.huanchengfly.tieba.post.ui.icons.rounded.RadioButtonChecked
+import com.huanchengfly.tieba.post.ui.icons.rounded.RadioButtonUnchecked
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

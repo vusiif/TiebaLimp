@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import java.util.Locale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -75,7 +76,7 @@ fun TimePicker(
             itemStyles = itemStyles,
             items = hours,
             selectedItem = pickerTime.hours,
-            itemToString = { if (is24TimeFormat) String.format("%02d", it) else it.toString() },
+            itemToString = { if (is24TimeFormat) String.format(Locale.US, "%02d", it) else it.toString() },
             modifier = Modifier
                 .fillMaxHeight(1f)
                 .fillMaxWidth(.3f),
@@ -90,7 +91,7 @@ fun TimePicker(
             itemHeight = itemHeight,
             divider = divider,
             itemStyles = itemStyles,
-            itemToString = { String.format("%02d", it) },
+            itemToString = { String.format(Locale.US, "%02d", it) },
             modifier = Modifier
                 .fillMaxHeight(1f)
                 .fillMaxWidth(.3f),
@@ -260,8 +261,9 @@ data class PickerTime(
     }
 
     override fun toString(): String {
-        return "${String.format("%02d", hours)}:${
+        return "${String.format(Locale.US, "%02d", hours)}:${
             String.format(
+                Locale.US,
                 "%02d",
                 minutes
             )

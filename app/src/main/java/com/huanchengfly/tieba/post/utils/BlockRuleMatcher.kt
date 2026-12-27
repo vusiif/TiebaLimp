@@ -277,10 +277,11 @@ object BlockRuleMatcher {
         var isIpWhitelisted = false
         if (cleanIp.isNotEmpty()) {
             val ipWhitelistRule = blockList.firstOrNull {
+                val ipPattern = it.ipRegion?.trim()
                 it.category == Block.CATEGORY_WHITE_LIST && it.type == Block.TYPE_IP_REGION &&
                         BlockFilterUtil.matchesForumScope(it.forum, trimmedForum) &&
-                        !it.ipRegion.isNullOrBlank() &&
-                        cleanIp.contains(it.ipRegion.trim(), ignoreCase = true)
+                        !ipPattern.isNullOrBlank() &&
+                        cleanIp.contains(ipPattern, ignoreCase = true)
             }
             if (ipWhitelistRule != null) {
                 isIpWhitelisted = true

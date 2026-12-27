@@ -13,9 +13,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BrowseGallery
+import com.huanchengfly.tieba.post.ui.icons.outlined.BrowseGallery
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.ViewAgenda
+import com.huanchengfly.tieba.post.ui.icons.outlined.ViewAgenda
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

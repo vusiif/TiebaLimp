@@ -10,6 +10,27 @@ import kotlinx.coroutines.flow.map
 object PersonalizedRepository {
     private const val KEY_PERSONALIZED_FEED = "personalized_feed_first_page"
 
+    internal fun buildCacheKey(uid: String?): String {
+        val resolvedUid = uid?.takeIf { it.isNotBlank() } ?: "guest"
+        return "${resolvedUid}_$KEY_PERSONALIZED_FEED"
+    }
+
+    internal fun filterLiveThreads(response: PersonalizedResponse): PersonalizedResponse {
+        val data = response.data_ ?: return response
+        val liveThreadIds = data.thread_list.asSequence()
+            .filter { it.ala_info != null }
+            .map { it.id }
+            .toSet()
+        return response.copy(
+            data_ = data.copy(
+                thread_list = data.thread_list.filter { it.id !in liveThreadIds },
+                thread_personalized = data.thread_personalized.filter {
+                    it.tid !in liveThreadIds
+                }
+            )
+        )
+    }
+
     /**
      * 个性推荐
      *
@@ -19,26 +40,10 @@ object PersonalizedRepository {
     fun personalizedFlow(loadType: Int, page: Int = 1): Flow<PersonalizedResponse> {
         val baseFlow = TiebaApi.getInstance()
             .personalizedProtoFlow(loadType, page)
-            .map { response ->
-                val liveThreadIds =
-                    response.data_?.thread_list?.asSequence()
-                        ?.filter { it.ala_info != null }
-                        ?.map { it.id }
-                        ?.toSet()
-                        ?: emptySet()
-                response.copy(
-                    data_ = response.data_?.copy(
-                        thread_list = response.data_.thread_list.filter { it.id !in liveThreadIds },
-                        thread_personalized = response.data_.thread_personalized.filter {
-                            it.tid !in liveThreadIds
-                        }
-                    )
-                )
-            }
+            .map(::filterLiveThreads)
 
         return if (loadType == 1 && page == 1) {
-            val uid = AccountUtil.getUid()?.takeIf { it.isNotBlank() } ?: "guest"
-            val key = "${uid}_$KEY_PERSONALIZED_FEED"
+            val key = buildCacheKey(AccountUtil.getUid())
             SwrCacheManager.flowWithSwr(
                 key = key,
                 fetcher = { baseFlow },

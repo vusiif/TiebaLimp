@@ -84,34 +84,37 @@ val ThreadInfo.hasAbstract: Boolean
 
 fun ThreadInfo.updateAgreeStatus(
     hasAgree: Int
-) = if (agree != null) {
-    if (hasAgree != agree.hasAgree) {
-        if (hasAgree == 1) {
-            copy(
-                agreeNum = agreeNum + 1,
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum + 1,
-                    diffAgreeNum = agree.diffAgreeNum + 1,
-                    hasAgree = 1
+): ThreadInfo {
+    val currentAgree = agree
+    return if (currentAgree != null) {
+        if (hasAgree != currentAgree.hasAgree) {
+            if (hasAgree == 1) {
+                copy(
+                    agreeNum = agreeNum + 1,
+                    agree = currentAgree.copy(
+                        agreeNum = currentAgree.agreeNum + 1,
+                        diffAgreeNum = currentAgree.diffAgreeNum + 1,
+                        hasAgree = 1
+                    )
                 )
-            )
+            } else {
+                copy(
+                    agreeNum = agreeNum - 1,
+                    agree = currentAgree.copy(
+                        agreeNum = currentAgree.agreeNum - 1,
+                        diffAgreeNum = currentAgree.diffAgreeNum - 1,
+                        hasAgree = 0
+                    )
+                )
+            }
         } else {
-            copy(
-                agreeNum = agreeNum - 1,
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum - 1,
-                    diffAgreeNum = agree.diffAgreeNum - 1,
-                    hasAgree = 0
-                )
-            )
+            this
         }
     } else {
-        this
+        copy(
+            agreeNum = if (hasAgree == 1) agreeNum + 1 else agreeNum - 1
+        )
     }
-} else {
-    copy(
-        agreeNum = if (hasAgree == 1) agreeNum + 1 else agreeNum - 1
-    )
 }
 
 fun ThreadInfo.updateCollectStatus(
@@ -128,21 +131,22 @@ fun ThreadInfo.updateCollectStatus(
 
 fun Post.updateAgreeStatus(
     hasAgree: Int
-) = if (agree != null) {
-    if (hasAgree != agree.hasAgree) {
+): Post {
+    val currentAgree = agree ?: return this
+    return if (hasAgree != currentAgree.hasAgree) {
         if (hasAgree == 1) {
             copy(
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum + 1,
-                    diffAgreeNum = agree.diffAgreeNum + 1,
+                agree = currentAgree.copy(
+                    agreeNum = currentAgree.agreeNum + 1,
+                    diffAgreeNum = currentAgree.diffAgreeNum + 1,
                     hasAgree = 1
                 )
             )
         } else {
             copy(
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum - 1,
-                    diffAgreeNum = agree.diffAgreeNum - 1,
+                agree = currentAgree.copy(
+                    agreeNum = currentAgree.agreeNum - 1,
+                    diffAgreeNum = currentAgree.diffAgreeNum - 1,
                     hasAgree = 0
                 )
             )
@@ -150,27 +154,26 @@ fun Post.updateAgreeStatus(
     } else {
         this
     }
-} else {
-    this
 }
 
 fun SubPostList.updateAgreeStatus(
     hasAgree: Int
-) = if (agree != null) {
-    if (hasAgree != agree.hasAgree) {
+): SubPostList {
+    val currentAgree = agree ?: return this
+    return if (hasAgree != currentAgree.hasAgree) {
         if (hasAgree == 1) {
             copy(
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum + 1,
-                    diffAgreeNum = agree.diffAgreeNum + 1,
+                agree = currentAgree.copy(
+                    agreeNum = currentAgree.agreeNum + 1,
+                    diffAgreeNum = currentAgree.diffAgreeNum + 1,
                     hasAgree = 1
                 )
             )
         } else {
             copy(
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum - 1,
-                    diffAgreeNum = agree.diffAgreeNum - 1,
+                agree = currentAgree.copy(
+                    agreeNum = currentAgree.agreeNum - 1,
+                    diffAgreeNum = currentAgree.diffAgreeNum - 1,
                     hasAgree = 0
                 )
             )
@@ -178,28 +181,27 @@ fun SubPostList.updateAgreeStatus(
     } else {
         this
     }
-} else {
-    this
 }
 
 fun PostInfoList.updateAgreeStatus(
     hasAgree: Int,
-) = if (agree != null) {
-    if (hasAgree != agree.hasAgree) {
+): PostInfoList {
+    val currentAgree = agree ?: return this
+    return if (hasAgree != currentAgree.hasAgree) {
         if (hasAgree == 1) {
             copy(
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum + 1,
-                    diffAgreeNum = agree.diffAgreeNum + 1,
+                agree = currentAgree.copy(
+                    agreeNum = currentAgree.agreeNum + 1,
+                    diffAgreeNum = currentAgree.diffAgreeNum + 1,
                     hasAgree = 1
                 ),
                 agree_num = agree_num + 1
             )
         } else {
             copy(
-                agree = agree.copy(
-                    agreeNum = agree.agreeNum - 1,
-                    diffAgreeNum = agree.diffAgreeNum - 1,
+                agree = currentAgree.copy(
+                    agreeNum = currentAgree.agreeNum - 1,
+                    diffAgreeNum = currentAgree.diffAgreeNum - 1,
                     hasAgree = 0
                 ),
                 agree_num = agree_num - 1
@@ -208,8 +210,6 @@ fun PostInfoList.updateAgreeStatus(
     } else {
         this
     }
-} else {
-    this
 }
 
 private val PbContent.picUrl: String

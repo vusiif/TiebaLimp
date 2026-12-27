@@ -10,10 +10,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.AddCircleOutline
-import androidx.compose.material.icons.outlined.ContentCopy
+import com.huanchengfly.tieba.post.ui.icons.outlined.AddCircleOutline
+import com.huanchengfly.tieba.post.ui.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.SupervisedUserCircle
+import com.huanchengfly.tieba.post.ui.icons.outlined.SupervisedUserCircle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember

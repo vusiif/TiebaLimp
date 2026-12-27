@@ -72,6 +72,7 @@ abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineSc
         if (resources.configuration.fontScale != fontScale) {
             val configuration = resources.configuration
             configuration.fontScale = fontScale
+            @Suppress("DEPRECATION")
             resources.updateConfiguration(configuration, resources.displayMetrics)
         }
         return resources

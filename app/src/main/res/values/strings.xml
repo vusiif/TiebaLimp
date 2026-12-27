@@ -42,8 +42,6 @@
     <string name="title_add_black">添加黑名单</string>
     <string name="title_add_white">添加白名单</string>
     <string name="title_main">首页</string>
-    <string name="title_jump_page">跳页</string>
-    <string name="tip_jump_page">当前 %1$d/%2$d 页</string>
     <string name="title_default">TiebaLimp</string>
     <string name="title_my_collect">我的收藏</string>
     <string name="title_at_me">提到我的</string>
@@ -84,8 +82,6 @@
     <string name="tab_forum_latest">最新</string>
     <string name="tab_forum_good">精华</string>
     <string name="tip_good">精</string>
-    <string name="button_no">否</string>
-    <string name="button_yes">是</string>
     <string name="title_agree">点赞</string>
     <string name="toast_agree_failed">点赞失败 %1$s</string>
     <string name="title_copy_forum_name">复制吧名</string>
@@ -93,8 +89,6 @@
     <string name="toast_clear_picture_cache_success">成功清除图片缓存</string>
     <string name="tip_cache">当前共有缓存 %1$s</string>
     <string name="tip_no_little_tail">你还没有设置小尾巴</string>
-    <string name="button_next_time">下次再说</string>
-    <string name="title_dialog_update">发现新版本 %1$s</string>
     <string name="tip_permission_storage">用于保存、上传图片，更换头像。</string>
     <string name="tip_no_permission">权限未授予，部分功能可能无法使用</string>
     <string name="toast_no_permission_save_photo">未授予「存储空间」权限，无法保存图片</string>
@@ -114,13 +108,11 @@
     <string name="button_allow">允许</string>
     <string name="button_denied">禁止</string>
     <string name="title_not_ask">不再询问</string>
-    <string name="title_ask_permission">要允许 %1$s 访问您的%2$s吗？</string>
     <string name="title_start_app_permission">要允许 %1$s 打开您的%2$s吗？</string>
     <string name="name_multi_app">应用</string>
     <string name="settings_night_mode">夜间模式主题</string>
     <string name="settings_forum_single">吧列表单列显示</string>
     <string name="title_hide_explore">隐藏首页「动态」入口</string>
-    <string name="settings_show_shortcut">在贴内显示快捷进吧入口</string>
     <string name="toast_clear_success">清除成功啦( •̀ ω •́ )✧</string>
     <string name="button_retry">重试</string>
     <string name="tip_copy_text">长按自由复制</string>
@@ -151,16 +143,11 @@
     <string name="button_submit_dislike">不感兴趣</string>
     <string name="title_dislike">不喜欢推荐用户的理由</string>
     <string name="tip_refresh">上次阅读到此处，点击刷新</string>
-    <string name="tip_show_shortcut_in_thread">开启后，将在贴子内显示快速进吧的入口</string>
-    <string name="tip_show_shortcut_in_thread_on">将在贴子内显示快速进吧的入口</string>
     <string name="button_finish">完成</string>
     <string name="title_custom_theme">设置自定义主题</string>
     <string name="title_color_picker_primary">选择主题色</string>
     <string name="tip_status_bar_font">顶栏暗色字体</string>
     <string name="tip_toolbar_primary_color">顶栏颜色跟随主题色</string>
-    <string name="cpv_select">选择</string>
-    <string name="cpv_custom">自定义</string>
-    <string name="cpv_presets">预设</string>
     <string name="title_dialog_unfollow_forum">确定要取消关注%s吧吗？</string>
     <string name="menu_save_audio">保存语音</string>
     <string name="title_hot_message_list">话题榜</string>
@@ -311,7 +298,6 @@
     <string name="common_permission_vpn">\tVPN\t</string>
     <string name="title_request_permission_tip_dialog">TiebaLimp 正在请求“%1$s”权限</string>
     <string name="message_request_permission_tip_dialog">授权后，将%1$s</string>
-    <string name="usage_webview_location_permission">用于向当前访问的网页提供你的位置信息，以便该网页向你提供相关服务。</string>
     <string name="relative_date_today">今天 %1$s</string>
     <string name="title_search_post_sort_by_time">时间倒序</string>
     <string name="title_search_post_sort_by_relevant">相关性排序</string>
@@ -354,8 +340,6 @@
     <string name="desc_like">赞</string>
     <string name="title_concern">关注</string>
     <string name="title_personalized">推荐</string>
-    <string name="block_type_keywords">关键词</string>
-    <string name="block_type_user">用户</string>
     <string name="tip_add_block">可用空格分隔多个关键词，含有全部关键词的内容将会被屏蔽</string>
     <string name="desc_download_pic">下载图片</string>
     <string name="hot_topic_rank">话题榜</string>
@@ -502,9 +486,7 @@
     <string name="text_login_failed">登录失败 %s</string>
     <string name="text_login_success">登录成功，即将跳转</string>
     <string name="text_login_failed_default">登录失败</string>
-    <string name="video_preview_not_supported">暂不支持视频预览</string>
     <string name="button_ok">我知道了</string>
-    <string name="button_sure">确定(%1$d)</string>
     <string name="button_sure_default">确定</string>
     <string name="button_back">返回</string>
     <string name="title_do_not_use_photo_picker">不使用原生照片选择器</string>
@@ -554,9 +536,6 @@
     <string name="btn_delete_bookmark">删除书签</string>
     <string name="toast_bookmark_saved">已添加至本帖书签</string>
     <string name="toast_bookmark_deleted">已删除书签</string>
-    <string name="block_type_regex">正则表达式</string>
-    <string name="block_type_ip_region">IP 属地</string>
-    <string name="block_type_level">等级门限</string>
     <string name="tip_regex_invalid">正则表达式语法错误</string>
     <string name="tip_regex_desc">匹配帖标题或正文内容（支持标准正则语法）</string>
     <string name="tip_level_threshold_desc">屏蔽吧内等级低于指定门限的发言</string>
@@ -598,9 +577,7 @@
     <string name="tip_confirm_clear_blacklist">确定清空全部黑名单规则吗？</string>
     <string name="tip_confirm_clear_whitelist">确定清空全部白名单规则吗？</string>
     <string name="rule_scope_all">全吧</string>
-    <string name="rule_scope_forum">%s吧</string>
     <string name="label_rule_forum">限定贴吧（选填，留空全吧生效）</string>
-    <string name="placeholder_rule_forum">如：孙笑川 或 显卡</string>
     <string name="btn_rule_simulator">规则测试</string>
     <string name="title_rule_simulator">过滤规则模拟测试</string>
     <string name="sim_result_allowed">🟢 允许展示</string>
@@ -615,7 +592,6 @@
     <string name="tip_blocked_reason_format">已屏蔽第 %1$d 楼内容 · %2$s</string>
     <string name="tip_blocked_sub_reason_format">已屏蔽该回复 · %s</string>
     <string name="tip_click_to_unhide">点击临时查看</string>
-    <string name="tip_click_to_hide">点击收起</string>
     <string name="title_search_and_jump">帖内搜索与跳楼</string>
     <string name="tab_jump_floor">跳楼/跳页</string>
     <string name="tab_search_thread">帖内搜索</string>
@@ -635,7 +611,6 @@
     <string name="btn_exit_search">退出搜索</string>
     <string name="filter_all_rules">全部规则</string>
     <string name="filter_global_rules">全吧通用</string>
-    <string name="tip_empty_forum_rules">当前贴吧分类下暂无规则</string>
     <string name="title_history_outbox">待发队列</string>
     <string name="tip_empty_outbox">暂无离线待发送的回帖\n弱网发送失败的回帖将自动暂存至此</string>
     <string name="button_retry_send">立即重试</string>

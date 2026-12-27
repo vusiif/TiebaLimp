@@ -1,17 +1,16 @@
 package com.huanchengfly.tieba.post.ui.page.settings.more
 
-import android.content.ComponentCallbacks2
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.outlined.Fingerprint
+import com.huanchengfly.tieba.post.ui.icons.outlined.ContentPaste
+import com.huanchengfly.tieba.post.ui.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.OfflineBolt
-import androidx.compose.material.icons.outlined.Storage
+import com.huanchengfly.tieba.post.ui.icons.outlined.Memory
+import com.huanchengfly.tieba.post.ui.icons.outlined.OfflineBolt
+import com.huanchengfly.tieba.post.ui.icons.outlined.Storage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -266,7 +265,7 @@ fun MoreSettingsPage(
                     title = stringResource(id = R.string.title_memory_diagnostics),
                     onClick = {
                         coroutineScope.launch {
-                            AppMemoryManager.trimMemory(context, ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+                            AppMemoryManager.trimMemoryForLowPressure(context)
                             memorySnapshot = AppMemoryManager.getMemorySnapshot(context)
                             memoryPressure = AppMemoryManager.refreshMemoryPressureLevel()
                             snackbarHostState.showSnackbar(

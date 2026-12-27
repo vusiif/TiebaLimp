@@ -26,8 +26,9 @@ object ProtoFailureResponseInterceptor : Interceptor {
             return response
         }
 
-        if (protoCommonResponse.error != null && protoCommonResponse.error.error_code != 0) {
-            throw TiebaApiException(CommonResponse(protoCommonResponse.error.error_code, protoCommonResponse.error.error_msg))
+        val protoError = protoCommonResponse.error
+        if (protoError != null && protoError.error_code != 0) {
+            throw TiebaApiException(CommonResponse(protoError.error_code, protoError.error_msg))
         }
         return response
     }

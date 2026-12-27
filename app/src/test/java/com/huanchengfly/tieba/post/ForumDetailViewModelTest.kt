@@ -7,7 +7,6 @@ import com.huanchengfly.tieba.post.api.models.protos.RecommendForumInfo
 import com.huanchengfly.tieba.post.api.models.protos.User
 import com.huanchengfly.tieba.post.ui.page.forum.detail.ForumDetailPartialChange
 import com.huanchengfly.tieba.post.ui.page.forum.detail.ForumDetailUiState
-import kotlinx.collections.immutable.ImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -83,9 +82,6 @@ class ForumDetailViewModelTest {
             forumGods = gods
         ).reduce(afterBawu)
 
-        assertTrue(afterGods.levelList is ImmutableList)
-        assertTrue(afterGods.bawuGroups is ImmutableList)
-        assertTrue(afterGods.forumGods is ImmutableList)
         assertEquals(levels, afterGods.levelList)
         assertEquals(listOf(nonEmptyGroup), afterGods.bawuGroups)
         assertEquals(gods, afterGods.forumGods)

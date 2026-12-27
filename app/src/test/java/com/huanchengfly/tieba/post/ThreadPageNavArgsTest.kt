@@ -7,7 +7,7 @@ import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageNoExtra
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class ThreadPageNavArgsTest {
@@ -29,8 +29,7 @@ class ThreadPageNavArgsTest {
         assertEquals(42, extra1.maxFloor)
         assertEquals(extra1.hashCode(), extra2.hashCode())
 
-        assertTrue(extra1 is ThreadPageExtra)
-        assertTrue(ThreadPageNoExtra is ThreadPageExtra)
+        assertNotEquals(extra1, ThreadPageNoExtra)
     }
 
     @Test

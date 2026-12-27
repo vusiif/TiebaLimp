@@ -9,15 +9,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Brightness2
-import androidx.compose.material.icons.outlined.BrightnessAuto
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.FontDownload
-import androidx.compose.material.icons.outlined.FormatColorFill
-import androidx.compose.material.icons.outlined.Upcoming
-import androidx.compose.material.icons.outlined.ViewAgenda
+import com.huanchengfly.tieba.post.ui.icons.outlined.Apps
+import com.huanchengfly.tieba.post.ui.icons.outlined.Brightness2
+import com.huanchengfly.tieba.post.ui.icons.outlined.BrightnessAuto
+import com.huanchengfly.tieba.post.ui.icons.outlined.ColorLens
+import com.huanchengfly.tieba.post.ui.icons.outlined.Explore
+import com.huanchengfly.tieba.post.ui.icons.outlined.FontDownload
+import com.huanchengfly.tieba.post.ui.icons.outlined.FormatColorFill
+import com.huanchengfly.tieba.post.ui.icons.outlined.Upcoming
+import com.huanchengfly.tieba.post.ui.icons.outlined.ViewAgenda
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -177,7 +177,7 @@ fun CustomSettingsPage(
                                 painter = rememberDrawablePainter(
                                     drawable = AppCompatResources.getDrawable(
                                         LocalContext.current,
-                                        R.drawable.ic_launcher_round
+                                        R.mipmap.ic_launcher_round
                                     )
                                 ),
                                 contentDescription = "旧图标",

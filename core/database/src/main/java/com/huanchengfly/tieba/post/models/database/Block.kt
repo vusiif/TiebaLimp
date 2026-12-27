@@ -3,7 +3,7 @@ package com.huanchengfly.tieba.post.models.database
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.huanchengfly.tieba.post.fromJson
+import kotlinx.serialization.json.Json
 
 @Entity(
     tableName = "block",
@@ -34,8 +34,16 @@ data class Block @JvmOverloads constructor(
         const val TYPE_USER_LEVEL = 3
         const val TYPE_IP_REGION = 4
 
+        private val blockKeywordsJson = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
+
         fun Block.getKeywords(): List<String> {
-            return keywords?.fromJson() ?: emptyList()
+            val raw = keywords?.takeIf { it.isNotBlank() } ?: return emptyList()
+            return runCatching {
+                blockKeywordsJson.decodeFromString<List<String>>(raw)
+            }.getOrDefault(emptyList())
         }
     }
 }

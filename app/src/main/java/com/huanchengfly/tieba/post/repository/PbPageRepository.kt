@@ -82,32 +82,38 @@ object PbPageRepository {
                 author = author,
                 from_forum = data.forum,
                 tid = normalizedThread.id,
-                sub_post_list = post.sub_post_list?.copy(
-                    sub_post_list = post.sub_post_list.sub_post_list.map { subPost ->
-                        subPost.copy(
-                            author = subPost.author ?: userMap[subPost.author_id]
-                        )
-                    }
-                ),
+                sub_post_list = post.sub_post_list?.let { subPostList ->
+                    subPostList.copy(
+                        sub_post_list = subPostList.sub_post_list.map { subPost ->
+                            subPost.copy(
+                                author = subPost.author ?: userMap[subPost.author_id]
+                            )
+                        }
+                    )
+                },
                 origin_thread_info = OriginThreadInfo(
                     author = threadAuthor
                 )
             )
         }
         val firstPost = postList.firstOrNull { it.floor == 1 }
-            ?: data.first_floor_post?.copy(
-                author_id = threadAuthor.id,
-                author = threadAuthor,
-                from_forum = data.forum,
-                tid = normalizedThread.id,
-                sub_post_list = data.first_floor_post.sub_post_list?.copy(
-                    sub_post_list = data.first_floor_post.sub_post_list.sub_post_list.map { subPost ->
-                        subPost.copy(
-                            author = subPost.author ?: userMap[subPost.author_id]
+            ?: data.first_floor_post?.let { firstFloor ->
+                firstFloor.copy(
+                    author_id = threadAuthor.id,
+                    author = threadAuthor,
+                    from_forum = data.forum,
+                    tid = normalizedThread.id,
+                    sub_post_list = firstFloor.sub_post_list?.let { subPostList ->
+                        subPostList.copy(
+                            sub_post_list = subPostList.sub_post_list.map { subPost ->
+                                subPost.copy(
+                                    author = subPost.author ?: userMap[subPost.author_id]
+                                )
+                            }
                         )
                     }
                 )
-            )
+            }
 
         return response.copy(
             data_ = data.copy(

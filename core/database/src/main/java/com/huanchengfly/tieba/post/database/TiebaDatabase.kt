@@ -2,11 +2,11 @@ package com.huanchengfly.tieba.post.database
 
 import android.app.ActivityManager
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.models.database.Account
 import com.huanchengfly.tieba.post.models.database.Block
 import com.huanchengfly.tieba.post.models.database.Draft
@@ -49,25 +49,43 @@ abstract class TiebaDatabase : RoomDatabase() {
         @Volatile
         private var instance: TiebaDatabase? = null
 
-        fun init(context: Context): TiebaDatabase = getInstance(context)
+        @Volatile
+        private var appContext: Context? = null
 
-        fun getInstance(context: Context = App.INSTANCE): TiebaDatabase {
+        fun init(context: Context): TiebaDatabase {
+            appContext = context.applicationContext ?: context
+            return getInstance(context)
+        }
+
+        fun getInstance(context: Context): TiebaDatabase {
+            val resolvedContext = context.applicationContext ?: context
+            appContext = resolvedContext
             return instance ?: synchronized(this) {
-                instance ?: buildDatabase(context.applicationContext).also { instance = it }
+                instance ?: buildDatabase(resolvedContext).also { instance = it }
             }
+        }
+
+        fun getInstance(): TiebaDatabase {
+            val existing = instance
+            if (existing != null) return existing
+            val ctx = appContext
+                ?: throw IllegalStateException("TiebaDatabase.init(context) must be called before getInstance()")
+            return getInstance(ctx)
         }
 
         fun getOrNull(): TiebaDatabase? {
-            return instance ?: if (App.isInitialized) {
-                runCatching { getInstance(App.INSTANCE) }.getOrNull()
-            } else {
-                null
+            return instance ?: appContext?.let { ctx ->
+                runCatching { getInstance(ctx) }.getOrNull()
             }
         }
 
-        internal fun setInstanceForTesting(db: TiebaDatabase?) {
+        @VisibleForTesting
+        fun setInstanceForTesting(db: TiebaDatabase?) {
             synchronized(this) {
                 instance = db
+                if (db == null) {
+                    appContext = null
+                }
             }
         }
 

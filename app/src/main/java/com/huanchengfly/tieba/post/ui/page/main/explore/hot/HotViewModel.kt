@@ -164,23 +164,24 @@ sealed interface HotPartialChange : PartialChange<HotUiState> {
             return map {
                 val threadInfo = it.get()
                 if (threadInfo.threadId == threadId) {
-                    if (threadInfo.agree != null) {
-                        if (hasAgree != threadInfo.agree.hasAgree) {
+                    val currentAgree = threadInfo.agree
+                    if (currentAgree != null) {
+                        if (hasAgree != currentAgree.hasAgree) {
                             if (hasAgree == 1) {
                                 threadInfo.copy(
                                     agreeNum = threadInfo.agreeNum + 1,
-                                    agree = threadInfo.agree.copy(
-                                        agreeNum = threadInfo.agree.agreeNum + 1,
-                                        diffAgreeNum = threadInfo.agree.diffAgreeNum + 1,
+                                    agree = currentAgree.copy(
+                                        agreeNum = currentAgree.agreeNum + 1,
+                                        diffAgreeNum = currentAgree.diffAgreeNum + 1,
                                         hasAgree = 1
                                     )
                                 )
                             } else {
                                 threadInfo.copy(
                                     agreeNum = threadInfo.agreeNum - 1,
-                                    agree = threadInfo.agree.copy(
-                                        agreeNum = threadInfo.agree.agreeNum - 1,
-                                        diffAgreeNum = threadInfo.agree.diffAgreeNum - 1,
+                                    agree = currentAgree.copy(
+                                        agreeNum = currentAgree.agreeNum - 1,
+                                        diffAgreeNum = currentAgree.diffAgreeNum - 1,
                                         hasAgree = 0
                                     )
                                 )

@@ -1,5 +1,6 @@
 package com.huanchengfly.tieba.post.database
 
+import androidx.annotation.VisibleForTesting
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -30,7 +31,8 @@ object TiebaDatabaseMigrations {
         MIGRATION_1_42,
     )
 
-    internal data class ColumnSpec(
+    @VisibleForTesting
+    data class ColumnSpec(
         val name: String,
         val sqlType: String,
         val nonNullDefault: String? = null,
@@ -38,7 +40,8 @@ object TiebaDatabaseMigrations {
         val isPrimaryKey: Boolean = false,
     )
 
-    internal data class TableMigrationSpec(
+    @VisibleForTesting
+    data class TableMigrationSpec(
         val tableName: String,
         val createNewTableSql: String,
         val columns: List<ColumnSpec>,
@@ -47,7 +50,8 @@ object TiebaDatabaseMigrations {
         val finalIndexSqls: List<String> = emptyList(),
     )
 
-    internal val tableSpecs: List<TableMigrationSpec> = listOf(
+    @VisibleForTesting
+    val tableSpecs: List<TableMigrationSpec> = listOf(
         TableMigrationSpec(
             tableName = "account",
             createNewTableSql =
@@ -309,7 +313,8 @@ object TiebaDatabaseMigrations {
         ),
     )
 
-    internal fun migrateToV42(db: SupportSQLiteDatabase) {
+    @VisibleForTesting
+    fun migrateToV42(db: SupportSQLiteDatabase) {
         for (spec in tableSpecs) {
             migrateTable(db, spec)
         }

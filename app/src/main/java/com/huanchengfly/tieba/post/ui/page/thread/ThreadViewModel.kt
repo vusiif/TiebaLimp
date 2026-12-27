@@ -222,32 +222,33 @@ class ThreadViewModel @Inject constructor() :
                     from = from.takeIf { it == ThreadPageFrom.FROM_STORE }.orEmpty()
                 )
                 .map<PbPageResponse, ThreadPartialChange.Load> { response ->
-                    if (response.data_?.page == null
-                        || response.data_.thread?.author == null
-                        || response.data_.forum == null
-                        || response.data_.anti == null
-                    ) throw TiebaUnknownException
-                    val postList = response.data_.post_list
-                    val firstPost = response.data_.first_floor_post
+                    val data = response.data_ ?: throw TiebaUnknownException
+                    val pageData = data.page ?: throw TiebaUnknownException
+                    val thread = data.thread ?: throw TiebaUnknownException
+                    val author = thread.author ?: throw TiebaUnknownException
+                    val forum = data.forum ?: throw TiebaUnknownException
+                    val anti = data.anti ?: throw TiebaUnknownException
+                    val postList = data.post_list
+                    val firstPost = data.first_floor_post
                     val notFirstPosts = postList.filterNot { it.floor == 1 }
-                    val forumName = response.data_.forum.name
+                    val forumName = forum.name
                     ThreadPartialChange.Load.Success(
-                        response.data_.thread.title,
-                        response.data_.thread.author,
-                        response.data_.user ?: User(),
+                        thread.title,
+                        author,
+                        data.user ?: User(),
                         firstPost,
                         notFirstPosts.map { PostItemData(it.wrapImmutable(), forumName) },
-                        response.data_.thread,
-                        response.data_.forum,
-                        response.data_.anti,
-                        response.data_.page.current_page,
-                        response.data_.page.new_total_page,
-                        response.data_.page.has_more != 0,
-                        response.data_.thread.getNextPagePostId(
+                        thread,
+                        forum,
+                        anti,
+                        pageData.current_page,
+                        pageData.new_total_page,
+                        pageData.has_more != 0,
+                        thread.getNextPagePostId(
                             postList.map { it.id },
                             sortType
                         ),
-                        response.data_.page.has_prev != 0,
+                        pageData.has_prev != 0,
                         firstPost?.contentRenders,
                         postId,
                         seeLz,
@@ -261,28 +262,29 @@ class ThreadViewModel @Inject constructor() :
             PbPageRepository
                 .pbPage(threadId, 0, 0, forumId, seeLz, sortType)
                 .map<PbPageResponse, ThreadPartialChange.LoadFirstPage> { response ->
-                    if (response.data_?.page == null
-                        || response.data_.thread?.author == null
-                        || response.data_.forum == null
-                        || response.data_.anti == null
-                    ) throw TiebaUnknownException
-                    val postList = response.data_.post_list
-                    val firstPost = response.data_.first_floor_post
+                    val data = response.data_ ?: throw TiebaUnknownException
+                    val pageData = data.page ?: throw TiebaUnknownException
+                    val thread = data.thread ?: throw TiebaUnknownException
+                    val author = thread.author ?: throw TiebaUnknownException
+                    val forum = data.forum ?: throw TiebaUnknownException
+                    if (data.anti == null) throw TiebaUnknownException
+                    val postList = data.post_list
+                    val firstPost = data.first_floor_post
                     val notFirstPosts = postList.filterNot { it.floor == 1 }
-                    val forumName = response.data_.forum.name
+                    val forumName = forum.name
                     ThreadPartialChange.LoadFirstPage.Success(
-                        response.data_.thread.title,
-                        response.data_.thread.author,
+                        thread.title,
+                        author,
                         notFirstPosts.map { PostItemData(it.wrapImmutable(), forumName) },
-                        response.data_.thread,
-                        response.data_.page.current_page,
-                        response.data_.page.new_total_page,
-                        response.data_.page.has_more != 0,
-                        response.data_.thread.getNextPagePostId(
+                        thread,
+                        pageData.current_page,
+                        pageData.new_total_page,
+                        pageData.has_more != 0,
+                        thread.getNextPagePostId(
                             postList.map { it.id },
                             sortType
                         ),
-                        response.data_.page.has_prev != 0,
+                        pageData.has_prev != 0,
                         firstPost?.contentRenders ?: emptyList(),
                         postId = 0,
                         seeLz,
@@ -296,22 +298,23 @@ class ThreadViewModel @Inject constructor() :
             PbPageRepository
                 .pbPage(threadId, page, postId, forumId, seeLz, sortType)
                 .map<PbPageResponse, ThreadPartialChange.LoadMore> { response ->
-                    if (response.data_?.page == null
-                        || response.data_.thread?.author == null
-                        || response.data_.forum == null
-                        || response.data_.anti == null
-                    ) throw TiebaUnknownException
-                    val postList = response.data_.post_list
+                    val data = response.data_ ?: throw TiebaUnknownException
+                    val pageData = data.page ?: throw TiebaUnknownException
+                    val thread = data.thread ?: throw TiebaUnknownException
+                    val author = thread.author ?: throw TiebaUnknownException
+                    val forum = data.forum ?: throw TiebaUnknownException
+                    if (data.anti == null) throw TiebaUnknownException
+                    val postList = data.post_list
                     val posts = postList.filterNot { it.floor == 1 || postIds.contains(it.id) }
-                    val forumName = response.data_.forum.name
+                    val forumName = forum.name
                     ThreadPartialChange.LoadMore.Success(
-                        response.data_.thread.author,
+                        author,
                         posts.map { PostItemData(it.wrapImmutable(), forumName) },
-                        response.data_.thread,
-                        response.data_.page.current_page,
-                        response.data_.page.new_total_page,
-                        response.data_.page.has_more != 0,
-                        response.data_.thread.getNextPagePostId(
+                        thread,
+                        pageData.current_page,
+                        pageData.new_total_page,
+                        pageData.has_more != 0,
+                        thread.getNextPagePostId(
                             postIds + posts.map { it.id },
                             sortType
                         ),
@@ -331,21 +334,22 @@ class ThreadViewModel @Inject constructor() :
             PbPageRepository
                 .pbPage(threadId, page, postId, forumId, seeLz, sortType, back = true)
                 .map<PbPageResponse, ThreadPartialChange.LoadPrevious> { response ->
-                    if (response.data_?.page == null
-                        || response.data_.thread?.author == null
-                        || response.data_.forum == null
-                        || response.data_.anti == null
-                    ) throw TiebaUnknownException
-                    val postList = response.data_.post_list
+                    val data = response.data_ ?: throw TiebaUnknownException
+                    val pageData = data.page ?: throw TiebaUnknownException
+                    val thread = data.thread ?: throw TiebaUnknownException
+                    val author = thread.author ?: throw TiebaUnknownException
+                    val forum = data.forum ?: throw TiebaUnknownException
+                    if (data.anti == null) throw TiebaUnknownException
+                    val postList = data.post_list
                     val posts = postList.filterNot { it.floor == 1 || postIds.contains(it.id) }
-                    val forumName = response.data_.forum.name
+                    val forumName = forum.name
                     ThreadPartialChange.LoadPrevious.Success(
-                        response.data_.thread.author,
+                        author,
                         posts.map { PostItemData(it.wrapImmutable(), forumName) },
-                        response.data_.thread,
-                        response.data_.page.current_page,
-                        response.data_.page.new_total_page,
-                        response.data_.page.has_prev != 0,
+                        thread,
+                        pageData.current_page,
+                        pageData.new_total_page,
+                        pageData.has_prev != 0,
                     )
                 }
                 .onStart { emit(ThreadPartialChange.LoadPrevious.Start) }
@@ -370,23 +374,23 @@ class ThreadViewModel @Inject constructor() :
                     lastPostId = curLatestPostId
                 )
                 .map { response ->
-                    checkNotNull(response.data_)
-                    checkNotNull(response.data_.thread)
-                    checkNotNull(response.data_.thread.author)
-                    checkNotNull(response.data_.page)
-                    val postList = response.data_.post_list.filterNot { it.floor == 1 }
-                    val forumName = response.data_.thread.forumName
+                    val data = checkNotNull(response.data_)
+                    val thread = checkNotNull(data.thread)
+                    val author = checkNotNull(thread.author)
+                    val pageData = checkNotNull(data.page)
+                    val postList = data.post_list.filterNot { it.floor == 1 }
+                    val forumName = thread.forumName
                     if (postList.isEmpty()) {
                         ThreadPartialChange.LoadLatestPosts.SuccessWithNoNewPost
                     } else {
                         ThreadPartialChange.LoadLatestPosts.Success(
-                            author = response.data_.thread.author,
+                            author = author,
                             data = postList.map { PostItemData(it.wrapImmutable(), forumName) },
-                            threadInfo = response.data_.thread,
-                            currentPage = response.data_.page.current_page,
-                            totalPage = response.data_.page.new_total_page,
-                            hasMore = response.data_.page.has_more != 0,
-                            nextPagePostId = response.data_.thread.getNextPagePostId(
+                            threadInfo = thread,
+                            currentPage = pageData.current_page,
+                            totalPage = pageData.new_total_page,
+                            hasMore = pageData.has_more != 0,
+                            nextPagePostId = thread.getNextPagePostId(
                                 postList.map { it.id },
                                 sortType
                             ),
@@ -406,20 +410,20 @@ class ThreadViewModel @Inject constructor() :
             PbPageRepository
                 .pbPage(threadId, page = 0, postId = postId, forumId = forumId)
                 .map<PbPageResponse, ThreadPartialChange.LoadMyLatestReply> { response ->
-                    if (response.data_?.page == null
-                        || response.data_.thread?.author == null
-                        || response.data_.forum == null
-                        || response.data_.anti == null
-                    ) throw TiebaUnknownException
-                    val firstLatestPost = response.data_.post_list.firstOrNull()
-                    val forumName = response.data_.forum.name
+                    val data = response.data_ ?: throw TiebaUnknownException
+                    val pageData = data.page ?: throw TiebaUnknownException
+                    if (data.thread?.author == null) throw TiebaUnknownException
+                    val forum = data.forum ?: throw TiebaUnknownException
+                    val anti = data.anti ?: throw TiebaUnknownException
+                    val firstLatestPost = data.post_list.firstOrNull()
+                    val forumName = forum.name
                     ThreadPartialChange.LoadMyLatestReply.Success(
-                        anti = response.data_.anti,
-                        posts = response.data_.post_list.map { PostItemData(it.wrapImmutable(), forumName) },
-                        page = response.data_.page.current_page,
+                        anti = anti,
+                        posts = data.post_list.map { PostItemData(it.wrapImmutable(), forumName) },
+                        page = pageData.current_page,
                         isContinuous = firstLatestPost != null && firstLatestPost.floor == curLatestPostFloor + 1,
                         isDesc = isDesc,
-                        hasNewPost = response.data_.post_list.any { !curPostIds.contains(it.id) },
+                        hasNewPost = data.post_list.any { !curPostIds.contains(it.id) },
                     )
                 }
                 .onStart { emit(ThreadPartialChange.LoadMyLatestReply.Start) }

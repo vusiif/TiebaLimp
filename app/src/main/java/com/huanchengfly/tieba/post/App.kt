@@ -158,6 +158,7 @@ class App : Application(), SingletonSketch.Factory {
         if (resources.configuration.fontScale != fontScale) {
             val configuration = resources.configuration
             configuration.fontScale = fontScale
+            @Suppress("DEPRECATION")
             resources.updateConfiguration(configuration, resources.displayMetrics)
         }
         return resources

@@ -49,6 +49,8 @@ class DbAsyncMigrationTest {
         val candidates = listOf(
             File(relativePathFromApp),
             File("app/$relativePathFromApp"),
+            File("../core/database/$relativePathFromApp"),
+            File("core/database/$relativePathFromApp"),
         )
         return candidates.firstOrNull { it.isFile }
             ?: error("Could not locate source file: $relativePathFromApp")

@@ -114,13 +114,14 @@ class HotTopicDetailTest {
         """.trimIndent()
 
         val bean = json.decodeFromString(TopicDetailBean.serializer(), sampleJson)
-        val thread = bean.data!!.relateThread.threadList.single()
+        val data = requireNotNull(bean.data)
+        val thread = data.relateThread.threadList.single()
         assertEquals(2001L, thread.effectiveThreadId)
         assertEquals("kotlin", thread.threadInfo.forumName)
         assertEquals("https://img.example.com/small.jpg", thread.threadInfo.media.first().smallPic)
         assertEquals(34L, thread.threadInfo.replyNum)
         assertEquals(12L, thread.threadInfo.agreeNum)
-        assertFalse(bean.data!!.hasMore)
+        assertFalse(data.hasMore)
     }
 
     @Test

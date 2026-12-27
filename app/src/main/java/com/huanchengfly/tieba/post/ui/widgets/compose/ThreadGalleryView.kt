@@ -28,8 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BrowseGallery
-import androidx.compose.material.icons.rounded.Link
+import com.huanchengfly.tieba.post.ui.icons.outlined.BrowseGallery
+import com.huanchengfly.tieba.post.ui.icons.rounded.Link
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf

@@ -108,6 +108,15 @@ object AppMemoryManager {
     }
 
     /**
+     * Manual low-pressure trim helper for user-initiated memory cleanup without exposing deprecated trim constants.
+     */
+    @Suppress("DEPRECATION")
+    @JvmStatic
+    fun trimMemoryForLowPressure(context: Context?) {
+        trimMemory(context, ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+    }
+
+    /**
      * Maximum eviction invoked during low-memory callbacks.
      */
     @JvmStatic

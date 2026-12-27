@@ -35,11 +35,13 @@ class P0FixesRegressionTest {
 
     private fun findExportedV42SchemaFile(): File {
         val candidates = listOf(
+            File("../core/database/schemas/com.huanchengfly.tieba.post.database.TiebaDatabase/42.json"),
+            File("core/database/schemas/com.huanchengfly.tieba.post.database.TiebaDatabase/42.json"),
             File("schemas/com.huanchengfly.tieba.post.database.TiebaDatabase/42.json"),
             File("app/schemas/com.huanchengfly.tieba.post.database.TiebaDatabase/42.json"),
         )
         return candidates.firstOrNull { it.isFile }
-            ?: error("Exported Room schema 42.json must exist under app/schemas")
+            ?: error("Exported Room schema 42.json must exist under core/database/schemas")
     }
 
     @Test

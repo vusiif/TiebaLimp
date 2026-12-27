@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.HideSource
-import androidx.compose.material.icons.outlined.VideocamOff
+import com.huanchengfly.tieba.post.ui.icons.outlined.Block
+import com.huanchengfly.tieba.post.ui.icons.outlined.HideSource
+import com.huanchengfly.tieba.post.ui.icons.outlined.VideocamOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color

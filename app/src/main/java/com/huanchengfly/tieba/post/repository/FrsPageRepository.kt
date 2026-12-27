@@ -24,6 +24,55 @@ object FrsPageRepository {
         lastResponse = null
     }
 
+    internal fun buildFrsCacheKey(
+        uid: String?,
+        forumName: String,
+        sortType: Int,
+        goodClassifyId: Int? = null,
+    ): String {
+        val resolvedUid = uid?.takeIf { it.isNotBlank() } ?: "guest"
+        return "${resolvedUid}_frs_${forumName}_${sortType}_${goodClassifyId ?: 0}"
+    }
+
+    internal fun normalizeFrsPageResponse(response: FrsPageResponse): FrsPageResponse {
+        val data = response.data_ ?: throw TiebaUnknownException
+        val userMap = data.user_list.associateBy { it.id }
+        val threadList = data.thread_list
+            .map { threadInfo ->
+                threadInfo.copy(author = userMap[threadInfo.authorId])
+            }
+            .filter { it.ala_info == null } // 去他妈的直播
+        return response.copy(data_ = data.copy(thread_list = threadList))
+    }
+
+    internal fun applyVideoFilter(
+        response: FrsPageResponse,
+        blockVideo: Boolean,
+    ): FrsPageResponse {
+        val data = response.data_ ?: return response
+        if (!blockVideo) return response
+        return response.copy(
+            data_ = data.copy(
+                thread_list = data.thread_list.filter { it.videoInfo == null }
+            )
+        )
+    }
+
+    internal fun normalizeThreadListResponse(
+        response: ThreadListResponse,
+        blockVideo: Boolean,
+    ): ThreadListResponse {
+        val data = response.data_ ?: throw TiebaUnknownException
+        val userMap = data.user_list.associateBy { it.id }
+        val threadList = data.thread_list
+            .map { threadInfo ->
+                threadInfo.copy(author = userMap[threadInfo.authorId])
+            }
+            .filter { !blockVideo || it.videoInfo == null }
+            .filter { it.ala_info == null } // 去他妈的直播
+        return response.copy(data_ = data.copy(thread_list = threadList))
+    }
+
     fun frsPage(
         forumName: String,
         page: Int,
@@ -34,20 +83,10 @@ object FrsPageRepository {
     ): Flow<FrsPageResponse> {
         val hash = "${forumName}_${page}_${loadType}_${sortType}_${goodClassifyId}"
         val baseFlow = TiebaApi.getInstance().frsPage(forumName, page, loadType, sortType, goodClassifyId)
-            .map { response ->
-                val data = response.data_ ?: throw TiebaUnknownException
-                val userMap = data.user_list.associateBy { it.id }
-                val threadList = data.thread_list
-                    .map { threadInfo ->
-                        threadInfo.copy(author = userMap[threadInfo.authorId])
-                    }
-                    .filter { it.ala_info == null } // 去他妈的直播
-                response.copy(data_ = data.copy(thread_list = threadList))
-            }
+            .map(::normalizeFrsPageResponse)
 
         val responseFlow = if (page == 1) {
-            val uid = AccountUtil.getUid()?.takeIf { it.isNotBlank() } ?: "guest"
-            val key = "${uid}_frs_${forumName}_${sortType}_${goodClassifyId ?: 0}"
+            val key = buildFrsCacheKey(AccountUtil.getUid(), forumName, sortType, goodClassifyId)
             SwrCacheManager.flowWithSwr(
                 key = key,
                 fetcher = { baseFlow },
@@ -62,18 +101,7 @@ object FrsPageRepository {
         }
 
         return responseFlow
-            .map { response ->
-                val data = response.data_ ?: return@map response
-                if (!App.INSTANCE.appPreferences.blockVideo) {
-                    response
-                } else {
-                    response.copy(
-                        data_ = data.copy(
-                            thread_list = data.thread_list.filter { it.videoInfo == null }
-                        )
-                    )
-                }
-            }
+            .map { response -> applyVideoFilter(response, App.INSTANCE.appPreferences.blockVideo) }
             .onEach {
                 lastHash = hash
                 lastResponse = it
@@ -90,15 +118,6 @@ object FrsPageRepository {
         TiebaApi.getInstance()
             .threadList(forumId, forumName, page, sortType, threadIds)
             .map { response ->
-                val data = response.data_ ?: throw TiebaUnknownException
-                val userMap = data.user_list.associateBy { it.id }
-                val blockVideo = App.INSTANCE.appPreferences.blockVideo
-                val threadList = data.thread_list
-                    .map { threadInfo ->
-                        threadInfo.copy(author = userMap[threadInfo.authorId])
-                    }
-                    .filter { !blockVideo || it.videoInfo == null }
-                    .filter { it.ala_info == null } // 去他妈的直播
-                response.copy(data_ = data.copy(thread_list = threadList))
+                normalizeThreadListResponse(response, App.INSTANCE.appPreferences.blockVideo)
             }
 }

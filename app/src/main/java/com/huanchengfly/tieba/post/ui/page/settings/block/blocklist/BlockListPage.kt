@@ -1,5 +1,6 @@
 package com.huanchengfly.tieba.post.ui.page.settings.block.blocklist
 
+import android.content.ClipData
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,11 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.onEvent
@@ -64,7 +65,7 @@ fun BlockListPage(
 
     val context = LocalContext.current
     val resources = LocalResources.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val pagerState = rememberPagerState { 2 }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = LocalSnackbarHostState.current
@@ -160,7 +161,9 @@ fun BlockListPage(
                             return@launch
                         }
                         val copied = runCatching {
-                            clipboardManager.setText(AnnotatedString(json))
+                            clipboard.setClipEntry(
+                                ClipEntry(ClipData.newPlainText("TiebaLimp Block Rules", json))
+                            )
                         }.isSuccess
                         if (copied) {
                             snackbarHostState.showSnackbar(
@@ -270,8 +273,10 @@ fun BlockListPage(
                                                 }.getOrDefault("")
                                             }
                                         }
-                                        clipboardManager.setText(AnnotatedString(copyText))
                                         coroutineScope.launch {
+                                            clipboard.setClipEntry(
+                                                ClipEntry(ClipData.newPlainText("TiebaLimp Block Rule", copyText))
+                                            )
                                             snackbarHostState.showSnackbar(resources.getString(R.string.toast_copy_success))
                                         }
                                     })

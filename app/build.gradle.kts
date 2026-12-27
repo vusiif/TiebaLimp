@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.ksp)
-    alias(libs.plugins.wire)
 }
 
 fun loadPropertiesFile(file: File): Properties = Properties().apply {
@@ -43,19 +42,8 @@ val keystorePassword = keystoreProps.getProperty("keystore.password").orEmpty()
 val keystoreKeyAlias = keystoreProps.getProperty("keystore.key.alias").orEmpty()
 val keystoreKeyPassword = keystoreProps.getProperty("keystore.key.password").orEmpty()
 
-wire {
-    sourcePath {
-        srcDir("src/main/protos")
-    }
-
-    kotlin {
-        android = false
-    }
-}
-
 ksp {
     arg("compose-destinations.codeGenPackageName", "com.huanchengfly.tieba.post.ui.page")
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 android {
@@ -126,7 +114,7 @@ android {
         baseline = file("lint-baseline.xml")
     }
     sourceSets {
-        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+        getByName("androidTest").assets.directories.add(rootProject.file("core/database/schemas").absolutePath)
     }
 }
 
@@ -136,10 +124,6 @@ androidComponents {
         val apkFileName = "$buildTypeName-$applicationVersionName($applicationVersionCode).apk"
         variant.outputs.forEach { output ->
             (output as? VariantOutputImpl)?.outputFileName?.set(apkFileName)
-        }
-        val variantNameCapitalized = variant.name.replaceFirstChar { it.uppercase() }
-        tasks.matching { it.name == "ksp${variantNameCapitalized}Kotlin" }.configureEach {
-            dependsOn("generate${variantNameCapitalized}Protos")
         }
     }
 }
@@ -151,8 +135,10 @@ kotlin {
 }
 
 composeCompiler {
-    reportsDestination = layout.buildDirectory.dir("compose_metrics")
-    metricsDestination = layout.buildDirectory.dir("compose_metrics")
+    if (providers.gradleProperty("enableComposeMetrics").map { it.equals("true", ignoreCase = true) }.getOrElse(false)) {
+        reportsDestination = layout.buildDirectory.dir("compose_metrics")
+        metricsDestination = layout.buildDirectory.dir("compose_metrics")
+    }
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_stability_configuration.txt"))
 }
 
@@ -173,7 +159,7 @@ dependencies {
 
     implementation(libs.androidx.navigation.compose)
 
-    implementation(libs.wire.runtime)
+    implementation(project(":core:proto"))
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -197,7 +183,6 @@ dependencies {
     implementation(libs.compose.animationGraphics)
     implementation(libs.compose.material3)
     implementation(libs.compose.materialIconsCore)
-    implementation(libs.compose.materialIconsExtended)
     implementation(libs.compose.ui.util)
 
     // Android Studio Preview support
@@ -247,9 +232,7 @@ dependencies {
     implementation(libs.retrofit2.converter.kotlinx.serialization)
     implementation(libs.retrofit2.converter.wire)
 
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
+    implementation(project(":core:database"))
     androidTestImplementation(libs.androidx.room.testing)
 
     implementation(libs.xx.permissions)

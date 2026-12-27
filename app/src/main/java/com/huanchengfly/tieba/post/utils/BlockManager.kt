@@ -107,8 +107,9 @@ object BlockManager {
         }
         val persistedBlock = normalized.copy(id = insertedId)
         blockList.add(persistedBlock)
-        if (persistedBlock.type == Block.TYPE_REGEX && !persistedBlock.pattern.isNullOrBlank()) {
-            BlockRuleMatcher.evictPattern(persistedBlock.pattern)
+        val persistedPattern = persistedBlock.pattern
+        if (persistedBlock.type == Block.TYPE_REGEX && !persistedPattern.isNullOrBlank()) {
+            BlockRuleMatcher.evictPattern(persistedPattern)
         }
         rulesVersion++
         Result.success(persistedBlock)
@@ -136,8 +137,9 @@ object BlockManager {
         synchronized(lock) {
             val removed = blockList.firstOrNull { it.id == id }
             blockList.removeAll { it.id == id }
-            if (removed?.type == Block.TYPE_REGEX && !removed.pattern.isNullOrBlank()) {
-                BlockRuleMatcher.evictPattern(removed.pattern)
+            val removedPattern = removed?.pattern
+            if (removed?.type == Block.TYPE_REGEX && !removedPattern.isNullOrBlank()) {
+                BlockRuleMatcher.evictPattern(removedPattern)
             }
             rulesVersion++
         }

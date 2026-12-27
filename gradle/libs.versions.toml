@@ -50,7 +50,6 @@ compose-animation = { group = "androidx.compose.animation", name = "animation" }
 compose-animationGraphics = { group = "androidx.compose.animation", name = "animation-graphics" }
 compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 compose-materialIconsCore = { group = "androidx.compose.material", name = "material-icons-core" }
-compose-materialIconsExtended = { group = "androidx.compose.material", name = "material-icons-extended" }
 compose-ui-util = { group = "androidx.compose.ui", name = "ui-util" }
 compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 compose-ui-toolingPreview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
@@ -129,6 +128,8 @@ androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espres
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }

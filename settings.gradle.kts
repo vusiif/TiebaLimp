@@ -41,3 +41,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "TiebaLimp"
 include(":app")
+include(":core:proto")
+include(":core:database")

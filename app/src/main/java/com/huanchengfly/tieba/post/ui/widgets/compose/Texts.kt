@@ -18,8 +18,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.SlowMotionVideo
+import com.huanchengfly.tieba.post.ui.icons.rounded.Link
+import com.huanchengfly.tieba.post.ui.icons.rounded.SlowMotionVideo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment

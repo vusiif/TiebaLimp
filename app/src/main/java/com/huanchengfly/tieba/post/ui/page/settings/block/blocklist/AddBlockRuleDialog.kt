@@ -27,12 +27,14 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.DialogNegativeButton
 import com.huanchengfly.tieba.post.ui.widgets.compose.DialogPositiveButton
 import com.huanchengfly.tieba.post.ui.widgets.compose.DialogScope
 import com.huanchengfly.tieba.post.ui.widgets.compose.DialogState
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
@@ -325,7 +328,9 @@ fun ImportRulesDialog(
     modifier: Modifier = Modifier,
 ) {
     var jsonText by remember { mutableStateOf("") }
-    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(dialogState.show) {
         if (dialogState.show) {
@@ -382,9 +387,15 @@ fun ImportRulesDialog(
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(
                 onClick = {
-                    val clip = clipboardManager.getText()?.text
-                    if (!clip.isNullOrBlank()) {
-                        jsonText = clip
+                    coroutineScope.launch {
+                        val clip = clipboard.getClipEntry()?.clipData
+                            ?.takeIf { it.itemCount > 0 }
+                            ?.getItemAt(0)
+                            ?.coerceToText(context)
+                            ?.toString()
+                        if (!clip.isNullOrBlank()) {
+                            jsonText = clip
+                        }
                     }
                 },
                 modifier = Modifier.align(Alignment.End)

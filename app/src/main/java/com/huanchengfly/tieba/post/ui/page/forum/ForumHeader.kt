@@ -178,11 +178,12 @@ internal fun ForumHeader(
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp),
                     enabled = btnEnabled
                 ) {
+                    val signInUserInfo = forum.sign_in_info?.user_info
                     val text = when {
                         forum.is_like != 1 -> stringResource(id = R.string.button_follow)
-                        forum.sign_in_info?.user_info?.is_sign_in == 1 -> stringResource(
+                        signInUserInfo?.is_sign_in == 1 -> stringResource(
                             id = R.string.button_signed_in,
-                            forum.sign_in_info.user_info.cont_sign_num
+                            signInUserInfo.cont_sign_num
                         )
 
                         else -> stringResource(id = R.string.button_sign_in)

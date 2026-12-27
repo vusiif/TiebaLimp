@@ -65,24 +65,43 @@ val LocalExtendedColors = staticCompositionLocalOf {
 }
 
 
-private val themeColorsCache = java.util.concurrent.ConcurrentHashMap<String, ExtendedColors>()
-private val materialColorsCache = java.util.concurrent.ConcurrentHashMap<String, ColorScheme>()
+private const val MAX_THEME_CACHE_ENTRIES = 32
+private val themeCacheLock = Any()
+private val themeColorsCache = object : LinkedHashMap<String, ExtendedColors>(16, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ExtendedColors>?): Boolean {
+        return size > MAX_THEME_CACHE_ENTRIES
+    }
+}
+private val materialColorsCache = object : LinkedHashMap<Pair<Boolean, ExtendedColors>, ColorScheme>(16, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Boolean, ExtendedColors>, ColorScheme>?): Boolean {
+        return size > MAX_THEME_CACHE_ENTRIES
+    }
+}
 
 fun clearThemeColorsCache() {
-    themeColorsCache.clear()
-    materialColorsCache.clear()
+    synchronized(themeCacheLock) {
+        themeColorsCache.clear()
+        materialColorsCache.clear()
+    }
     clearDynamicTonalPaletteCache()
 }
+
+internal fun materialColorsCacheSize(): Int = synchronized(themeCacheLock) { materialColorsCache.size }
 
 @SuppressLint("ConflictingOnColor")
 fun getColorScheme(
     darkTheme: Boolean,
     extendedColors: ExtendedColors
 ): ColorScheme {
-    val cacheKey = "${extendedColors.theme}:$darkTheme:${extendedColors.primary.value}:${extendedColors.accent.value}:${extendedColors.card.value}:${extendedColors.background.value}"
-    return materialColorsCache.getOrPut(cacheKey) {
-        buildColorScheme(darkTheme, extendedColors)
+    val cacheKey = darkTheme to extendedColors
+    synchronized(themeCacheLock) {
+        materialColorsCache[cacheKey]?.let { return it }
     }
+    val built = buildColorScheme(darkTheme, extendedColors)
+    synchronized(themeCacheLock) {
+        materialColorsCache[cacheKey] = built
+    }
+    return built
 }
 
 @SuppressLint("ConflictingOnColor")
@@ -100,8 +119,8 @@ private fun buildColorScheme(
             onPrimaryContainer = extendedColors.onAccent,
             secondary = secondaryColor,
             onSecondary = extendedColors.onPrimary,
-            secondaryContainer = Color(0xFF3F310A),
-            onSecondaryContainer = extendedColors.onPrimary,
+            secondaryContainer = extendedColors.chip,
+            onSecondaryContainer = extendedColors.onChip,
             background = extendedColors.background,
             onBackground = extendedColors.text,
             surface = extendedColors.card,
@@ -112,7 +131,15 @@ private fun buildColorScheme(
             surfaceContainerLow = extendedColors.card,
             surfaceContainer = extendedColors.card,
             surfaceContainerHigh = extendedColors.floorCard,
-            surfaceContainerHighest = extendedColors.floorCard,
+            surfaceContainerHighest = extendedColors.chip,
+            inverseSurface = extendedColors.text,
+            inverseOnSurface = extendedColors.background,
+            inversePrimary = primaryColor,
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF93000A),
+            onErrorContainer = Color(0xFFFFDAD6),
+            scrim = Color.Black,
             outline = extendedColors.textDisabled,
             outlineVariant = extendedColors.divider,
         )
@@ -136,7 +163,15 @@ private fun buildColorScheme(
             surfaceContainerLow = extendedColors.card,
             surfaceContainer = extendedColors.card,
             surfaceContainerHigh = extendedColors.floorCard,
-            surfaceContainerHighest = extendedColors.floorCard,
+            surfaceContainerHighest = extendedColors.chip,
+            inverseSurface = extendedColors.text,
+            inverseOnSurface = extendedColors.background,
+            inversePrimary = primaryColor,
+            error = Color(0xFFBA1A1A),
+            onError = Color.White,
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            scrim = Color.Black,
             outline = extendedColors.textDisabled,
             outlineVariant = extendedColors.divider,
         )
@@ -238,7 +273,7 @@ private fun getDynamicOnTopBarSurfaceColor(
     }
 }
 
-private fun getLightDynamicColor(
+internal fun getLightDynamicColor(
     tonalPalette: TonalPalette,
     topBarUsePrimaryColor: Boolean = false,
 ): ExtendedColors {
@@ -261,21 +296,21 @@ private fun getLightDynamicColor(
         text = tonalPalette.neutralVariant10,
         textSecondary = tonalPalette.neutralVariant40,
         textDisabled = tonalPalette.neutralVariant70,
-        background = tonalPalette.neutralVariant99,
-        chip = tonalPalette.neutralVariant95,
-        onChip = tonalPalette.neutralVariant40,
+        background = tonalPalette.neutralVariant95,
+        chip = tonalPalette.neutralVariant90,
+        onChip = tonalPalette.neutralVariant30,
         unselected = tonalPalette.neutralVariant60,
         card = tonalPalette.neutralVariant99,
         floorCard = tonalPalette.neutralVariant95,
-        divider = tonalPalette.neutralVariant95,
-        shadow = tonalPalette.neutralVariant90,
+        divider = tonalPalette.neutralVariant90,
+        shadow = tonalPalette.neutralVariant80,
         indicator = tonalPalette.neutralVariant95,
-        windowBackground = tonalPalette.neutralVariant99,
+        windowBackground = tonalPalette.neutralVariant95,
         placeholder = tonalPalette.neutralVariant100,
     )
 }
 
-private fun getDarkDynamicColor(tonalPalette: TonalPalette): ExtendedColors {
+internal fun getDarkDynamicColor(tonalPalette: TonalPalette): ExtendedColors {
     return ExtendedColors(
         theme = "dynamic",
         isNightMode = true,
@@ -296,20 +331,20 @@ private fun getDarkDynamicColor(tonalPalette: TonalPalette): ExtendedColors {
         textSecondary = tonalPalette.neutralVariant70,
         textDisabled = tonalPalette.neutralVariant50,
         background = tonalPalette.neutralVariant10,
-        chip = tonalPalette.neutralVariant20,
-        onChip = tonalPalette.neutralVariant60,
+        chip = tonalPalette.neutralVariant30,
+        onChip = tonalPalette.neutralVariant80,
         unselected = tonalPalette.neutralVariant40,
         card = tonalPalette.neutralVariant20,
-        floorCard = tonalPalette.neutralVariant20,
-        divider = tonalPalette.neutralVariant20,
-        shadow = tonalPalette.neutralVariant20,
-        indicator = tonalPalette.neutralVariant10,
+        floorCard = tonalPalette.neutralVariant30,
+        divider = tonalPalette.neutralVariant40,
+        shadow = tonalPalette.neutralVariant0,
+        indicator = tonalPalette.neutralVariant20,
         windowBackground = tonalPalette.neutralVariant10,
         placeholder = tonalPalette.neutralVariant50,
     )
 }
 
-private fun getBlackDarkDynamicColor(tonalPalette: TonalPalette): ExtendedColors {
+internal fun getBlackDarkDynamicColor(tonalPalette: TonalPalette): ExtendedColors {
     return ExtendedColors(
         theme = "dynamic",
         isNightMode = true,
@@ -330,13 +365,13 @@ private fun getBlackDarkDynamicColor(tonalPalette: TonalPalette): ExtendedColors
         textSecondary = tonalPalette.neutralVariant70,
         textDisabled = tonalPalette.neutralVariant50,
         background = tonalPalette.neutralVariant0,
-        chip = tonalPalette.neutralVariant10,
-        onChip = tonalPalette.neutralVariant50,
+        chip = tonalPalette.neutralVariant20,
+        onChip = tonalPalette.neutralVariant80,
         unselected = tonalPalette.neutralVariant40,
         card = tonalPalette.neutralVariant10,
-        floorCard = tonalPalette.neutralVariant10,
-        divider = tonalPalette.neutralVariant10,
-        shadow = tonalPalette.neutralVariant10,
+        floorCard = tonalPalette.neutralVariant20,
+        divider = tonalPalette.neutralVariant30,
+        shadow = tonalPalette.neutralVariant0,
         indicator = tonalPalette.neutralVariant10,
         windowBackground = tonalPalette.neutralVariant0,
         placeholder = tonalPalette.neutralVariant50,
@@ -349,9 +384,14 @@ private fun getThemeColorForTheme(context: android.content.Context, theme: Strin
     val isToolbarPrimaryColor = context.appPreferences.toolbarPrimaryColor
     if (!isCustom) {
         val cacheKey = "$nowTheme:toolbarPrimary=$isToolbarPrimaryColor"
-        return themeColorsCache.getOrPut(cacheKey) {
-            buildThemeColorForTheme(context, nowTheme)
+        synchronized(themeCacheLock) {
+            themeColorsCache[cacheKey]?.let { return it }
         }
+        val built = buildThemeColorForTheme(context, nowTheme)
+        synchronized(themeCacheLock) {
+            themeColorsCache[cacheKey] = built
+        }
+        return built
     }
     return buildThemeColorForTheme(context, nowTheme)
 }
@@ -497,9 +537,14 @@ private fun getCachedDynamicColors(
     isToolbarPrimaryColor: Boolean,
 ): ExtendedColors {
     val cacheKey = "dynamic:$theme:toolbarPrimary=$isToolbarPrimaryColor"
-    return themeColorsCache.getOrPut(cacheKey) {
-        getDynamicColor(theme, dynamicTonalPalette(context), isToolbarPrimaryColor)
+    synchronized(themeCacheLock) {
+        themeColorsCache[cacheKey]?.let { return it }
     }
+    val built = getDynamicColor(theme, dynamicTonalPalette(context), isToolbarPrimaryColor)
+    synchronized(themeCacheLock) {
+        themeColorsCache[cacheKey] = built
+    }
+    return built
 }
 
 @Composable

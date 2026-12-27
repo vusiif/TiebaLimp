@@ -37,13 +37,13 @@ import com.huanchengfly.tieba.post.api.models.protos.topicList.NewTopicList
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.getOrNull
 import com.huanchengfly.tieba.post.arch.pageViewModel
+import com.huanchengfly.tieba.post.ui.common.theme.compose.BadgeHotBackground
+import com.huanchengfly.tieba.post.ui.common.theme.compose.BadgeNewBackground
+import com.huanchengfly.tieba.post.ui.common.theme.compose.BadgeRank3Background
 import com.huanchengfly.tieba.post.ui.common.theme.compose.BebasFontFamily
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
-import com.huanchengfly.tieba.post.ui.common.theme.compose.OrangeA700
-import com.huanchengfly.tieba.post.ui.common.theme.compose.RedA700
 import com.huanchengfly.tieba.post.ui.common.theme.compose.Shapes
 import com.huanchengfly.tieba.post.ui.common.theme.compose.White
-import com.huanchengfly.tieba.post.ui.common.theme.compose.Yellow
 import com.huanchengfly.tieba.post.ui.common.theme.compose.pullRefreshIndicator
 import com.huanchengfly.tieba.post.ui.page.destinations.HotTopicDetailPageDestination
 import com.huanchengfly.tieba.post.ui.widgets.compose.BackNavigationIcon
@@ -94,14 +94,14 @@ private fun TopicImage(
             text = "${index + 1}",
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.background,
+            color = if (index < 3) White else MaterialTheme.colorScheme.background,
             fontFamily = BebasFontFamily,
             modifier = Modifier
                 .background(
                     when (index) {
-                        0 -> RedA700
-                        1 -> OrangeA700
-                        2 -> Yellow
+                        0 -> BadgeHotBackground
+                        1 -> BadgeNewBackground
+                        2 -> BadgeRank3Background
                         else -> MaterialTheme.colorScheme.onBackground.copy(0.74f)
                     }
                 )
@@ -128,7 +128,7 @@ private fun TopicBody(
                     color = White,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .background(RedA700)
+                        .background(BadgeHotBackground)
                         .padding(vertical = 2.dp, horizontal = 4.dp)
                 )
 
@@ -138,7 +138,7 @@ private fun TopicBody(
                     color = White,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .background(OrangeA700)
+                        .background(BadgeNewBackground)
                         .padding(vertical = 2.dp, horizontal = 4.dp)
                 )
             }

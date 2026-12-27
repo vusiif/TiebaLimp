@@ -146,21 +146,7 @@ private fun ViewPhoto(
             zoomState = zoomState,
         )
         if (showProgress) {
-            Box(
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    progress = progress,
-                    color = ExtendedTheme.colors.accent,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(
-                    text = "${(progress * 100).roundToInt()}%",
-                    color = ExtendedTheme.colors.accent,
-                    fontSize = 12.sp
-                )
-            }
+            PhotoLoadProgressOverlay(progressProvider = { progress })
         }
         AnimatedVisibility(
             visible = isError,
@@ -196,6 +182,33 @@ private fun ViewPhoto(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PhotoLoadProgressOverlay(progressProvider: () -> Float) {
+    Box(contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            progress = progressProvider,
+            color = ExtendedTheme.colors.accent,
+            strokeWidth = 2.dp,
+            modifier = Modifier.size(48.dp)
+        )
+        Text(
+            text = "${(progressProvider() * 100).roundToInt()}%",
+            color = ExtendedTheme.colors.accent,
+            fontSize = 12.sp
+        )
+    }
+}
+
+internal fun buildUniquePhotoPagerKeys(items: List<PhotoViewItem>): List<String> {
+    val seen = HashMap<String, Int>(items.size)
+    return items.map { item ->
+        val base = "${item.picId}_${item.postId}_${item.overallIndex}"
+        val count = seen[base] ?: 0
+        seen[base] = count + 1
+        if (count == 0) base else "$base#$count"
     }
 }
 
@@ -275,8 +288,14 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
                     }
                 }
 
-                LaunchedEffect(initialIndex) {
-                    if (pagerState.currentPage != initialIndex) pagerState.scrollToPage(initialIndex)
+                val pageKeys = remember(items) { buildUniquePhotoPagerKeys(items) }
+
+                LaunchedEffect(uiState.prependVersion) {
+                    if (uiState.prependVersion > 0 && uiState.prependCount > 0) {
+                        val target = (pagerState.currentPage + uiState.prependCount)
+                            .coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+                        pagerState.scrollToPage(target)
+                    }
                 }
 
                 LaunchedEffect(pagerState.currentPage, items) {
@@ -320,7 +339,7 @@ class PhotoViewActivity : BaseComposeActivityWithParcelable<PhotoViewData>() {
                 Box(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
-                        key = { "${items[it].picId}_${items[it].postId}" },
+                        key = { pageKeys[it] },
                         beyondViewportPageCount = 1,
                     ) {
                         val item = items[it]

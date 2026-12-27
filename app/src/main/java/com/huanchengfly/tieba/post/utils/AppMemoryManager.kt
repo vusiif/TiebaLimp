@@ -8,10 +8,12 @@ import com.github.panpf.sketch.SingletonSketch
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.AppThemeDelegate
 import com.huanchengfly.tieba.post.api.retrofit.TiebaDns
+import com.huanchengfly.tieba.post.components.ThreadInfoSerializer
 import com.huanchengfly.tieba.post.repository.FrsPageRepository
 import com.huanchengfly.tieba.post.ui.common.theme.compose.clearThemeColorsCache
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadScrollAnchorRegistry
 import com.huanchengfly.tieba.post.ui.page.webview.WebResourceInterceptor
+import com.huanchengfly.tieba.post.ui.widgets.VoicePlayerView
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.MediaPlaybackCoordinator
 
 /**
@@ -77,6 +79,7 @@ object AppMemoryManager {
                     trimImageCaches(context, level)
                     purgeTransientCaches()
                     runCatching { MediaPlaybackCoordinator.pauseAll() }
+                    runCatching { VoicePlayerView.Manager.release() }
                 }
                 TrimAction.BACKGROUND -> {
                     // UI moved to background (TRIM_MEMORY_UI_HIDDEN or TRIM_MEMORY_BACKGROUND):
@@ -85,6 +88,7 @@ object AppMemoryManager {
                     trimImageCaches(context, level)
                     purgeTransientCaches()
                     runCatching { MediaPlaybackCoordinator.pauseAll() }
+                    runCatching { VoicePlayerView.Manager.release() }
                     runCatching {
                         AppDatabaseManager.scheduleCheckpoint(
                             delayMillis = 0L,
@@ -156,12 +160,14 @@ object AppMemoryManager {
         runCatching { SwrCacheManager.clearMemoryCache() }
         runCatching { DraftHelper.clearMemoryCache() }
         runCatching { ImagePreloader.clearCache() }
+        runCatching { ThreadInfoSerializer.clearCache() }
     }
 
     private fun purgeAllCaches(context: Context) {
         runCatching { SingletonSketch.get(context).memoryCache.clear() }
         purgeTransientCaches()
         runCatching { MediaPlaybackCoordinator.releaseAll() }
+        runCatching { VoicePlayerView.Manager.release() }
         runCatching { AppThemeDelegate.clearCache() }
         runCatching { clearThemeColorsCache() }
         runCatching { App.translucentBackground = null }

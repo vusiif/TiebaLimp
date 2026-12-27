@@ -265,7 +265,9 @@ sealed interface PhotoViewPartialChange : PartialChange<PhotoViewUiState> {
                         data = merged,
                         hasPrev = hasPrev,
                         isLoading = false,
-                        initialIndex = newIndex
+                        initialIndex = newIndex,
+                        prependCount = newPrefix.size,
+                        prependVersion = if (newPrefix.isNotEmpty()) oldState.prependVersion + 1 else oldState.prependVersion,
                     )
                 }
 
@@ -327,6 +329,8 @@ data class PhotoViewUiState(
     val hasPrev: Boolean = false,
     val initialIndex: Int = 0,
     val loadPicPageData: LoadPicPageData? = null,
+    val prependCount: Int = 0,
+    val prependVersion: Int = 0,
 ) : UiState
 
 sealed interface PhotoViewUiEvent : UiEvent

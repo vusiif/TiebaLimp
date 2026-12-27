@@ -64,7 +64,8 @@ class ThemeOptimizationTest {
         // 3. Dark theme lookup produces a distinct cached dark ColorScheme
         val darkScheme1 = getColorScheme(darkTheme = true, extendedColors = testColors)
         assertNotNull(darkScheme1)
-        assertNotEquals(scheme1.secondaryContainer, darkScheme1.secondaryContainer)
+        assertNotEquals(scheme1, darkScheme1)
+        assertNotEquals(scheme1.error, darkScheme1.error)
 
         val darkScheme2 = getColorScheme(darkTheme = true, extendedColors = testColors)
         assertSame(darkScheme1, darkScheme2)

@@ -240,9 +240,14 @@ internal class DefaultVideoPlayerController(
     init {
         MediaPlaybackCoordinator.register(this)
         if (initialState.isPlaying) {
+            MediaPlaybackCoordinator.requestPlayback(this)
             exoPlayer.playWhenReady = true
         }
+        startPreviewSeekJob()
+    }
 
+    private fun startPreviewSeekJob() {
+        if (previewSeekJob?.isActive == true) return
         previewSeekJob = coroutineScope.launch {
             previewSeekDebouncer.collect { position ->
                 if (!released.get()) {
@@ -252,12 +257,22 @@ internal class DefaultVideoPlayerController(
         }
     }
 
+    private fun releasePreviewPlayer() {
+        _previewExoPlayer?.release()
+        _previewExoPlayer = null
+        isPreviewPrepared = false
+    }
+
     fun initialize() {
-        if (released.get()) return
+        released.set(false)
+        startPreviewSeekJob()
         Log.i("VideoPlayerController", "$this initialize")
         MediaPlaybackCoordinator.register(this)
         val currentState = _state.value
         if (currentState.startedPlay || currentState.isPlaying) {
+            if (currentState.isPlaying) {
+                MediaPlaybackCoordinator.requestPlayback(this)
+            }
             exoPlayer.playWhenReady = currentState.isPlaying
             initialStateRunner = {
                 if (!released.get()) {
@@ -341,6 +356,8 @@ internal class DefaultVideoPlayerController(
     override fun setSource(source: VideoPlayerSource) {
         if (released.get()) return
         this.source = source
+        isPrepared = false
+        isPreviewPrepared = false
         if (playerView == null || (!_state.value.startedPlay && !_state.value.isPlaying)) {
             waitPlayerViewToPrepare.set(true)
         } else {
@@ -388,6 +405,9 @@ internal class DefaultVideoPlayerController(
 
     fun setDraggingProgress(draggingProgress: DraggingProgress?) {
         _state.set { copy(draggingProgress = draggingProgress) }
+        if (draggingProgress == null) {
+            releasePreviewPlayer()
+        }
     }
 
     fun setQuickSeekAction(quickSeekAction: QuickSeekAction) {
@@ -481,8 +501,10 @@ internal class DefaultVideoPlayerController(
 
     override fun reset() {
         if (released.get()) return
+        stopPositionUpdates()
         _exoPlayer?.stop()
-        _previewExoPlayer?.stop()
+        releasePreviewPlayer()
+        isPrepared = false
     }
 
     override fun release() {
@@ -499,17 +521,14 @@ internal class DefaultVideoPlayerController(
                 _state.set { copy(isFullScreen = false) }
                 fullScreenModeChangedListener?.onFullScreenModeChanged(false)
             }
-            fullScreenModeChangedListener = null
             initialStateRunner = null
             playerView?.player = null
             playerView = null
             _exoPlayer?.removeListener(playerListener)
             _exoPlayer?.release()
-            _previewExoPlayer?.release()
+            releasePreviewPlayer()
             _exoPlayer = null
-            _previewExoPlayer = null
             isPrepared = false
-            isPreviewPrepared = false
         }
     }
 
@@ -521,8 +540,9 @@ internal class DefaultVideoPlayerController(
         if (released.get()) return
         val listener = fullScreenModeChangedListener
         require(listener != null) { "Full screen mode is not supported" }
-        listener.onFullScreenModeChanged(!currentState { it.isFullScreen })
-        _state.set { copy(isFullScreen = !isFullScreen) }
+        val nextFullScreen = !currentState { it.isFullScreen }
+        _state.set { copy(isFullScreen = nextFullScreen) }
+        listener.onFullScreenModeChanged(nextFullScreen)
     }
 }
 

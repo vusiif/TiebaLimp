@@ -103,7 +103,8 @@ object StringToBooleanSerializer : KSerializer<Boolean> {
 }
 
 object MediaListSerializer : KSerializer<List<ForumPageBean.MediaInfoBean>> {
-    private val delegate = ListSerializer(ForumPageBean.MediaInfoBean.serializer())
+    private val itemSerializer = ForumPageBean.MediaInfoBean.serializer()
+    private val delegate = ListSerializer(itemSerializer)
     override val descriptor: SerialDescriptor = delegate.descriptor
 
     override fun deserialize(decoder: Decoder): List<ForumPageBean.MediaInfoBean> {
@@ -115,17 +116,7 @@ object MediaListSerializer : KSerializer<List<ForumPageBean.MediaInfoBean>> {
             if (item !is JsonObject) continue
             val type = item["type"].asNullableString()
             if (type == "3") {
-                result.add(
-                    ForumPageBean.MediaInfoBean(
-                        type = type,
-                        bigPic = item["big_pic"].asNullableString(),
-                        originPic = item["origin_pic"].asNullableString(),
-                        srcPic = item["src_pic"].asNullableString(),
-                        postId = item["post_id"].asNullableString(),
-                        isLongPic = item["is_long_pic"].asNullableString(),
-                        showOriginalBtn = item["show_original_btn"].asNullableString(),
-                    )
-                )
+                result.add(jsonDecoder.json.decodeFromJsonElement(itemSerializer, item))
             }
         }
         return result
@@ -170,7 +161,8 @@ object ForumExactMatchSerializer : KSerializer<SearchForumBean.ForumInfoBean?> {
 }
 
 object ForumFuzzyMatchSerializer : KSerializer<List<SearchForumBean.ForumInfoBean>> {
-    private val delegate = ListSerializer(SearchForumBean.ForumInfoBean.serializer())
+    private val itemSerializer = SearchForumBean.ForumInfoBean.serializer()
+    private val delegate = ListSerializer(itemSerializer)
     override val descriptor: SerialDescriptor = delegate.descriptor
 
     override fun deserialize(decoder: Decoder): List<SearchForumBean.ForumInfoBean> {
@@ -182,15 +174,7 @@ object ForumFuzzyMatchSerializer : KSerializer<List<SearchForumBean.ForumInfoBea
             else -> emptyList()
         }
         return objects.map { obj ->
-            SearchForumBean.ForumInfoBean(
-                forumId = obj["forum_id"].asNullableLong(),
-                forumName = obj["forum_name"].asNullableString(),
-                forumNameShow = obj["forum_name_show"].asNullableString(),
-                avatar = obj["avatar"].asNullableString(),
-                postNum = obj["post_num"].asNullableString() ?: "0",
-                concernNum = obj["concern_num"].asNullableString() ?: "0",
-                hasConcerned = obj["has_concerned"].asNullableInt() ?: 0,
-            )
+            jsonDecoder.json.decodeFromJsonElement(itemSerializer, obj)
         }
     }
 
@@ -217,7 +201,8 @@ object UserExactMatchSerializer : KSerializer<SearchUserBean.UserBean?> {
 }
 
 object UserFuzzyMatchSerializer : KSerializer<List<SearchUserBean.UserBean>> {
-    private val delegate = ListSerializer(SearchUserBean.UserBean.serializer())
+    private val itemSerializer = SearchUserBean.UserBean.serializer()
+    private val delegate = ListSerializer(itemSerializer)
     override val descriptor: SerialDescriptor = delegate.descriptor
 
     override fun deserialize(decoder: Decoder): List<SearchUserBean.UserBean> {
@@ -229,16 +214,7 @@ object UserFuzzyMatchSerializer : KSerializer<List<SearchUserBean.UserBean>> {
             else -> emptyList()
         }
         return objects.map { obj ->
-            SearchUserBean.UserBean(
-                id = obj["id"].asNullableString(),
-                intro = obj["intro"].asNullableString(),
-                userNickname = obj["user_nickname"].asNullableString(),
-                showNickname = obj["show_nickname"].asNullableString(),
-                name = obj["name"].asNullableString(),
-                portrait = obj["portrait"].asNullableString(),
-                fansNum = obj["fans_num"].asNullableString(),
-                hasConcerned = obj["has_concerned"].asNullableInt() ?: 0,
-            )
+            jsonDecoder.json.decodeFromJsonElement(itemSerializer, obj)
         }
     }
 

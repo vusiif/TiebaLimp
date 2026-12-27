@@ -45,11 +45,16 @@ import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.onGlobalEvent
 import com.huanchengfly.tieba.post.arch.pageViewModel
 import com.huanchengfly.tieba.post.ui.common.theme.compose.BebasFontFamily
+import com.huanchengfly.tieba.post.ui.common.theme.compose.BadgeHotBackground
+import com.huanchengfly.tieba.post.ui.common.theme.compose.BadgeNewBackground
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
-import com.huanchengfly.tieba.post.ui.common.theme.compose.OrangeA700
-import com.huanchengfly.tieba.post.ui.common.theme.compose.RedA700
+import com.huanchengfly.tieba.post.ui.common.theme.compose.RankGoldDark
+import com.huanchengfly.tieba.post.ui.common.theme.compose.RankGoldLight
+import com.huanchengfly.tieba.post.ui.common.theme.compose.RankOrangeDark
+import com.huanchengfly.tieba.post.ui.common.theme.compose.RankOrangeLight
+import com.huanchengfly.tieba.post.ui.common.theme.compose.RankRedDark
+import com.huanchengfly.tieba.post.ui.common.theme.compose.RankRedLight
 import com.huanchengfly.tieba.post.ui.common.theme.compose.White
-import com.huanchengfly.tieba.post.ui.common.theme.compose.Yellow
 import com.huanchengfly.tieba.post.ui.common.theme.compose.pullRefreshIndicator
 import com.huanchengfly.tieba.post.ui.page.LocalNavigator
 import com.huanchengfly.tieba.post.ui.page.destinations.ForumPageDestination
@@ -213,13 +218,14 @@ fun HotPage(
                                         }
                                         .padding(vertical = 8.dp)
                                 ) {
+                                    val isNight = ExtendedTheme.colors.isNightMode
                                     Text(
                                         text = "${index + 1}",
                                         fontWeight = FontWeight.Bold,
                                         color = when (index) {
-                                            0 -> RedA700
-                                            1 -> OrangeA700
-                                            2 -> Yellow
+                                            0 -> if (isNight) RankRedDark else RankRedLight
+                                            1 -> if (isNight) RankOrangeDark else RankOrangeLight
+                                            2 -> if (isNight) RankGoldDark else RankGoldLight
                                             else -> MaterialTheme.colorScheme.onBackground.copy(
                                                 0.74f
                                             )
@@ -240,7 +246,7 @@ fun HotPage(
                                             color = White,
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(4.dp))
-                                                .background(RedA700)
+                                                .background(BadgeHotBackground)
                                                 .padding(vertical = 2.dp, horizontal = 4.dp)
                                         )
 
@@ -250,7 +256,7 @@ fun HotPage(
                                             color = White,
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(4.dp))
-                                                .background(OrangeA700)
+                                                .background(BadgeNewBackground)
                                                 .padding(vertical = 2.dp, horizontal = 4.dp)
                                         )
                                     }
@@ -385,10 +391,11 @@ fun HotPage(
                                     horizontalAlignment = Alignment.End,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
+                                    val isNight = ExtendedTheme.colors.isNightMode
                                     val color = when (index) {
-                                        0 -> RedA700
-                                        1 -> OrangeA700
-                                        2 -> Yellow
+                                        0 -> if (isNight) RankRedDark else RankRedLight
+                                        1 -> if (isNight) RankOrangeDark else RankOrangeLight
+                                        2 -> if (isNight) RankGoldDark else RankGoldLight
                                         else -> MaterialTheme.colorScheme.onBackground.copy(
                                             0.74f
                                         )

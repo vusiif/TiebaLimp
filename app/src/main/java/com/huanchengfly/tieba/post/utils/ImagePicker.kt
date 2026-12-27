@@ -5,18 +5,62 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.ext.SdkExtensions.getExtensionVersion
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.savedstate.SavedStateRegistry
 import com.huanchengfly.tieba.post.App
 
-fun AppCompatActivity.registerPickMediasLauncher(callback: (PickMediasResult) -> Unit): ActivityResultLauncher<PickMediasRequest> {
-    return registerForActivityResult(
-        PickMediasContract
-    ) {
+/**
+ * State storage for pending [PickMediasContract] request metadata across process death.
+ */
+internal interface PendingPickStateStore {
+    var requestId: String?
+    var maxItems: Int
+}
+
+internal class InMemoryPendingPickStateStore : PendingPickStateStore {
+    override var requestId: String? = null
+    override var maxItems: Int = 1
+}
+
+private class SavedStatePendingPickStore(
+    registry: SavedStateRegistry,
+    key: String,
+) : PendingPickStateStore {
+    override var requestId: String? = null
+    override var maxItems: Int = 1
+
+    init {
+        registry.consumeRestoredStateForKey(key)?.let { restored ->
+            requestId = restored.getString(KEY_REQUEST_ID)
+            maxItems = restored.getInt(KEY_MAX_ITEMS, 1).coerceAtLeast(1)
+        }
+        registry.registerSavedStateProvider(key) {
+            Bundle().apply {
+                putString(KEY_REQUEST_ID, requestId)
+                putInt(KEY_MAX_ITEMS, maxItems)
+            }
+        }
+    }
+
+    private companion object {
+        const val KEY_REQUEST_ID = "request_id"
+        const val KEY_MAX_ITEMS = "max_items"
+    }
+}
+
+fun AppCompatActivity.registerPickMediasLauncher(
+    stateKey: String = "tieba_pick_medias_${this::class.java.name}",
+    callback: (PickMediasResult) -> Unit,
+): ActivityResultLauncher<PickMediasRequest> {
+    val store = SavedStatePendingPickStore(savedStateRegistry, stateKey)
+    val contract = PickMediasContract(store)
+    return registerForActivityResult(contract) {
         callback(it)
     }
 }
@@ -95,20 +139,22 @@ data class PickMediasResult(
     val uris: List<Uri>
 )
 
-object PickMediasContract : ActivityResultContract<PickMediasRequest, PickMediasResult>() {
-    private var curRequestId: String? = null
-    private var curMaxItems: Int = 1
+class PickMediasContract internal constructor(
+    private val stateStore: PendingPickStateStore = InMemoryPendingPickStateStore(),
+    private val usePhotoPickerProvider: () -> Boolean = ::shouldUsePhotoPicker,
+) : ActivityResultContract<PickMediasRequest, PickMediasResult>() {
 
     val hasCurrentRequest: Boolean
-        get() = curRequestId != null
+        get() = stateStore.requestId != null
 
     override fun createIntent(context: Context, input: PickMediasRequest): Intent {
-        curRequestId = input.id
-        curMaxItems = input.maxItems.coerceAtLeast(1)
-        if (shouldUsePhotoPicker()) {
+        val safeMaxItems = input.maxItems.coerceAtLeast(1)
+        stateStore.requestId = input.id
+        stateStore.maxItems = safeMaxItems
+        if (usePhotoPickerProvider()) {
             val visualRequest = PickVisualMediaRequest(PickMediasRequest.toVisualMediaType(input.mediaType))
-            return if (curMaxItems > 1) {
-                ActivityResultContracts.PickMultipleVisualMedia(curMaxItems).createIntent(context, visualRequest)
+            return if (safeMaxItems > 1) {
+                ActivityResultContracts.PickMultipleVisualMedia(safeMaxItems).createIntent(context, visualRequest)
             } else {
                 ActivityResultContracts.PickVisualMedia().createIntent(context, visualRequest)
             }
@@ -122,17 +168,17 @@ object PickMediasContract : ActivityResultContract<PickMediasRequest, PickMedias
                 type = "*/*"
                 putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
             }
-            if (curMaxItems > 1) {
+            if (safeMaxItems > 1) {
                 putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             }
         }
     }
 
     override fun parseResult(resultCode: Int, intent: Intent?): PickMediasResult {
-        val id = curRequestId.orEmpty()
-        val maxItems = curMaxItems
-        curRequestId = null
-        curMaxItems = 1
+        val id = stateStore.requestId.orEmpty()
+        val maxItems = stateStore.maxItems.coerceAtLeast(1)
+        stateStore.requestId = null
+        stateStore.maxItems = 1
         if (resultCode != Activity.RESULT_OK || intent == null) {
             return PickMediasResult(id, emptyList())
         }

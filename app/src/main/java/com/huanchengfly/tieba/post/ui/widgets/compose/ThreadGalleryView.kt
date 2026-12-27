@@ -179,6 +179,8 @@ fun ThreadGalleryView(
         wasLoading = isLoadingMore
 
         if (images.size < lastObservedCount) {
+            consecutiveEmptyLoads = 0
+            autoLoadPaused = false
             lastObservedCount = images.size
         }
 
@@ -338,7 +340,6 @@ fun ThreadGalleryView(
                                 onClick = {
                                     consecutiveEmptyLoads = 0
                                     autoLoadPaused = false
-                                    currentOnLoadMore()
                                 },
                                 shape = RoundedCornerShape(50),
                             ) {

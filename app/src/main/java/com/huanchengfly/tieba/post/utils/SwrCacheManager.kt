@@ -7,6 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -29,6 +30,7 @@ object SwrCacheManager {
     const val DEFAULT_STALE_TOLERATE_MILLIS: Long = 7 * 24 * 60 * 60 * 1000L // 7 days stale tolerance
     const val MAX_DISK_CACHE_BYTES: Long = 32L * 1024 * 1024 // 32 MB L2 disk cache cap
     const val MAX_DISK_CACHE_FILES: Int = 256
+    internal const val MAX_MEMORY_BYTES: Long = 4L * 1024 * 1024 // 4 MB L1 memory budget
     private const val DISK_QUOTA_CHECK_INTERVAL_MILLIS: Long = 30_000L
     private const val MAX_MEMORY_ENTRIES = 64
     private const val MAGIC_HEADER: Int = 0x53575231 // 'SWR1'
@@ -48,6 +50,7 @@ object SwrCacheManager {
         val data: T,
         val createTimestamp: Long,
         val ttlMillis: Long,
+        val sizeBytes: Long = 0L,
     ) {
         val isStale: Boolean
             get() = (System.currentTimeMillis() - createTimestamp) > ttlMillis
@@ -62,14 +65,30 @@ object SwrCacheManager {
         val ttlMillis: Long,
     )
 
-    // L1 LRU Memory Cache
-    private val memoryCache: MutableMap<String, CacheEntry<*>> = Collections.synchronizedMap(
-        object : LinkedHashMap<String, CacheEntry<*>>(32, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CacheEntry<*>>?): Boolean {
-                return size > MAX_MEMORY_ENTRIES
+    // L1 LRU Memory Cache bounded by both entry count and serialized byte size
+    private val memoryCacheLock = Any()
+    private var memoryCacheBytes: Long = 0L
+    private val memoryCache = LinkedHashMap<String, CacheEntry<*>>(32, 0.75f, true)
+
+    private fun putMemoryEntry(key: String, entry: CacheEntry<*>) {
+        synchronized(memoryCacheLock) {
+            val previous = memoryCache.put(key, entry)
+            if (previous != null) {
+                memoryCacheBytes = (memoryCacheBytes - previous.sizeBytes).coerceAtLeast(0L)
+            }
+            memoryCacheBytes += entry.sizeBytes.coerceAtLeast(0L)
+            val iterator = memoryCache.entries.iterator()
+            while (iterator.hasNext() && (memoryCache.size > MAX_MEMORY_ENTRIES || memoryCacheBytes > MAX_MEMORY_BYTES)) {
+                val eldest = iterator.next()
+                if (memoryCache.size == 1) break
+                iterator.remove()
+                memoryCacheBytes = (memoryCacheBytes - eldest.value.sizeBytes).coerceAtLeast(0L)
             }
         }
-    )
+    }
+
+    internal fun currentMemoryCacheBytes(): Long = synchronized(memoryCacheLock) { memoryCacheBytes }
+    internal fun currentMemoryCacheSize(): Int = synchronized(memoryCacheLock) { memoryCache.size }
 
     @Volatile
     private var customBaseDir: File? = null
@@ -107,27 +126,27 @@ object SwrCacheManager {
         ttlMillis: Long = DEFAULT_TTL_MILLIS,
         timestamp: Long = System.currentTimeMillis()
     ) {
-        val entry = CacheEntry(data, timestamp, ttlMillis)
         val file = getCacheFile(key)
         if (file == null) {
-            memoryCache[key] = entry
+            val sizeBytes = runCatching { serializer(data).size.toLong() }.getOrDefault(0L)
+            putMemoryEntry(key, CacheEntry(data, timestamp, ttlMillis, sizeBytes))
             return
         }
         val lock = lockForFile(file)
         synchronized(lock) {
-            memoryCache[key] = entry
-            runCatching {
-                val bytes = serializer(data)
-                writeToDiskLocked(file, bytes, timestamp, ttlMillis)
-            }.onFailure {
-                Log.w(TAG, "Failed to persist SWR cache entry to disk for key: $key", it)
+            val bytes = runCatching { serializer(data) }.onFailure {
+                Log.w(TAG, "Failed to serialize SWR cache entry for key: $key", it)
+            }.getOrNull()
+            putMemoryEntry(key, CacheEntry(data, timestamp, ttlMillis, bytes?.size?.toLong() ?: 0L))
+            if (bytes != null) {
+                runCatching {
+                    writeToDiskLocked(file, bytes, timestamp, ttlMillis)
+                }.onFailure {
+                    Log.w(TAG, "Failed to persist SWR cache entry to disk for key: $key", it)
+                }
             }
         }
-        runCatching {
-            maybeEnforceDiskCacheQuota(file.parentFile, System.currentTimeMillis())
-        }.onFailure {
-            Log.w(TAG, "Failed to enforce SWR disk cache quota", it)
-        }
+        scheduleDiskQuotaCheckIfNeeded(file.parentFile, System.currentTimeMillis())
     }
 
     /**
@@ -141,12 +160,17 @@ object SwrCacheManager {
         staleTolerateMillis: Long = DEFAULT_STALE_TOLERATE_MILLIS
     ): CacheEntry<T>? {
         // 1. Try L1 memory cache
-        val memEntry = memoryCache[key] as? CacheEntry<T>
+        val memEntry = synchronized(memoryCacheLock) { memoryCache[key] as? CacheEntry<T> }
         if (memEntry != null) {
             if (!memEntry.isExpired(staleTolerateMillis)) {
                 return memEntry
             } else {
-                memoryCache.remove(key)
+                synchronized(memoryCacheLock) {
+                    val removed = memoryCache.remove(key)
+                    if (removed != null) {
+                        memoryCacheBytes = (memoryCacheBytes - removed.sizeBytes).coerceAtLeast(0L)
+                    }
+                }
             }
         }
 
@@ -155,8 +179,8 @@ object SwrCacheManager {
         val diskPayload = readFromDisk(file, staleTolerateMillis) ?: return null
         return runCatching {
             val data = deserializer(diskPayload.bytes)
-            val entry = CacheEntry(data, diskPayload.timestamp, diskPayload.ttlMillis)
-            memoryCache[key] = entry
+            val entry = CacheEntry(data, diskPayload.timestamp, diskPayload.ttlMillis, diskPayload.bytes.size.toLong())
+            putMemoryEntry(key, entry)
             entry
         }.onFailure {
             Log.w(TAG, "Failed to deserialize SWR cache entry for key: $key, deleting corrupt file", it)
@@ -170,7 +194,12 @@ object SwrCacheManager {
      * Remove an entry from both L1 memory cache and L2 disk cache.
      */
     fun evict(key: String) {
-        memoryCache.remove(key)
+        synchronized(memoryCacheLock) {
+            val removed = memoryCache.remove(key)
+            if (removed != null) {
+                memoryCacheBytes = (memoryCacheBytes - removed.sizeBytes).coerceAtLeast(0L)
+            }
+        }
         runCatching {
             val file = getCacheFile(key) ?: return
             synchronized(lockForFile(file)) {
@@ -183,7 +212,10 @@ object SwrCacheManager {
      * Purge all in-memory caches upon low-memory signal.
      */
     fun clearMemoryCache() {
-        memoryCache.clear()
+        synchronized(memoryCacheLock) {
+            memoryCache.clear()
+            memoryCacheBytes = 0L
+        }
         Log.d(TAG, "Cleared SWR in-memory cache.")
     }
 
@@ -202,13 +234,19 @@ object SwrCacheManager {
         }
     }
 
-    private fun maybeEnforceDiskCacheQuota(dir: File?, nowMillis: Long) {
+    private fun scheduleDiskQuotaCheckIfNeeded(dir: File?, nowMillis: Long) {
         if (dir == null) return
         if (nowMillis - lastDiskQuotaCheckTime < DISK_QUOTA_CHECK_INTERVAL_MILLIS) return
         synchronized(diskQuotaLock) {
             if (nowMillis - lastDiskQuotaCheckTime < DISK_QUOTA_CHECK_INTERVAL_MILLIS) return
             lastDiskQuotaCheckTime = nowMillis
-            enforceDiskCacheQuota(dir = dir, nowMillis = nowMillis)
+        }
+        AppCoroutines.ioScope.launch {
+            runCatching {
+                enforceDiskCacheQuota(dir = dir, nowMillis = System.currentTimeMillis())
+            }.onFailure {
+                Log.w(TAG, "Failed to enforce SWR disk cache quota", it)
+            }
         }
     }
 
@@ -291,7 +329,7 @@ object SwrCacheManager {
     private fun writeToDiskLocked(file: File, bytes: ByteArray, timestamp: Long, ttlMillis: Long) {
         val parent = file.parentFile ?: return
         if (!parent.exists()) parent.mkdirs()
-        val tempFile = File(parent, "${file.name}.${Thread.currentThread().id}.${System.nanoTime()}.tmp")
+        val tempFile = File(parent, "${file.name}.${System.identityHashCode(Thread.currentThread())}.${System.nanoTime()}.tmp")
         var renamed = false
         try {
             FileOutputStream(tempFile).use { fos ->

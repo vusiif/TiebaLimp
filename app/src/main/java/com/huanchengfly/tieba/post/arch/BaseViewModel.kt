@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -140,7 +141,11 @@ abstract class BaseViewModel<
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
         )
 
-    val uiEventFlow: Flow<UiEvent> = _internalUiEventFlow
+    val uiEventFlow: Flow<UiEvent>
+        get() {
+            uiState
+            return _internalUiEventFlow
+        }
 
     private val _intentChannel = Channel<Intent>(Channel.UNLIMITED)
 
@@ -152,24 +157,27 @@ abstract class BaseViewModel<
     protected abstract fun createPartialChangeProducer(): PartialChangeProducer<Intent, PC, State>
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState = buildSafeUiStateFlow(
-        intentFlow = _intentChannel.receiveAsFlow(),
-        initialState = initialState,
-        partialChangeProducer = partialChangeProducer,
-        onPartialChange = { partialChange ->
-            val event = dispatchEvent(partialChange)
-            if (event != null) {
-                _internalUiEventFlow.emit(event)
-            }
-        },
-        tag = javaClass.simpleName,
-    )
-        .flowOn(Dispatchers.IO.limitedParallelism(1))
-        .stateIn(viewModelScope, SharingStarted.Eagerly, initialState)
+    val uiState: StateFlow<State> by lazy {
+        buildSafeUiStateFlow(
+            intentFlow = _intentChannel.receiveAsFlow(),
+            initialState = initialState,
+            partialChangeProducer = partialChangeProducer,
+            onPartialChange = { partialChange ->
+                val event = dispatchEvent(partialChange)
+                if (event != null) {
+                    _internalUiEventFlow.emit(event)
+                }
+            },
+            tag = javaClass.simpleName,
+        )
+            .flowOn(Dispatchers.IO.limitedParallelism(1))
+            .stateIn(viewModelScope, SharingStarted.Eagerly, initialState)
+    }
 
     protected open fun dispatchEvent(partialChange: PC): UiEvent? = null
 
     fun send(intent: Intent) {
+        uiState
         _intentChannel.trySend(intent)
     }
 

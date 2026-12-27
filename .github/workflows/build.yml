@@ -210,9 +210,9 @@ jobs:
           PY
             )
             printf '%s\n' "$CURL_URL_CONFIG" | curl -sS --fail -K - -X POST \
-              -F "chat_id=${CHANNEL_ID}" \
-              -F "media=${MEDIA_JSON}" \
-              -F "reply_markup=${MARKUP_JSON}" \
+              --form-string "chat_id=${CHANNEL_ID}" \
+              --form-string "media=${MEDIA_JSON}" \
+              --form-string "reply_markup=${MARKUP_JSON}" \
               -F "release=@${RELEASE}"
           fi
 

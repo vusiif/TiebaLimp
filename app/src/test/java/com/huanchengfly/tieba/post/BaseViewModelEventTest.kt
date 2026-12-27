@@ -261,6 +261,8 @@ class BaseViewModelEventTest {
         val latch = CountDownLatch(6)
         val vm = FailingStartupViewModel(latch)
         try {
+            // Start lazy uiState collection after subclass constructor initializes failureLatch
+            vm.uiState
             assertTrue(latch.await(5, TimeUnit.SECONDS))
             // Synchronous trySend must return immediately even after upstream stops collecting
             vm.send(TestIntent.Init("after-termination"))

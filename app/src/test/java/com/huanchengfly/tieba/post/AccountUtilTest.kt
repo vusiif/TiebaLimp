@@ -26,6 +26,8 @@ class AccountUtilTest {
     @After
     fun tearDown() {
         AccountSecurityUtil.setTestSecretKeyForTesting(null)
+        AccountUtil.updateCurrentAccount(null)
+        AccountUtil.updateAllAccounts(emptyList())
     }
 
     @Test
@@ -72,6 +74,7 @@ class AccountUtilTest {
     @Test
     fun accountExtensions_encryptAndDecryptRoundTrip() {
         val original = Account(
+            id = 42,
             uid = "10086",
             name = "TestUser",
             bduss = "raw_bduss_secret_123",
@@ -84,6 +87,7 @@ class AccountUtilTest {
         )
 
         val encrypted = original.toEncryptedCopy()
+        assertEquals(42, encrypted.id)
         assertTrue(encrypted.bduss.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
         assertTrue(encrypted.sToken.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))
         assertTrue(encrypted.cookie.startsWith(AccountSecurityUtil.ENCRYPTED_PREFIX))

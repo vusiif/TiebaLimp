@@ -20,6 +20,7 @@ import com.huanchengfly.tieba.post.repository.PbPageRepository
 import com.huanchengfly.tieba.post.ui.page.forum.getSortType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -119,9 +120,10 @@ object QuickPreviewUtil {
         context: Context,
         link: ClipBoardThreadLink,
         lifeCycle: Lifecycle? = null,
-    ): Flow<PreviewInfo> =
-        PbPageRepository
-            .pbPage(link.threadId.toLong())
+    ): Flow<PreviewInfo> {
+        val threadId = link.threadId.toLongOrNull() ?: return emptyFlow()
+        return PbPageRepository
+            .pbPage(threadId)
             .map {
                 PreviewInfo(
                     clipBoardLink = link,
@@ -141,6 +143,7 @@ object QuickPreviewUtil {
                     flowWithLifecycle(lifeCycle)
                 }
             }
+    }
 
     private fun getForumPreviewInfo(
         context: Context,

@@ -7,29 +7,11 @@ import com.huanchengfly.tieba.post.models.database.Account
  * (bduss, tbs, sToken, cookie, zid).
  */
 fun Account.toEncryptedCopy(): Account {
-    return Account(
-        uid = this.uid,
-        name = this.name,
+    return copy(
         bduss = AccountSecurityUtil.encrypt(this.bduss),
         tbs = AccountSecurityUtil.encrypt(this.tbs),
-        portrait = this.portrait,
         sToken = AccountSecurityUtil.encrypt(this.sToken),
         cookie = AccountSecurityUtil.encrypt(this.cookie),
-        nameShow = this.nameShow,
-        intro = this.intro,
-        sex = this.sex,
-        fansNum = this.fansNum,
-        postNum = this.postNum,
-        threadNum = this.threadNum,
-        concernNum = this.concernNum,
-        tbAge = this.tbAge,
-        age = this.age,
-        birthdayShowStatus = this.birthdayShowStatus,
-        birthdayTime = this.birthdayTime,
-        constellation = this.constellation,
-        tiebaUid = this.tiebaUid,
-        loadSuccess = this.loadSuccess,
-        uuid = this.uuid,
         zid = this.zid?.let { AccountSecurityUtil.encrypt(it) },
     )
 }

@@ -32,6 +32,7 @@ import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 import com.huanchengfly.tieba.post.ui.utils.SystemBarsHelper
 import com.huanchengfly.tieba.post.ui.widgets.VoicePlayerView
 import com.huanchengfly.tieba.post.ui.widgets.theme.TintToolbar
+import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.AppPreferencesUtils
 import com.huanchengfly.tieba.post.utils.DialogUtil
 import com.huanchengfly.tieba.post.utils.DisplayModeUtil
@@ -48,7 +49,7 @@ import kotlin.coroutines.CoroutineContext
 abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineScope {
     val job = SupervisorJob()
     override val coroutineContext: CoroutineContext
-        get() = Dispatchers.Main + job
+        get() = Dispatchers.Main + job + AppCoroutines.exceptionHandler
 
     private var mTintToolbar: TintToolbar? = null
     protected var oldTheme: String = ""
@@ -329,6 +330,6 @@ abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineSc
         start: CoroutineStart = CoroutineStart.DEFAULT,
         block: suspend CoroutineScope.() -> Unit
     ): Job {
-        return launch(Dispatchers.IO + job, start, block)
+        return launch(Dispatchers.IO + job + AppCoroutines.exceptionHandler, start, block)
     }
 }

@@ -72,7 +72,15 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
         activity.window.decorView.post { checkClipBoard(activity) }
     }
 
-    private fun parseLink(url: String): ClipBoardLink? {
+    private val threadPathRegex = Regex("^/p/(\\d+)(?:/.*)?$")
+
+    internal fun extractThreadIdFromPath(path: String?): String? {
+        if (path.isNullOrEmpty()) return null
+        val threadId = threadPathRegex.matchEntire(path)?.groupValues?.getOrNull(1) ?: return null
+        return threadId.takeIf { it.toLongOrNull() != null }
+    }
+
+    internal fun parseLink(url: String): ClipBoardLink? {
         val uri = Uri.parse(url)
         if (!isTiebaDomain(uri.host)) {
             return null
@@ -80,11 +88,14 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
         val path = uri.path
         return when {
             path.isNullOrEmpty() -> null
-            path.startsWith("/p/") -> ClipBoardThreadLink(url, path.substring(3))
+            path.startsWith("/p/") -> {
+                val threadId = extractThreadIdFromPath(path)
+                if (threadId != null) ClipBoardThreadLink(url, threadId) else ClipBoardLink(url)
+            }
             path.equals("/f", ignoreCase = true) || path.equals("/mo/q/m", ignoreCase = true) -> {
                 val kw = uri.getQueryParameter("kw")
                 val word = uri.getQueryParameter("word")
-                val kz = uri.getQueryParameter("kz")
+                val kz = uri.getQueryParameter("kz")?.takeIf { it.toLongOrNull() != null }
                 kw?.let { ClipBoardForumLink(url, it) }
                     ?: (word?.let { ClipBoardForumLink(url, it) }
                         ?: kz?.let { ClipBoardThreadLink(url, it) })

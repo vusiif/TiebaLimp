@@ -24,6 +24,7 @@ jobs:
           distribution: "zulu"
 
       - name: Setup Keystore
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
           KEYSTORE_FILE: ${{ vars.RELEASE_KEYSTORE }}
@@ -153,4 +154,14 @@ jobs:
               -F "media=${MEDIA_JSON}" \
               -F "reply_markup=${MARKUP_JSON}" \
               -F "release=@${RELEASE}"
+          fi
+
+      - name: Clean Up Keystore Material
+        if: always()
+        env:
+          KEYSTORE_FILE: ${{ vars.RELEASE_KEYSTORE }}
+        run: |
+          rm -f keystore.properties
+          if [ -n "$KEYSTORE_FILE" ] && [ -f "$KEYSTORE_FILE" ]; then
+            rm -f "$KEYSTORE_FILE"
           fi

@@ -55,6 +55,7 @@ wire {
 
 ksp {
     arg("compose-destinations.codeGenPackageName", "com.huanchengfly.tieba.post.ui.page")
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 android {
@@ -123,6 +124,9 @@ android {
     }
     lint {
         baseline = file("lint-baseline.xml")
+    }
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
     }
 }
 
@@ -250,7 +254,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-    testImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.androidx.room.testing)
 
     implementation(libs.xx.permissions)
 

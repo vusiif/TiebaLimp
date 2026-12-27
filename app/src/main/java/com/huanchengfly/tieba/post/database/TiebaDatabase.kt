@@ -29,8 +29,8 @@ import com.huanchengfly.tieba.post.models.database.TopForum
         ThreadSnapshot::class,
         TopForum::class,
     ],
-    version = 1,
-    exportSchema = false,
+    version = 42,
+    exportSchema = true,
 )
 abstract class TiebaDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
@@ -80,7 +80,7 @@ abstract class TiebaDatabase : RoomDatabase() {
             return Room.databaseBuilder(appContext, TiebaDatabase::class.java, DB_NAME)
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                 .allowMainThreadQueries()
-                .fallbackToDestructiveMigration(dropAllTables = true)
+                .addMigrations(*TiebaDatabaseMigrations.ALL_MIGRATIONS)
                 .addCallback(object : Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {
                         super.onOpen(db)

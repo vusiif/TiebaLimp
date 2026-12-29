@@ -12,7 +12,6 @@ import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.View
 import androidx.annotation.ColorInt
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
@@ -23,10 +22,8 @@ import com.github.panpf.sketch.SingletonSketch
 import com.github.panpf.sketch.asDrawable
 import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.request.ImageResult
-import com.google.android.material.snackbar.Snackbar
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
-import com.huanchengfly.tieba.post.api.retrofit.exception.TiebaException
 import com.huanchengfly.tieba.post.dataStore
 import com.huanchengfly.tieba.post.dpToPxFloat
 import com.huanchengfly.tieba.post.getBoolean
@@ -38,7 +35,6 @@ import com.huanchengfly.tieba.post.ui.page.destinations.WebViewPageDestination
 import com.huanchengfly.tieba.post.ui.page.webview.isInternalHost
 import com.huanchengfly.tieba.post.ui.page.webview.isSafeHttpScheme
 import com.huanchengfly.tieba.post.ui.page.webview.matchesHostOrSubdomain
-import com.huanchengfly.tieba.post.utils.Util.createSnackbar
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import java.net.URI
 import java.net.URLDecoder
@@ -289,27 +285,6 @@ fun launchUrl(
             }
         }
     }
-}
-
-fun showErrorSnackBar(view: View, throwable: Throwable) {
-    val code = if (throwable is TiebaException) throwable.code else -1
-    createSnackbar(
-        view,
-        view.context.getString(R.string.snackbar_error, code),
-        Snackbar.LENGTH_LONG
-    )
-        .setAction(R.string.button_detail) {
-            val stackTrace = AppCrashManager.redactSensitiveData(throwable.stackTraceToString())
-            DialogUtil.build(view.context)
-                .setTitle(R.string.title_dialog_error_detail)
-                .setMessage(stackTrace)
-                .setPositiveButton(R.string.button_copy_detail) { _, _ ->
-                    TiebaUtil.copyText(view.context, stackTrace, isSensitive = true)
-                }
-                .setNegativeButton(R.string.btn_close, null)
-                .show()
-        }
-        .show()
 }
 
 fun calcStatusBarColorInt(context: Context, @ColorInt originColor: Int): Int {

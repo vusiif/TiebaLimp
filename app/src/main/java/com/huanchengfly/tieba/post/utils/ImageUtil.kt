@@ -4,23 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Bitmap.CompressFormat
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.webkit.URLUtil
-import android.widget.ImageView
 import androidx.annotation.IntDef
 import androidx.core.content.ContextCompat
-import com.github.panpf.sketch.SingletonSketch
-import com.github.panpf.sketch.disposeLoad
-import com.github.panpf.sketch.request.Depth
-import com.github.panpf.sketch.request.ImageRequest
-import com.github.panpf.sketch.state.asStateImage
-import com.github.panpf.sketch.target.ImageViewTarget
-import com.github.panpf.sketch.transform.CircleCropTransformation
-import com.github.panpf.sketch.transform.RoundedCornersTransformation
 import com.huanchengfly.tieba.post.App.Companion.INSTANCE
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.dpToPxFloat
@@ -133,10 +122,6 @@ object ImageUtil {
         return context.appPreferences.radius
     }
 
-    fun clear(imageView: ImageView?) {
-        imageView?.disposeLoad()
-    }
-
     @Volatile
     private var cachedNightPlaceholderColor: Int? = null
     @Volatile
@@ -168,80 +153,6 @@ object ImageUtil {
         drawable.setColor(getPlaceholderColor(context))
         drawable.cornerRadius = radius.dpToPxFloat()
         return drawable
-    }
-
-    private fun changeBrightness(imageView: ImageView, brightness: Int) {
-        val cMatrix = ColorMatrix()
-        cMatrix.set(
-            floatArrayOf(
-                1f, 0f, 0f, 0f, brightness.toFloat(), 0f, 1f, 0f, 0f, brightness.toFloat(),
-                0f, 0f, 1f, 0f, brightness.toFloat(), 0f, 0f, 0f, 1f, 0f
-            )
-        )
-        imageView.colorFilter = ColorMatrixColorFilter(cMatrix)
-    }
-
-    @SuppressLint("CheckResult")
-    fun load(
-        imageView: ImageView,
-        @LoadType type: Int,
-        url: String?,
-        skipNetworkCheck: Boolean,
-        noTransition: Boolean,
-    ) {
-        if (!Util.canLoadGlide(imageView.context)) {
-            return
-        }
-        if (isNightMode()) {
-            changeBrightness(imageView, -35)
-        } else {
-            imageView.clearColorFilter()
-        }
-        val radius = getRadiusDp(imageView.context).toFloat()
-        val requestBuilder =
-            if (skipNetworkCheck ||
-                type == LOAD_TYPE_AVATAR ||
-                imageLoadSettings == SETTINGS_ALL_ORIGIN ||
-                imageLoadSettings == SETTINGS_SMART_ORIGIN ||
-                (imageLoadSettings == SETTINGS_SMART_LOAD && NetworkUtil.isUnmeteredWifi(imageView.context))
-            ) {
-                imageView.setTag(R.id.image_load_tag, true)
-                ImageRequest.Builder(imageView.context, url)
-            } else {
-                imageView.setTag(R.id.image_load_tag, false)
-                ImageRequest.Builder(imageView.context, url).depth(Depth.LOCAL)
-            }
-        when (type) {
-            LOAD_TYPE_SMALL_PIC -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, radius).asStateImage("ph_small_$radius"))
-                .transformations(RoundedCornersTransformation(radius.dpToPxFloat()))
-
-            LOAD_TYPE_AVATAR -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, 6f).asStateImage("ph_avatar_6"))
-                .transformations(RoundedCornersTransformation(6f.dpToPxFloat()))
-
-            LOAD_TYPE_NO_RADIUS -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, 0f).asStateImage("ph_none_0"))
-
-            LOAD_TYPE_ALWAYS_ROUND -> requestBuilder
-                .placeholder(getPlaceHolder(imageView.context, 100f).asStateImage("ph_round_100"))
-                .transformations(CircleCropTransformation())
-        }
-        if (!noTransition) {
-            requestBuilder.crossfade()
-        }
-        SingletonSketch.get(imageView.context).enqueue(requestBuilder.target(ImageViewTarget(imageView)).build())
-    }
-
-    @JvmStatic
-    @JvmOverloads
-    fun load(
-        imageView: ImageView,
-        @LoadType type: Int,
-        url: String?,
-        skipNetworkCheck: Boolean = false
-    ) {
-        load(imageView, type, url, skipNetworkCheck, false)
     }
 
     @JvmStatic

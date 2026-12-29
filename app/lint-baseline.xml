@@ -1,1273 +1,357 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <issues format="6" by="lint 8.13.2" type="baseline" client="gradle" dependencies="false" name="AGP (8.13.2)" variant="all" version="8.13.2">
-
-    <issue
-        id="GestureBackNavigation"
-        message="`onBackPressed` is no longer called for back gestures; migrate to AndroidX&apos;s backward compatible `OnBackPressedDispatcher`"
-        errorLine1="    override fun onBackPressed() {"
-        errorLine2="                 ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/activities/BaseActivity.kt"
-            line="205"
-            column="18"/>
-    </issue>
-
-    <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="                .commit()"
-        errorLine2="                 ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt"
-            line="103"
-            column="18"/>
-    </issue>
-
-    <issue
-        id="LockedOrientationActivity"
-        message="Expecting `android:screenOrientation=&quot;unspecified&quot;` or `&quot;fullSensor&quot;` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices"
-        errorLine1="            android:screenOrientation=&quot;portrait&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="265"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposableNaming"
-        message="Composable functions that return Unit should start with an uppercase letter"
-        errorLine1="    fun BaseViewModel&lt;*, *, *, *>.bindScrollToTopEvent(lazyListState: LazyListState) {"
-        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/arch/BaseComposeActivity.kt"
-            line="149"
-            column="35"/>
-    </issue>
-
-    <issue
-        id="ComposableNaming"
-        message="Composable functions that return Unit should start with an uppercase letter"
-        errorLine1="inline fun &lt;reified Event : UiEvent> Flow&lt;UiEvent>.onEvent("
-        errorLine2="                                                   ~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
-            line="63"
-            column="52"/>
-    </issue>
-
-    <issue
-        id="ComposableNaming"
-        message="Composable functions that return Unit should start with an uppercase letter"
-        errorLine1="inline fun &lt;reified Event : UiEvent> BaseViewModel&lt;*, *, *, *>.onEvent("
-        errorLine2="                                                               ~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt"
-            line="88"
-            column="64"/>
-    </issue>
-
-    <issue
-        id="ComposableNaming"
-        message="Composable functions that return Unit should start with an uppercase letter"
-        errorLine1="inline fun &lt;reified Event : UiEvent> onGlobalEvent("
-        errorLine2="                                     ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/arch/GlobalEvent.kt"
-            line="93"
-            column="38"/>
-    </issue>
-
-    <issue
-        id="CompositionLocalNaming"
-        message="CompositionLocal properties should be prefixed with `Local`"
-        errorLine1="    val AllAccounts = staticCompositionLocalOf&lt;List&lt;Account>> { emptyList() }"
-        errorLine2="        ~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt"
-            line="34"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/block/blocklist/AddBlockRuleDialog.kt"
-            line="67"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/BackHandler.kt"
-            line="63"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/history/draft/DraftsListPage.kt"
-            line="53"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/FloorBookmarkDialogs.kt"
-            line="58"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/hot/HotPage.kt"
-            line="471"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/history/outbox/OutboxListPage.kt"
-            line="56"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/photoview/PhotoViewActivity.kt"
-            line="91"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be named modifier"
-        errorLine1="    paddingModifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/PostSubPostsPreview.kt"
-            line="53"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadMenu.kt"
-            line="127"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadPostList.kt"
-            line="147"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadReadingLayout.kt"
-            line="98"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadTopBar.kt"
-            line="43"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="DiscouragedApi"
-        message="Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios."
-        errorLine1="            android:screenOrientation=&quot;portrait&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="265"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="DiscouragedApi"
-        message="Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(&quot;bar&quot;, &quot;foo&quot;, null)`)."
-        errorLine1="            resources.getIdentifier(name, defType, packageName)"
-        errorLine2="                      ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt"
-            line="37"
-            column="23"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
-            line="88"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
-            line="106"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
-            line="178"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/base/BaseAdapter.kt"
-            line="215"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/TranslucentThemeColorAdapter.java"
-            line="45"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/TranslucentThemeColorAdapter.java"
-            line="65"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            notifyDataSetChanged();"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/adapters/TranslucentThemeColorAdapter.java"
-            line="78"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableLongStateOf` instead of `mutableStateOf`"
-        errorLine1="    var clickTime by remember { mutableStateOf(0L) }"
-        errorLine2="                                ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/personalized/DislikeBtn.kt"
-            line="53"
-            column="33"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
-        errorLine1="        var memoryPressure by remember { mutableStateOf(AppMemoryManager.refreshMemoryPressureLevel()) }"
-        errorLine2="                                         ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/more/MoreSettingsPage.kt"
-            line="85"
-            column="42"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
-        errorLine1="    var value by remember { mutableStateOf(defaultValue) }"
-        errorLine2="                            ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/common/prefs/widgets/SliderPref.kt"
-            line="61"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/black` with a theme that also paints a background (inferred theme is `@style/AppTheme`)"
-        errorLine1="    android:background=&quot;@color/black&quot;>"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_translucent_theme.xml"
-            line="7"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/transparent` with a theme that also paints a background (inferred theme is `@style/AppTheme`)"
-        errorLine1="    android:background=&quot;@color/transparent&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/layout_reply_edit_text.xml"
-            line="8"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.style.Widget` appears to be unused"
-        errorLine1="    &lt;style name=&quot;Widget&quot; />"
-        errorLine2="           ~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/styles.xml"
-            line="3"
-            column="12"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.style.Base` appears to be unused"
-        errorLine1="    &lt;style name=&quot;Base&quot; />"
-        errorLine2="           ~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/styles.xml"
-            line="164"
-            column="12"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_launcher_new_invert_round.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_launcher_new_invert_round.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_splash.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_splash.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_splash_text.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_splash_text.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon1.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon1.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon10.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon10.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon11.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon11.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon12.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon12.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon13.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon13.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon14.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon14.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon15.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon15.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon16.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon16.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon17.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon17.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon18.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon18.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon19.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon19.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon2.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon2.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon20.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon20.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon21.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon21.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon22.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon22.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon23.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon23.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon24.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon24.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon25.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon25.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon26.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon26.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon27.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon27.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon28.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon28.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon29.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon29.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon3.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon3.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon30.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon30.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon31.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon31.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon32.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon32.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon33.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon33.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon34.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon34.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon35.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon35.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon36.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon36.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon37.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon37.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon38.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon38.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon39.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon39.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon4.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon4.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon40.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon40.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon41.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon41.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon42.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon42.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon43.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon43.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon44.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon44.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon45.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon45.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon46.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon46.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon47.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon47.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon48.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon48.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon49.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon49.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon5.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon5.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon50.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon50.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon6.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon6.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon7.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon7.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon8.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon8.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon89.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon89.webp"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/image_emoticon9.webp` in densityless folder">
-        <location
-            file="src/main/res/drawable/image_emoticon9.webp"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt"
-            line="159"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit().clear().apply()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt"
-            line="239"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            sp.edit()"
-        errorLine2="            ~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt"
-            line="54"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            sp.edit()"
-        errorLine2="            ~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt"
-            line="99"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()"
-        errorLine2="            ~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/AppDatabaseManager.kt"
-            line="200"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toColorInt` instead?"
-        errorLine1="                        Color.parseColor(customPrimaryColorStr)"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt"
-            line="131"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toColorInt` instead?"
-        errorLine1="                        Color.parseColor(primaryColorStr)"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt"
-            line="136"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `ViewGroup.isNotEmpty` instead?"
-        errorLine1="            if (decor.childCount > 0) {"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/activities/BaseActivity.kt"
-            line="129"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        val uri = Uri.parse(url)"
-        errorLine2="                  ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/ClipBoardLinkDetector.kt"
-            line="76"
-            column="19"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        sp.edit().putLong(DatabaseMaintenancePolicy.KEY_LAST_MAINTENANCE_TIME, nowMs).apply()"
-        errorLine2="        ~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/DatabaseMaintenanceCoordinator.kt"
-            line="161"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                        Uri.parse(&quot;content://downloads/public_downloads&quot;),"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/FileUtil.kt"
-            line="91"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        val request = DownloadManager.Request(Uri.parse(url))"
-        errorLine2="                                              ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/FileUtil.kt"
-            line="174"
-            column="47"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        Intent(Intent.ACTION_VIEW).setData(Uri.parse(&quot;tblite://forum/${forum.name}&quot;)),"
-        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/forum/ForumHeader.kt"
-            line="214"
-            column="44"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Bitmap.scale` instead?"
-        errorLine1="                        val newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)"
-        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/components/ImageUploader.kt"
-            line="95"
-            column="41"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toColorInt` instead?"
-        errorLine1="            MaskTransformation(Color.parseColor(&quot;#99000000&quot;))"
-        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/Images.kt"
-            line="268"
-            column="32"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="                sharedPreferences.edit()"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/JobServiceUtil.kt"
-            line="26"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="        window.setBackgroundDrawable(ColorDrawable(0))"
-        errorLine2="                                     ~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt"
-            line="227"
-            column="38"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            val uri = Uri.parse(url)"
-        errorLine2="                      ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/webview/MyWebChromeClient.kt"
-            line="88"
-            column="23"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return"
-        errorLine2="                                ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/webview/MyWebViewClient.kt"
-            line="189"
-            column="33"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                                Intent(ACTION_VIEW, Uri.parse(&quot;tblite://notifications/0&quot;))"
-        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/services/NotifyJobService.kt"
-            line="129"
-            column="53"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                                Intent(ACTION_VIEW, Uri.parse(&quot;tblite://notifications/1&quot;))"
-        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/services/NotifyJobService.kt"
-            line="151"
-            column="53"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                            Uri.parse(it)"
-        errorLine2="                            ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyViewModel.kt"
-            line="160"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=comment_lzl_cut_guide&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2&amp;hightlight_anchor_pid=${postId}&amp;is_anchor_to_comment=1&amp;comment_sort_type=0&amp;fr=bpush&amp;tid=${threadId}&quot;)"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt"
-            line="33"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=pb_reply&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2-99999_9&amp;fr=bpush&amp;tid=${threadId}&quot;)"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt"
-            line="35"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
-        errorLine1="            val array = getContext().obtainStyledAttributes("
-        errorLine2="                        ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/RulerSeekBar.kt"
-            line="54"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Canvas.withTranslation` instead?"
-        errorLine1="                val saveCount = canvas.save()"
-        errorLine2="                                ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/RulerSeekBar.kt"
-            line="143"
-            column="33"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
-        errorLine1="        val array = getContext().obtainStyledAttributes("
-        errorLine2="                    ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintCollapsingToolbarLayout.kt"
-            line="17"
-            column="21"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt"
-            line="31"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt"
-            line="31"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
-        errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt"
-            line="58"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintRelativeLayout.kt"
-            line="31"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintRelativeLayout.kt"
-            line="31"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
-        errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintRelativeLayout.kt"
-            line="58"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt"
-            line="34"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt"
-            line="34"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
-        errorLine1="            getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt"
-            line="60"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintView.kt"
-            line="29"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="                background = ColorDrawable(Color.WHITE)"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintView.kt"
-            line="29"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
-        errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintView.kt"
-            line="42"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            launchUCrop(Uri.parse(item))"
-        errorLine2="                        ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/activities/TranslucentThemeActivity.kt"
-            line="163"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="                SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA)"
-        errorLine2="                ^">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/UIDUtil.kt"
-            line="86"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                val uri = Uri.parse(url)"
-        errorLine2="                          ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt"
-            line="174"
-            column="27"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="    val uri = Uri.parse(url)"
-        errorLine2="              ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt"
-            line="158"
-            column="15"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            intent.data = Uri.parse(&quot;package:${packageName}&quot;)"
-        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt"
-            line="274"
-            column="27"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            intent.data = Uri.parse(&quot;package:${packageName}&quot;)"
-        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt"
-            line="274"
-            column="27"/>
-    </issue>
-
+    <issue id="GestureBackNavigation" message="`onBackPressed` is no longer called for back gestures; migrate to AndroidX's backward compatible `OnBackPressedDispatcher`" errorLine1="    override fun onBackPressed() {" errorLine2="                 ~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/activities/BaseActivity.kt" line="205" column="18" />
+    </issue>
+    <issue id="ApplySharedPref" message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background" errorLine1="                .commit()" errorLine2="                 ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt" line="103" column="18" />
+    </issue>
+    <issue id="LockedOrientationActivity" message="Expecting `android:screenOrientation=&quot;unspecified&quot;` or `&quot;fullSensor&quot;` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices" errorLine1="            android:screenOrientation=&quot;portrait&quot;" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/AndroidManifest.xml" line="265" column="13" />
+    </issue>
+    <issue id="ComposableNaming" message="Composable functions that return Unit should start with an uppercase letter" errorLine1="    fun BaseViewModel&lt;*, *, *, *&gt;.bindScrollToTopEvent(lazyListState: LazyListState) {" errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/arch/BaseComposeActivity.kt" line="149" column="35" />
+    </issue>
+    <issue id="ComposableNaming" message="Composable functions that return Unit should start with an uppercase letter" errorLine1="inline fun &lt;reified Event : UiEvent&gt; Flow&lt;UiEvent&gt;.onEvent(" errorLine2="                                                   ~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt" line="63" column="52" />
+    </issue>
+    <issue id="ComposableNaming" message="Composable functions that return Unit should start with an uppercase letter" errorLine1="inline fun &lt;reified Event : UiEvent&gt; BaseViewModel&lt;*, *, *, *&gt;.onEvent(" errorLine2="                                                               ~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/arch/Extensions.kt" line="88" column="64" />
+    </issue>
+    <issue id="ComposableNaming" message="Composable functions that return Unit should start with an uppercase letter" errorLine1="inline fun &lt;reified Event : UiEvent&gt; onGlobalEvent(" errorLine2="                                     ~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/arch/GlobalEvent.kt" line="93" column="38" />
+    </issue>
+    <issue id="CompositionLocalNaming" message="CompositionLocal properties should be prefixed with `Local`" errorLine1="    val AllAccounts = staticCompositionLocalOf&lt;List&lt;Account&gt;&gt; { emptyList() }" errorLine2="        ~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt" line="34" column="9" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/block/blocklist/AddBlockRuleDialog.kt" line="67" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/BackHandler.kt" line="63" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/history/draft/DraftsListPage.kt" line="53" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier" errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/FloorBookmarkDialogs.kt" line="58" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier" errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/hot/HotPage.kt" line="471" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/history/outbox/OutboxListPage.kt" line="56" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/photoview/PhotoViewActivity.kt" line="91" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be named modifier" errorLine1="    paddingModifier: Modifier = Modifier," errorLine2="    ~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/PostSubPostsPreview.kt" line="53" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadMenu.kt" line="127" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadPostList.kt" line="147" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier," errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadReadingLayout.kt" line="98" column="5" />
+    </issue>
+    <issue id="ModifierParameter" message="Modifier parameter should be the first optional parameter" errorLine1="    modifier: Modifier = Modifier" errorLine2="    ~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/thread/ThreadTopBar.kt" line="43" column="5" />
+    </issue>
+    <issue id="DiscouragedApi" message="Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios." errorLine1="            android:screenOrientation=&quot;portrait&quot;" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/AndroidManifest.xml" line="265" column="13" />
+    </issue>
+    <issue id="DiscouragedApi" message="Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(&quot;bar&quot;, &quot;foo&quot;, null)`)." errorLine1="            resources.getIdentifier(name, defType, packageName)" errorLine2="                      ~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt" line="37" column="23" />
+    </issue>
+    <issue id="AutoboxingStateCreation" message="Prefer `mutableLongStateOf` instead of `mutableStateOf`" errorLine1="    var clickTime by remember { mutableStateOf(0L) }" errorLine2="                                ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/main/explore/personalized/DislikeBtn.kt" line="53" column="33" />
+    </issue>
+    <issue id="AutoboxingStateCreation" message="Prefer `mutableIntStateOf` instead of `mutableStateOf`" errorLine1="        var memoryPressure by remember { mutableStateOf(AppMemoryManager.refreshMemoryPressureLevel()) }" errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/settings/more/MoreSettingsPage.kt" line="85" column="42" />
+    </issue>
+    <issue id="AutoboxingStateCreation" message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`" errorLine1="    var value by remember { mutableStateOf(defaultValue) }" errorLine2="                            ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/common/prefs/widgets/SliderPref.kt" line="61" column="29" />
+    </issue>
+    <issue id="Overdraw" message="Possible overdraw: Root element paints background `@color/transparent` with a theme that also paints a background (inferred theme is `@style/AppTheme`)" errorLine1="    android:background=&quot;@color/transparent&quot;" errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/res/layout/layout_reply_edit_text.xml" line="8" column="5" />
+    </issue>
+    <issue id="UnusedResources" message="The resource `R.style.Widget` appears to be unused" errorLine1="    &lt;style name=&quot;Widget&quot; /&gt;" errorLine2="           ~~~~~~~~~~~~~">
+        <location file="src/main/res/values/styles.xml" line="3" column="12" />
+    </issue>
+    <issue id="UnusedResources" message="The resource `R.style.Base` appears to be unused" errorLine1="    &lt;style name=&quot;Base&quot; /&gt;" errorLine2="           ~~~~~~~~~~~">
+        <location file="src/main/res/values/styles.xml" line="164" column="12" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/ic_launcher_new_invert_round.webp` in densityless folder">
+        <location file="src/main/res/drawable/ic_launcher_new_invert_round.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/ic_splash.webp` in densityless folder">
+        <location file="src/main/res/drawable/ic_splash.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/ic_splash_text.webp` in densityless folder">
+        <location file="src/main/res/drawable/ic_splash_text.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon1.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon1.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon10.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon10.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon11.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon11.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon12.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon12.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon13.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon13.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon14.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon14.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon15.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon15.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon16.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon16.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon17.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon17.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon18.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon18.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon19.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon19.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon2.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon2.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon20.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon20.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon21.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon21.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon22.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon22.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon23.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon23.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon24.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon24.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon25.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon25.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon26.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon26.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon27.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon27.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon28.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon28.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon29.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon29.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon3.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon3.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon30.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon30.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon31.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon31.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon32.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon32.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon33.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon33.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon34.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon34.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon35.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon35.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon36.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon36.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon37.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon37.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon38.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon38.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon39.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon39.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon4.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon4.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon40.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon40.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon41.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon41.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon42.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon42.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon43.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon43.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon44.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon44.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon45.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon45.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon46.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon46.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon47.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon47.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon48.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon48.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon49.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon49.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon5.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon5.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon50.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon50.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon6.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon6.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon7.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon7.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon8.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon8.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon89.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon89.webp" />
+    </issue>
+    <issue id="IconLocation" message="Found bitmap drawable `res/drawable/image_emoticon9.webp` in densityless folder">
+        <location file="src/main/res/drawable/image_emoticon9.webp" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit()" errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt" line="159" column="9" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="        context.getSharedPreferences(&quot;accountData&quot;, Context.MODE_PRIVATE).edit().clear().apply()" errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AccountUtil.kt" line="239" column="9" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="            sp.edit()" errorLine2="            ~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt" line="54" column="13" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="            sp.edit()" errorLine2="            ~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AppCrashManager.kt" line="99" column="13" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="            sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()" errorLine2="            ~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/AppDatabaseManager.kt" line="200" column="13" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toColorInt` instead?" errorLine1="                        Color.parseColor(customPrimaryColorStr)" errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt" line="131" column="25" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toColorInt` instead?" errorLine1="                        Color.parseColor(primaryColorStr)" errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/AppThemeDelegate.kt" line="136" column="25" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `ViewGroup.isNotEmpty` instead?" errorLine1="            if (decor.childCount &gt; 0) {" errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/activities/BaseActivity.kt" line="129" column="17" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="        val uri = Uri.parse(url)" errorLine2="                  ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/components/ClipBoardLinkDetector.kt" line="76" column="19" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="        sp.edit().putLong(DatabaseMaintenancePolicy.KEY_LAST_MAINTENANCE_TIME, nowMs).apply()" errorLine2="        ~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/DatabaseMaintenanceCoordinator.kt" line="161" column="9" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="                        Uri.parse(&quot;content://downloads/public_downloads&quot;)," errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/FileUtil.kt" line="91" column="25" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="        val request = DownloadManager.Request(Uri.parse(url))" errorLine2="                                              ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/FileUtil.kt" line="174" column="47" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="        Intent(Intent.ACTION_VIEW).setData(Uri.parse(&quot;tblite://forum/${forum.name}&quot;))," errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/forum/ForumHeader.kt" line="214" column="44" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Bitmap.scale` instead?" errorLine1="                        val newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)" errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/components/ImageUploader.kt" line="95" column="41" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toColorInt` instead?" errorLine1="            MaskTransformation(Color.parseColor(&quot;#99000000&quot;))" errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/compose/Images.kt" line="268" column="32" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="                sharedPreferences.edit()" errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/JobServiceUtil.kt" line="26" column="17" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="        window.setBackgroundDrawable(ColorDrawable(0))" errorLine2="                                     ~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/MainActivityV2.kt" line="227" column="38" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            val uri = Uri.parse(url)" errorLine2="                      ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/webview/MyWebChromeClient.kt" line="88" column="23" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return" errorLine2="                                ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/webview/MyWebViewClient.kt" line="189" column="33" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="                                Intent(ACTION_VIEW, Uri.parse(&quot;tblite://notifications/0&quot;))" errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/services/NotifyJobService.kt" line="129" column="53" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="                                Intent(ACTION_VIEW, Uri.parse(&quot;tblite://notifications/1&quot;))" errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/services/NotifyJobService.kt" line="151" column="53" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="                            Uri.parse(it)" errorLine2="                            ~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyViewModel.kt" line="160" column="29" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=comment_lzl_cut_guide&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2&amp;hightlight_anchor_pid=${postId}&amp;is_anchor_to_comment=1&amp;comment_sort_type=0&amp;fr=bpush&amp;tid=${threadId}&quot;)" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt" line="33" column="13" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=pb_reply&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2-99999_9&amp;fr=bpush&amp;tid=${threadId}&quot;)" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt" line="35" column="13" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt" line="31" column="30" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt" line="31" column="30" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Context.withStyledAttributes` instead?" errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)" errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt" line="58" column="17" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt" line="34" column="30" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt" line="34" column="30" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `Context.withStyledAttributes` instead?" errorLine1="            getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt" line="60" column="13" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            launchUCrop(Uri.parse(item))" errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/activities/TranslucentThemeActivity.kt" line="163" column="25" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="                SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA)" errorLine2="                ^">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/UIDUtil.kt" line="86" column="17" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="                val uri = Uri.parse(url)" errorLine2="                          ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt" line="174" column="27" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="    val uri = Uri.parse(url)" errorLine2="              ~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt" line="158" column="15" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            intent.data = Uri.parse(&quot;package:${packageName}&quot;)" errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt" line="274" column="27" />
+    </issue>
+    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            intent.data = Uri.parse(&quot;package:${packageName}&quot;)" errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt" line="274" column="27" />
+    </issue>
 </issues>

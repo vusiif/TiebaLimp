@@ -17,7 +17,6 @@ serializationJson = "1.12.0"
 collectionsImmutable = "0.4.0"
 lottie = "6.7.1"
 godaddyColorPicker = "0.7.0"
-googleMaterial = "1.12.0"
 activity = "1.13.1"
 oaid = "4.2.4"
 jetbrainsAnnotations = "26.0.2"
@@ -71,7 +70,6 @@ retrofit2-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", 
 retrofit2-converter-wire = { group = "com.squareup.retrofit2", name = "converter-wire", version.ref = "retrofit" }
 
 sketch-compose = { group = "io.github.panpf.sketch4", name = "sketch-compose", version.ref = "sketch" }
-sketch-view = { group = "io.github.panpf.sketch4", name = "sketch-view", version.ref = "sketch" }
 sketch-ext-compose = { group = "io.github.panpf.sketch4", name = "sketch-extensions-compose", version.ref = "sketch" }
 sketch-animated-gif = { group = "io.github.panpf.sketch4", name = "sketch-animated-gif", version.ref = "sketch" }
 sketch-animated-webp = { group = "io.github.panpf.sketch4", name = "sketch-animated-webp", version.ref = "sketch" }
@@ -109,7 +107,6 @@ androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "l
 androidx-palette = { group = "androidx.palette", name = "palette-ktx", version.ref = "palette" }
 androidx-startup-runtime = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
 androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
-google-material = { group = "com.google.android.material", name = "material", version.ref = "googleMaterial" }
 
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }

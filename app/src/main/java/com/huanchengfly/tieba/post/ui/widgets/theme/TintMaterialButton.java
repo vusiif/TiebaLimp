@@ -7,15 +7,14 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.button.MaterialButton;
+import androidx.appcompat.widget.AppCompatButton;
 import com.huanchengfly.tieba.post.R;
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.Tintable;
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ColorStateListUtils;
 
-public class TintMaterialButton extends MaterialButton implements Tintable {
+public class TintMaterialButton extends AppCompatButton implements Tintable {
     private int mBackgroundTintResId;
     private int mTextColorResId;
-    private int mStrokeColorResId;
 
     public TintMaterialButton(@NonNull Context context) {
         this(context, null);
@@ -33,14 +32,12 @@ public class TintMaterialButton extends MaterialButton implements Tintable {
         if (attrs == null) {
             mBackgroundTintResId = 0;
             mTextColorResId = 0;
-            mStrokeColorResId = 0;
             applyTintColor();
             return;
         }
         TypedArray array = getContext().obtainStyledAttributes(attrs, R.styleable.TintMaterialButton, defStyleAttr, 0);
         mBackgroundTintResId = array.getResourceId(R.styleable.TintMaterialButton_buttonBackgroundTint, 0);
         mTextColorResId = array.getResourceId(R.styleable.TintMaterialButton_buttonTextColor, 0);
-        mStrokeColorResId = array.getResourceId(R.styleable.TintMaterialButton_buttonStrokeColor, 0);
         array.recycle();
         applyTintColor();
     }
@@ -56,9 +53,6 @@ public class TintMaterialButton extends MaterialButton implements Tintable {
         }
         if (mBackgroundTintResId != 0) {
             setBackgroundTintList(ColorStateListUtils.createColorStateList(getContext(), mBackgroundTintResId));
-        }
-        if (mStrokeColorResId != 0) {
-            setStrokeColor(ColorStateListUtils.createColorStateList(getContext(), mStrokeColorResId));
         }
     }
 

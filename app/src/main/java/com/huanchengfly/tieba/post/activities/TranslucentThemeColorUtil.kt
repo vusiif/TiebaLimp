@@ -1,13 +1,7 @@
 package com.huanchengfly.tieba.post.activities
 
-import android.content.Context
 import android.graphics.Color
 import androidx.annotation.ColorInt
-import androidx.core.content.ContextCompat
-import com.huanchengfly.tieba.post.R
-import com.huanchengfly.tieba.post.ui.widgets.theme.TintMaterialButton
-import com.huanchengfly.tieba.post.utils.ThemeUtil.TRANSLUCENT_THEME_DARK
-import com.huanchengfly.tieba.post.utils.ThemeUtil.TRANSLUCENT_THEME_LIGHT
 
 object TranslucentThemeColorUtil {
     fun argbToHexString(alpha: Int, red: Int, green: Int, blue: Int): String {
@@ -37,48 +31,7 @@ object TranslucentThemeColorUtil {
             Color.alpha(color),
             Color.red(color),
             Color.green(color),
-            Color.blue(color)
+            Color.blue(color),
         )
-    }
-
-    fun applyThemeModeButtons(
-        context: Context,
-        darkColorBtn: TintMaterialButton,
-        lightColorBtn: TintMaterialButton,
-        themeMode: Int
-    ) {
-        when (themeMode) {
-            TRANSLUCENT_THEME_DARK -> {
-                darkColorBtn.setBackgroundTintResId(R.color.default_color_accent)
-                darkColorBtn.setTextColorResId(R.color.white)
-                darkColorBtn.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    ContextCompat.getDrawable(context, R.drawable.ic_round_check_circle),
-                    null,
-                    null,
-                    null
-                )
-                lightColorBtn.setBackgroundTintResId(R.color.color_divider)
-                lightColorBtn.setTextColorResId(R.color.color_text_secondary)
-                lightColorBtn.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    null,
-                    null,
-                    null,
-                    null
-                )
-            }
-            TRANSLUCENT_THEME_LIGHT -> {
-                darkColorBtn.setBackgroundTintResId(R.color.color_divider)
-                darkColorBtn.setTextColorResId(R.color.color_text_secondary)
-                darkColorBtn.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
-                lightColorBtn.setBackgroundTintResId(R.color.default_color_accent)
-                lightColorBtn.setTextColorResId(R.color.white)
-                lightColorBtn.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    ContextCompat.getDrawable(context, R.drawable.ic_round_check_circle),
-                    null,
-                    null,
-                    null
-                )
-            }
-        }
     }
 }

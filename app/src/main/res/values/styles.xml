@@ -2,7 +2,7 @@
 
     <style name="Widget" />
 
-    <style name="Widget.Button.Flat.Dense" parent="Widget.MaterialComponents.Button.TextButton">
+    <style name="Widget.Button.Flat.Dense" parent="Widget.AppCompat.Button.Borderless">
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="android:padding">6dp</item>
@@ -10,32 +10,31 @@
         <item name="android:paddingEnd">16dp</item>
         <item name="android:elevation">0dp</item>
         <item name="buttonTextColor">@color/default_color_primary</item>
-        <item name="cornerRadius">16dp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Widget.Button" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+    <style name="Widget.Button" parent="Widget.AppCompat.Button.Borderless">
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="android:padding">6dp</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:elevation">0dp</item>
+        <item name="android:background">@drawable/bg_radius_16dp</item>
         <item name="buttonBackgroundTint">@color/default_color_primary</item>
         <item name="buttonTextColor">@color/default_color_text_on_primary</item>
-        <item name="cornerRadius">16dp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
     </style>
 
-    <style name="Dialog.Bottom" parent="Theme.MaterialComponents.Light.Dialog">
+    <style name="Dialog.Bottom" parent="Theme.AppCompat.Light.Dialog">
         <item name="android:windowFrame">@null</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@android:color/white</item>
         <item name="android:windowAnimationStyle">@style/Animation.Bottom</item>
     </style>
 
-    <style name="Dialog.RequestPermissionTip" parent="Theme.MaterialComponents.DayNight.Dialog">
+    <style name="Dialog.RequestPermissionTip" parent="Theme.AppCompat.DayNight.Dialog">
         <item name="android:windowFrame">@null</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -86,10 +85,6 @@
         <item name="android:textColorPrimary">?colorToolbarItem</item>
         <item name="actionMenuTextColor">?colorToolbarItem</item>
         <item name="android:textColorSecondary">?colorToolbarItem</item>
-        <item name="toolbarBackgroundTint">@color/transparent</item>
-        <item name="itemTint">@color/default_color_toolbar_item</item>
-        <item name="secondaryItemTint">@color/default_color_toolbar_item_secondary</item>
-        <item name="activeItemTint">@color/default_color_toolbar_item_active</item>
     </style>
 
     <style name="Toolbar.Dark" parent="Toolbar">
@@ -100,10 +95,6 @@
         <item name="android:colorBackground">@color/theme_color_background_dark</item>
         <item name="android:colorButtonNormal">@color/theme_color_toolbar_item_dark</item>
         <item name="android:colorControlNormal">@color/theme_color_toolbar_item_dark</item>
-        <item name="toolbarBackgroundTint">@color/transparent</item>
-        <item name="itemTint">@color/default_color_toolbar_item</item>
-        <item name="secondaryItemTint">@color/default_color_toolbar_item_secondary</item>
-        <item name="activeItemTint">@color/default_color_toolbar_item_active</item>
     </style>
 
     <style name="Toolbar.Dark.Blue" parent="Toolbar.Dark">
@@ -144,7 +135,7 @@
         <item name="android:activityCloseExitAnimation">@anim/anim_fade_out</item>
     </style>
 
-    <style name="AppTheme.PhotoView" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="AppTheme.PhotoView" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowAnimationStyle">@style/Animation.Fade</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
@@ -157,7 +148,7 @@
 
     <style name="Base" />
 
-    <style name="Theme.NewAppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.NewAppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -174,7 +165,7 @@
         <item name="postSplashScreenTheme">@style/Theme.NewAppTheme</item>
     </style>
 
-    <style name="Base.AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="Base.AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="windowActionModeOverlay">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowIsTranslucent">false</item>
@@ -185,7 +176,7 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 
-    <style name="Base.AppTheme.Dark" parent="Theme.MaterialComponents.NoActionBar">
+    <style name="Base.AppTheme.Dark" parent="Theme.AppCompat.NoActionBar">
         <item name="windowActionModeOverlay">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowIsTranslucent">false</item>
@@ -291,7 +282,6 @@
         <item name="colorPrimary">@color/theme_color_toolbar_grey_dark</item>
         <item name="colorAccent">@color/theme_color_toolbar_grey_dark</item>
         <item name="android:textCursorDrawable">@null</item>
-        <item name="rippleColor">#1A000000</item>
     </style>
 
     <style name="TiebaLite.White" parent="AppTheme">
@@ -430,7 +420,7 @@
         <item name="colorDivider">#FF101010</item>
     </style>
 
-    <style name="Dialog.FullScreen" parent="Theme.MaterialComponents.DayNight.Dialog">
+    <style name="Dialog.FullScreen" parent="Theme.AppCompat.DayNight.Dialog">
         <item name="android:windowFrame">@null</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:windowIsTranslucent">true</item>

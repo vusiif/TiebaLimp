@@ -3,7 +3,6 @@ package com.huanchengfly.tieba.post.activities
 import android.app.Activity
 import android.graphics.Bitmap
 import android.net.Uri
-import android.view.View
 import com.github.panpf.sketch.SingletonSketch
 import com.github.panpf.sketch.asDrawable
 import com.github.panpf.sketch.request.ImageRequest
@@ -16,7 +15,9 @@ import com.huanchengfly.tieba.post.utils.ColorUtils
 import com.huanchengfly.tieba.post.utils.ImageUtil
 import com.yalantis.ucrop.UCrop
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 object TranslucentThemeCropHelper {
@@ -24,22 +25,24 @@ object TranslucentThemeCropHelper {
         activity: Activity,
         scope: CoroutineScope,
         sourceUri: Uri,
-        progressView: View? = null,
+        onProgressChange: (Boolean) -> Unit = {},
     ) {
-        progressView?.visibility = View.VISIBLE
+        onProgressChange(true)
         scope.launch {
             val result = SingletonSketch.get(activity).execute(ImageRequest(activity, sourceUri.toString()))
             if (result is ImageResult.Success) {
-                progressView?.visibility = View.GONE
                 val bitmap = ImageUtil.drawableToBitmap(result.image.asDrawable(activity.resources))
-                val file = ImageUtil.bitmapToFile(
-                    bitmap,
-                    File(activity.cacheDir, "origin_background.jpg")
-                )
+                val file = withContext(Dispatchers.IO) {
+                    ImageUtil.bitmapToFile(
+                        bitmap,
+                        File(activity.cacheDir, "origin_background.jpg"),
+                    )
+                }
+                onProgressChange(false)
                 val sourceFileUri = Uri.fromFile(file)
                 val destUri = Uri.fromFile(File(activity.filesDir, "cropped_background.jpg"))
-                val height = App.ScreenInfo.EXACT_SCREEN_HEIGHT.toFloat()
-                val width = App.ScreenInfo.EXACT_SCREEN_WIDTH.toFloat()
+                val height = App.ScreenInfo.EXACT_SCREEN_HEIGHT.coerceAtLeast(1).toFloat()
+                val width = App.ScreenInfo.EXACT_SCREEN_WIDTH.coerceAtLeast(1).toFloat()
                 UCrop.of(sourceFileUri, destUri)
                     .withAspectRatio(width / height, 1f)
                     .withOptions(UCrop.Options().apply {
@@ -61,8 +64,8 @@ object TranslucentThemeCropHelper {
                         setCompressionFormat(Bitmap.CompressFormat.JPEG)
                     })
                     .start(activity)
-            } else if (result is ImageResult.Error) {
-                progressView?.visibility = View.GONE
+            } else {
+                onProgressChange(false)
                 activity.toastShort(R.string.text_load_failed)
             }
         }

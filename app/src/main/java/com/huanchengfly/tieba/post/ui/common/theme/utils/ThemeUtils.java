@@ -18,7 +18,6 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.ColorRes;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.drawable.DrawableCompat;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.ExtraRefreshable;
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.ThemeSwitcher;
@@ -112,24 +111,6 @@ public class ThemeUtils {
                 if (adapter instanceof BaseAdapter) {
                     ((BaseAdapter) adapter).notifyDataSetChanged();
                 }
-            }
-            if (view instanceof RecyclerView) {
-                RecyclerView recyclerView = (RecyclerView) view;
-                recyclerView.getRecycledViewPool().clear();
-                RecyclerView.Adapter<?> adapter = recyclerView.getAdapter();
-                if (adapter != null) {
-                    int itemCount = adapter.getItemCount();
-                    if (itemCount > 0) {
-                        adapter.notifyItemRangeChanged(0, itemCount);
-                    }
-                }
-                for (int i = 0; i < recyclerView.getItemDecorationCount(); i++) {
-                    RecyclerView.ItemDecoration itemDecoration = recyclerView.getItemDecorationAt(i);
-                    if (itemDecoration instanceof Tintable) {
-                        ((Tintable) itemDecoration).tint();
-                    }
-                }
-                recyclerView.invalidateItemDecorations();
             }
             if (view instanceof ViewGroup) {
                 for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {

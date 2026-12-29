@@ -1,9 +1,8 @@
 package com.huanchengfly.tieba.post.activities
 
-import android.graphics.Color
-import android.graphics.drawable.Drawable
+import android.app.Activity
+import android.graphics.Bitmap
 import android.net.Uri
-import android.view.View
 import androidx.palette.graphics.Palette
 import com.github.panpf.sketch.SingletonSketch
 import com.github.panpf.sketch.asDrawable
@@ -11,7 +10,6 @@ import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.request.ImageResult
 import com.github.panpf.sketch.resize.Scale
 import com.github.panpf.sketch.transform.BlurTransformation
-import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 import com.huanchengfly.tieba.post.utils.ImageUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import kotlinx.coroutines.CoroutineScope
@@ -22,21 +20,19 @@ import java.io.File
 
 object TranslucentThemeImageHelper {
     fun renderBackground(
-        activity: TranslucentThemeActivity,
+        activity: Activity,
         scope: CoroutineScope,
         uri: Uri?,
         blur: Int,
         alpha: Int,
-        backgroundView: View,
-        progressView: View,
-        onSuccess: (drawable: Drawable, palette: Palette) -> Unit
+        onProgressChange: (Boolean) -> Unit,
+        onSuccess: (bitmap: Bitmap, palette: Palette) -> Unit,
     ) {
-        progressView.visibility = View.VISIBLE
         if (uri == null) {
-            backgroundView.setBackgroundColor(Color.BLACK)
-            progressView.visibility = View.GONE
+            onProgressChange(false)
             return
         }
+        onProgressChange(true)
         scope.launch {
             val result = SingletonSketch.get(activity).execute(
                 ImageRequest(activity, uri.toString()) {
@@ -47,25 +43,34 @@ object TranslucentThemeImageHelper {
                 }
             )
             if (result is ImageResult.Success) {
-                val drawable = result.image.asDrawable(activity.resources)
-                drawable.alpha = alpha
-                backgroundView.background = drawable
-                val palette = Palette.from(ImageUtil.drawableToBitmap(drawable)).generate()
-                progressView.visibility = View.GONE
-                onSuccess(drawable, palette)
+                val (bitmap, palette) = withContext(Dispatchers.Default) {
+                    val drawable = result.image.asDrawable(activity.resources)
+                    drawable.alpha = alpha
+                    val bmp = ImageUtil.drawableToBitmap(drawable)
+                    val pal = Palette.from(bmp).generate()
+                    bmp to pal
+                }
+                onProgressChange(false)
+                onSuccess(bitmap, palette)
+            } else {
+                onProgressChange(false)
             }
         }
     }
 
     fun saveBackground(
-        activity: TranslucentThemeActivity,
+        activity: Activity,
         scope: CoroutineScope,
         uri: Uri?,
         blur: Int,
         alpha: Int,
-        progressView: View,
-        onSuccess: (File) -> Unit
+        onProgressChange: (Boolean) -> Unit,
+        onSuccess: (File) -> Unit,
     ) {
+        if (uri == null) {
+            onProgressChange(false)
+            return
+        }
         runCatching {
             val oldFilePath = activity.appPreferences.translucentThemeBackgroundPath
             if (oldFilePath != null) {
@@ -76,7 +81,7 @@ object TranslucentThemeImageHelper {
                 }
             }
         }
-        progressView.visibility = View.VISIBLE
+        onProgressChange(true)
         scope.launch {
             val result = SingletonSketch.get(activity).execute(
                 ImageRequest(activity, uri.toString()) {
@@ -87,20 +92,22 @@ object TranslucentThemeImageHelper {
                 }
             )
             if (result is ImageResult.Success) {
-                val drawable = result.image.asDrawable(activity.resources)
-                drawable.alpha = alpha
-                val bitmap = ImageUtil.drawableToBitmap(drawable)
                 val file = withContext(Dispatchers.IO) {
+                    val drawable = result.image.asDrawable(activity.resources)
+                    drawable.alpha = alpha
+                    val bitmap = ImageUtil.drawableToBitmap(drawable)
                     ImageUtil.compressImage(
                         bitmap,
                         File(activity.filesDir, "background_${System.currentTimeMillis()}.jpg"),
                         maxSizeKb = 512,
-                        initialQuality = 97
+                        initialQuality = 97,
                     )
                 }
                 activity.appPreferences.translucentThemeBackgroundPath = file.absolutePath
-                ThemeUtils.refreshUI(activity, activity)
+                onProgressChange(false)
                 onSuccess(file)
+            } else {
+                onProgressChange(false)
             }
         }
     }

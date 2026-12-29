@@ -166,7 +166,6 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.sketch.compose)
-    implementation(libs.sketch.view)
     implementation(libs.sketch.ext.compose)
     implementation(libs.sketch.animated.gif)
     implementation(libs.sketch.animated.webp)
@@ -224,8 +223,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestRuntimeOnly(libs.androidx.test.runner)
-
-    implementation(libs.google.material)
 
     implementation(libs.okhttp3.core)
     implementation(libs.retrofit2.core)

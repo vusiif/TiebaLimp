@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.utils
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
 import android.view.View
 import android.webkit.WebView
@@ -14,6 +15,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.App.Companion.INSTANCE
+import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.activities.BaseActivity
 import com.huanchengfly.tieba.post.dataStore
 import com.huanchengfly.tieba.post.getBoolean
@@ -200,22 +202,22 @@ object ThemeUtil {
     }
 
     @JvmStatic
-    fun setTranslucentThemeWebViewBackground(webView: WebView?) =
-        TranslucentThemeViewHelper.setTranslucentThemeWebViewBackground(webView)
-
-    fun setTranslucentBackground(view: View?) =
-        TranslucentThemeViewHelper.setTranslucentBackground(view)
+    fun setTranslucentThemeWebViewBackground(webView: WebView?) {
+        if (webView == null || !isTranslucentTheme()) return
+        webView.setBackgroundColor(Color.TRANSPARENT)
+    }
 
     @JvmStatic
-    fun setTranslucentDialogBackground(view: View?) =
-        TranslucentThemeViewHelper.setTranslucentDialogBackground(view)
-
-    fun setTranslucentThemeBackground(
-        activity: BaseActivity,
-        view: View?,
-        setFitsSystemWindow: Boolean = true,
-        useCache: Boolean = false,
-    ) = TranslucentThemeViewHelper.setTranslucentThemeBackground(activity, view, setFitsSystemWindow, useCache)
+    fun setTranslucentDialogBackground(view: View?) {
+        if (view == null || !isTranslucentTheme()) return
+        view.backgroundTintList = null
+        view.setBackgroundColor(
+            ThemeUtils.getColorById(
+                view.context,
+                R.color.theme_color_card_grey_dark
+            )
+        )
+    }
 
     @StyleRes
     private fun getThemeByName(themeName: String): Int = ThemeNameMapper.getThemeByName(themeName)

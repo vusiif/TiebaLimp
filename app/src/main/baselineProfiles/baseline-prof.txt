@@ -1,0 +1,87 @@
+# Baseline Profile for TiebaLimp
+# Covers cold startup plus core hot user journeys (feed scrolling, forum browsing,
+# thread reading, subposts, Compose widgets, and network/protobuf parsing).
+
+# Startup & shell
+HSPLcom/huanchengfly/tieba/post/App;->**(**)**
+Lcom/huanchengfly/tieba/post/App;
+HSPLcom/huanchengfly/tieba/post/App$**;->**(**)**
+Lcom/huanchengfly/tieba/post/App$**;
+HSPLcom/huanchengfly/tieba/post/AppTiebaNetworkConfig;->**(**)**
+Lcom/huanchengfly/tieba/post/AppTiebaNetworkConfig;
+HSPLcom/huanchengfly/tieba/post/AppThemeDelegate;->**(**)**
+Lcom/huanchengfly/tieba/post/AppThemeDelegate;
+HSPLcom/huanchengfly/tieba/post/DataStoreKt;->**(**)**
+Lcom/huanchengfly/tieba/post/DataStoreKt;
+HSPLcom/huanchengfly/tieba/post/MainActivityV2;->**(**)**
+Lcom/huanchengfly/tieba/post/MainActivityV2;
+HSPLcom/huanchengfly/tieba/post/TiebaNavHostDefaultsKt;->**(**)**
+Lcom/huanchengfly/tieba/post/TiebaNavHostDefaultsKt;
+HSPLcom/huanchengfly/tieba/post/activities/BaseActivity;->**(**)**
+Lcom/huanchengfly/tieba/post/activities/BaseActivity;
+HSPLcom/huanchengfly/tieba/post/arch/BaseComposeActivity;->**(**)**
+Lcom/huanchengfly/tieba/post/arch/BaseComposeActivity;
+HSPLcom/huanchengfly/tieba/post/arch/BaseViewModel;->**(**)**
+Lcom/huanchengfly/tieba/post/arch/BaseViewModel;
+HSPLcom/huanchengfly/tieba/post/arch/ExtensionsKt;->**(**)**
+Lcom/huanchengfly/tieba/post/arch/ExtensionsKt;
+HSPLcom/huanchengfly/tieba/post/ui/common/theme/compose/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/common/theme/compose/**;
+
+# Core pages: Main, Explore, Forum, Thread, SubPosts, Reply, User
+HSPLcom/huanchengfly/tieba/post/ui/page/main/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/page/main/**;
+HSPLcom/huanchengfly/tieba/post/ui/page/forum/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/page/forum/**;
+HSPLcom/huanchengfly/tieba/post/ui/page/thread/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/page/thread/**;
+HSPLcom/huanchengfly/tieba/post/ui/page/subposts/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/page/subposts/**;
+HSPLcom/huanchengfly/tieba/post/ui/page/reply/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/page/reply/**;
+HSPLcom/huanchengfly/tieba/post/ui/page/user/**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/page/user/**;
+
+# Hot Compose widgets & content renderers
+HSPLcom/huanchengfly/tieba/post/ui/common/PbContentRender**;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/common/PbContentRender**;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/FeedCardKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/FeedCardKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/ImagesKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/ImagesKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/LoadMoreKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/LoadMoreKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/PullToRefreshKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/PullToRefreshKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/AvatarKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/AvatarKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/VoicesKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/VoicesKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/ToolbarKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/ToolbarKt;
+HSPLcom/huanchengfly/tieba/post/ui/widgets/compose/LazyListsKt;->**(**)**
+Lcom/huanchengfly/tieba/post/ui/widgets/compose/LazyListsKt;
+
+# Core runtime services: Preferences, Account, Filtering, Emoticons, SWR Cache, Network/Proto
+HSPLcom/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator;
+HSPLcom/huanchengfly/tieba/post/utils/AppPreferencesUtils;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/AppPreferencesUtils;
+HSPLcom/huanchengfly/tieba/post/utils/AccountUtil;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/AccountUtil;
+HSPLcom/huanchengfly/tieba/post/utils/BlockManager;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/BlockManager;
+HSPLcom/huanchengfly/tieba/post/utils/BlockFilterUtil;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/BlockFilterUtil;
+HSPLcom/huanchengfly/tieba/post/utils/EmoticonManager;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/EmoticonManager;
+HSPLcom/huanchengfly/tieba/post/utils/SwrCacheManager;->**(**)**
+Lcom/huanchengfly/tieba/post/utils/SwrCacheManager;
+HSPLcom/huanchengfly/tieba/post/api/TiebaApi;->**(**)**
+Lcom/huanchengfly/tieba/post/api/TiebaApi;
+HSPLcom/huanchengfly/tieba/post/api/TiebaNetworkRuntime;->**(**)**
+Lcom/huanchengfly/tieba/post/api/TiebaNetworkRuntime;
+HSPLcom/huanchengfly/tieba/post/api/retrofit/**;->**(**)**
+Lcom/huanchengfly/tieba/post/api/retrofit/**;
+HSPLcom/huanchengfly/tieba/post/database/TiebaDatabase;->**(**)**
+Lcom/huanchengfly/tieba/post/database/TiebaDatabase;

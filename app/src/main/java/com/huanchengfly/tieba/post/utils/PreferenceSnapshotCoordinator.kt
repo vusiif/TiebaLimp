@@ -4,31 +4,49 @@ import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Global snapshot coordinator for Preferences DataStore.
- * Eliminates per-property runBlocking disk reads and redundant flow collector subscriptions
- * by maintaining an in-memory cached Preferences snapshot with a single continuous reactive flow.
+ * Maintains an in-memory Preferences mirror backed by a single continuous reactive collector,
+ * eliminating redundant flow subscriptions and unbounded blocking disk reads on the main thread.
  */
 object PreferenceSnapshotCoordinator {
-    private const val ATTACHED_LOAD_JOIN_TIMEOUT_MS = 250L
+    internal const val COLD_START_AWAIT_TIMEOUT_MS = 300L
+
+    private class InitialLoadHandle {
+        val deferred = CompletableDeferred<Preferences>()
+        val future = CompletableFuture<Preferences>()
+
+        fun complete(prefs: Preferences) {
+            deferred.complete(prefs)
+            future.complete(prefs)
+        }
+
+        fun cancel(cause: CancellationException) {
+            deferred.cancel(cause)
+            future.cancel(false)
+        }
+
+        fun completeExceptionally(t: Throwable) {
+            deferred.completeExceptionally(t)
+            future.completeExceptionally(t)
+        }
+    }
 
     private val dataStoreSnapshots = ConcurrentHashMap<DataStore<Preferences>, AtomicReference<Preferences>>()
-    private val initialLoads = ConcurrentHashMap<DataStore<Preferences>, CompletableDeferred<Preferences>>()
+    private val initialLoads = ConcurrentHashMap<DataStore<Preferences>, InitialLoadHandle>()
     private val writeMutexes = ConcurrentHashMap<DataStore<Preferences>, Mutex>()
     private val listeningDataStores = Collections.synchronizedSet(
         Collections.newSetFromMap(WeakHashMap<DataStore<Preferences>, Boolean>())
@@ -46,9 +64,9 @@ object PreferenceSnapshotCoordinator {
         return dataStoreSnapshots.putIfAbsent(dataStore, created) ?: created
     }
 
-    private fun getOrCreateInitialLoad(dataStore: DataStore<Preferences>): CompletableDeferred<Preferences> {
+    private fun getOrCreateInitialLoad(dataStore: DataStore<Preferences>): InitialLoadHandle {
         initialLoads[dataStore]?.let { return it }
-        val created = CompletableDeferred<Preferences>()
+        val created = InitialLoadHandle()
         return initialLoads.putIfAbsent(dataStore, created) ?: created
     }
 
@@ -87,42 +105,55 @@ object PreferenceSnapshotCoordinator {
     }
 
     /**
-     * Retrieves the cached snapshot or loads all preferences once, joining an in-flight
-     * [attach] warmup load when available to avoid redundant disk reads on the calling thread.
-     * Subsequent queries for any key hit the in-memory snapshot with 0ms and zero disk I/O.
+     * Non-blocking suspending counterpart of [getOrLoadSnapshot] for coroutine callers.
+     */
+    suspend fun awaitSnapshot(
+        dataStore: DataStore<Preferences>,
+        scope: CoroutineScope = AppCoroutines.ioScope,
+    ): Preferences {
+        dataStoreSnapshots[dataStore]?.get()?.let { return it }
+        attach(dataStore, scope)
+        dataStoreSnapshots[dataStore]?.get()?.let { return it }
+        val handle = getOrCreateInitialLoad(dataStore)
+        return runCatching { handle.deferred.await() }.getOrElse {
+            dataStoreSnapshots[dataStore]?.get() ?: emptyPreferences()
+        }
+    }
+
+    /**
+     * Retrieves the cached snapshot or joins the single in-flight [attach] warmup load with a
+     * strict upper timeout bound ([timeoutMs]) so slow storage can never stall the main thread
+     * into an ANR. Subsequent reads hit the in-memory snapshot with zero I/O.
      */
     fun getOrLoadSnapshot(
         dataStore: DataStore<Preferences>,
-        scope: CoroutineScope? = null
+        scope: CoroutineScope? = null,
+        timeoutMs: Long = COLD_START_AWAIT_TIMEOUT_MS,
     ): Preferences {
-        val existing = dataStoreSnapshots[dataStore]?.get()
-        if (existing != null) return existing
+        dataStoreSnapshots[dataStore]?.get()?.let { return it }
 
         val ref = getOrCreateRef(dataStore)
         ref.get()?.let { return it }
 
-        if (scope != null) {
-            attach(dataStore, scope)
-            // Re-check immediately in case attach populated the snapshot synchronously
-            // or finished racing ahead before we block.
-            ref.get()?.let { return it }
-        }
+        attach(dataStore, scope ?: AppCoroutines.ioScope)
+        // Re-check immediately in case attach populated the snapshot synchronously
+        // (e.g. Dispatchers.Unconfined in tests or already-warmed collector).
+        ref.get()?.let { return it }
 
-        val loaded = runBlocking {
-            val inFlight = initialLoads[dataStore]
-            val fromAttached = if (inFlight != null && !inFlight.isCancelled) {
-                runCatching {
-                    withTimeoutOrNull(ATTACHED_LOAD_JOIN_TIMEOUT_MS) { inFlight.await() }
-                }.getOrNull()
-            } else {
-                null
-            }
-            fromAttached ?: withContext(Dispatchers.IO) {
-                dataStore.data.first()
-            }
+        val handle = initialLoads[dataStore]
+        val loaded = if (handle != null && !handle.future.isCancelled && timeoutMs > 0L) {
+            runCatching {
+                handle.future.get(timeoutMs, TimeUnit.MILLISECONDS)
+            }.getOrNull()
+        } else {
+            null
         }
-        ref.compareAndSet(null, loaded)
-        return ref.get() ?: loaded
+        if (loaded != null) {
+            ref.compareAndSet(null, loaded)
+            return ref.get() ?: loaded
+        }
+        // Fallback to emptyPreferences while background attach continues warming the real snapshot.
+        return ref.get() ?: emptyPreferences()
     }
 
     /**
@@ -155,7 +186,7 @@ object PreferenceSnapshotCoordinator {
     fun clear() {
         dataStoreSnapshots.clear()
         listeningDataStores.clear()
-        initialLoads.values.forEach { it.cancel() }
+        initialLoads.values.forEach { it.cancel(CancellationException("Coordinator cleared")) }
         initialLoads.clear()
         writeMutexes.clear()
     }

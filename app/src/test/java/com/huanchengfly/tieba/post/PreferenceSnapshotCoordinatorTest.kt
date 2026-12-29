@@ -9,11 +9,14 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.huanchengfly.tieba.post.utils.DataStoreDelegates
 import com.huanchengfly.tieba.post.utils.DataStorePreferenceOwner
 import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -125,5 +128,60 @@ class PreferenceSnapshotCoordinatorTest {
 
         PreferenceSnapshotCoordinator.clear()
         assertNull(PreferenceSnapshotCoordinator.getSnapshot(fakeDataStore))
+    }
+
+    @Test
+    fun testGetOrLoadSnapshotFallsBackCleanlyOnStalledStorage() {
+        val gate = CompletableDeferred<Preferences>()
+        val slowDataStore = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow {
+                emit(gate.await())
+            }
+
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences {
+                return transform(gate.await())
+            }
+        }
+        val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val startNs = System.nanoTime()
+        val fallback = PreferenceSnapshotCoordinator.getOrLoadSnapshot(
+            dataStore = slowDataStore,
+            scope = ioScope,
+            timeoutMs = 30L,
+        )
+        val elapsedMs = (System.nanoTime() - startNs) / 1_000_000L
+
+        assertNull(fallback[intPreferencesKey("slow_key")])
+        assertTrue("Bounded timeout should return promptly without blocking (took ${elapsedMs}ms)", elapsedMs < 500L)
+
+        // Once the stalled storage eventually completes, background attach populates the snapshot.
+        val readyPrefs = mutablePreferencesOf(intPreferencesKey("slow_key") to 321)
+        gate.complete(readyPrefs)
+        val warmed = runBlocking {
+            PreferenceSnapshotCoordinator.awaitSnapshot(slowDataStore, ioScope)
+        }
+        assertEquals(321, warmed[intPreferencesKey("slow_key")])
+    }
+
+    @Test
+    fun testDataStoreExtensionsUpdateAndReadSnapshotOptimistically() {
+        val initialPrefs = mutablePreferencesOf(
+            stringPreferencesKey("theme") to "white",
+            booleanPreferencesKey("dynamic") to false,
+            intPreferencesKey("sort") to 0,
+        )
+        val fakeDataStore = FakeDataStore(initialPrefs)
+        PreferenceSnapshotCoordinator.setSnapshotForTesting(fakeDataStore, initialPrefs)
+
+        fakeDataStore.putString("theme", "amoled_dark")
+        fakeDataStore.putBoolean("dynamic", true)
+        fakeDataStore.putInt("sort", 2)
+
+        assertEquals("amoled_dark", fakeDataStore.getString("theme", "white"))
+        assertTrue(fakeDataStore.getBoolean("dynamic", false))
+        assertEquals(2, fakeDataStore.getInt("sort", 0))
+
+        fakeDataStore.putString("theme", null)
+        assertNull(fakeDataStore.getString("theme"))
     }
 }

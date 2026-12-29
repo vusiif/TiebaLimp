@@ -7,24 +7,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
-import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
 
 private val dataStoreScope = AppCoroutines.createSupervisedScope(Dispatchers.IO)
 
@@ -79,7 +84,9 @@ fun <T> rememberPreferenceAsMutableState(
                     state.value = newVal
                     PreferenceSnapshotCoordinator.updateSnapshot(dataStore) { it[key] = newVal }
                     dataStoreScope.launch {
-                        dataStore.edit { it[key] = newVal }
+                        PreferenceSnapshotCoordinator.getWriteMutex(dataStore).withLock {
+                            dataStore.edit { it[key] = newVal }
+                        }
                     }
                 }
 
@@ -113,29 +120,47 @@ fun <T> DataStore<Preferences>.collectPreferenceAsState(
 }
 
 fun DataStore<Preferences>.putString(key: String, value: String? = null) {
+    val prefKey = stringPreferencesKey(key)
+    PreferenceSnapshotCoordinator.updateSnapshot(this) {
+        if (value == null) it.remove(prefKey) else it[prefKey] = value
+    }
     dataStoreScope.launch {
-        edit {
-            if (value == null) {
-                it.remove(stringPreferencesKey(key))
-            } else {
-                it[stringPreferencesKey(key)] = value
+        PreferenceSnapshotCoordinator.getWriteMutex(this@putString).withLock {
+            edit {
+                if (value == null) {
+                    it.remove(prefKey)
+                } else {
+                    it[prefKey] = value
+                }
             }
         }
     }
 }
 
 fun DataStore<Preferences>.putBoolean(key: String, value: Boolean) {
+    val prefKey = booleanPreferencesKey(key)
+    PreferenceSnapshotCoordinator.updateSnapshot(this) {
+        it[prefKey] = value
+    }
     dataStoreScope.launch {
-        edit {
-            it[booleanPreferencesKey(key)] = value
+        PreferenceSnapshotCoordinator.getWriteMutex(this@putBoolean).withLock {
+            edit {
+                it[prefKey] = value
+            }
         }
     }
 }
 
 fun DataStore<Preferences>.putInt(key: String, value: Int) {
+    val prefKey = intPreferencesKey(key)
+    PreferenceSnapshotCoordinator.updateSnapshot(this) {
+        it[prefKey] = value
+    }
     dataStoreScope.launch {
-        edit {
-            it[intPreferencesKey(key)] = value
+        PreferenceSnapshotCoordinator.getWriteMutex(this@putInt).withLock {
+            edit {
+                it[prefKey] = value
+            }
         }
     }
 }
@@ -144,18 +169,8 @@ private fun <T> DataStore<Preferences>.readPreference(
     key: Preferences.Key<T>,
     defaultValue: T
 ): T {
-    val snapshot = PreferenceSnapshotCoordinator.getSnapshot(this)
-    if (snapshot != null) {
-        return snapshot[key] ?: defaultValue
-    }
-    var resultValue = defaultValue
-    runBlocking {
-        data.first {
-            resultValue = it[key] ?: resultValue
-            true
-        }
-    }
-    return resultValue
+    val snapshot = PreferenceSnapshotCoordinator.getOrLoadSnapshot(this, dataStoreScope)
+    return snapshot[key] ?: defaultValue
 }
 
 fun DataStore<Preferences>.getInt(key: String, defaultValue: Int): Int =
@@ -163,18 +178,7 @@ fun DataStore<Preferences>.getInt(key: String, defaultValue: Int): Int =
 
 fun DataStore<Preferences>.getString(key: String): String? {
     val prefKey = stringPreferencesKey(key)
-    val snapshot = PreferenceSnapshotCoordinator.getSnapshot(this)
-    if (snapshot != null) {
-        return snapshot[prefKey]
-    }
-    var resultValue: String? = null
-    runBlocking {
-        data.first {
-            resultValue = it[prefKey]
-            true
-        }
-    }
-    return resultValue
+    return PreferenceSnapshotCoordinator.getOrLoadSnapshot(this, dataStoreScope)[prefKey]
 }
 
 fun DataStore<Preferences>.getString(key: String, defaultValue: String): String =
@@ -185,18 +189,8 @@ fun DataStore<Preferences>.getStringSet(
     defaultValues: MutableSet<String>? = null
 ): MutableSet<String>? {
     val prefKey = stringSetPreferencesKey(key)
-    val snapshot = PreferenceSnapshotCoordinator.getSnapshot(this)
-    if (snapshot != null) {
-        return snapshot[prefKey]?.toMutableSet() ?: defaultValues
-    }
-    var resultValue = defaultValues
-    runBlocking {
-        data.first {
-            resultValue = it[prefKey]?.toMutableSet() ?: resultValue
-            true
-        }
-    }
-    return resultValue
+    val snapshot = PreferenceSnapshotCoordinator.getOrLoadSnapshot(this, dataStoreScope)
+    return snapshot[prefKey]?.toMutableSet() ?: defaultValues
 }
 
 fun DataStore<Preferences>.getBoolean(key: String, defaultValue: Boolean): Boolean =

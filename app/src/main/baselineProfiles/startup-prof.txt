@@ -1,0 +1,40 @@
+# Startup Profile for TiebaLimp
+# R8 consumes startup-prof.txt directly without wildcard expansion, so every entry
+# uses an exact class descriptor to pack cold-start classes into primary classes.dex.
+
+# Application & startup bootstrap
+Lcom/huanchengfly/tieba/post/App;
+Lcom/huanchengfly/tieba/post/App$Config;
+Lcom/huanchengfly/tieba/post/App$Companion;
+Lcom/huanchengfly/tieba/post/AppTiebaNetworkConfig;
+Lcom/huanchengfly/tieba/post/AppThemeDelegate;
+Lcom/huanchengfly/tieba/post/DataStoreKt;
+Lcom/huanchengfly/tieba/post/MainActivityV2;
+
+# Base activities & navigation shell
+Lcom/huanchengfly/tieba/post/activities/BaseActivity;
+Lcom/huanchengfly/tieba/post/arch/BaseComposeActivity;
+Lcom/huanchengfly/tieba/post/arch/BaseViewModel;
+Lcom/huanchengfly/tieba/post/TiebaNavHostDefaultsKt;
+Lcom/huanchengfly/tieba/post/ui/page/NavigatorProviderKt;
+Lcom/huanchengfly/tieba/post/ui/page/NavControllerAppNavigator;
+
+# Startup coordinators, preferences, account, theme, and database init
+Lcom/huanchengfly/tieba/post/utils/PreferenceSnapshotCoordinator;
+Lcom/huanchengfly/tieba/post/utils/AppPreferencesUtils;
+Lcom/huanchengfly/tieba/post/utils/DataStoreDelegates;
+Lcom/huanchengfly/tieba/post/utils/AccountUtil;
+Lcom/huanchengfly/tieba/post/utils/ClientUtils;
+Lcom/huanchengfly/tieba/post/utils/ThemeUtil;
+Lcom/huanchengfly/tieba/post/utils/AppStartupProfiler;
+Lcom/huanchengfly/tieba/post/utils/AppDatabaseManager;
+Lcom/huanchengfly/tieba/post/database/TiebaDatabase;
+
+# First-frame Compose theme & Main/Home screen
+Lcom/huanchengfly/tieba/post/ui/common/theme/compose/ThemeKt;
+Lcom/huanchengfly/tieba/post/ui/common/theme/compose/ExtendedColors;
+Lcom/huanchengfly/tieba/post/ui/page/main/MainPageKt;
+Lcom/huanchengfly/tieba/post/ui/page/main/MainViewModel;
+Lcom/huanchengfly/tieba/post/ui/page/main/NavigationComponentsKt;
+Lcom/huanchengfly/tieba/post/ui/page/main/home/HomePageKt;
+Lcom/huanchengfly/tieba/post/ui/page/main/home/HomeViewModel;

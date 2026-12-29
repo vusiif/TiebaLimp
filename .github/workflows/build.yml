@@ -9,13 +9,19 @@ on:
     paths-ignore:
       - 'TiebaLimp-*.md'
       - 'ROADMAP.md'
+  workflow_dispatch:
+    inputs:
+      run_release:
+        description: 'Build signed Release APK'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   verify:
@@ -62,6 +68,7 @@ jobs:
 
   release:
     name: Release APK Build
+    if: github.event_name != 'workflow_dispatch' || inputs.run_release
     runs-on: ubuntu-latest
 
     steps:
@@ -126,6 +133,10 @@ jobs:
             echo "::error::Release APK ${APK_NAME} (${APK_BYTES} bytes / ${APK_MIB} MiB) exceeds budget (${BUDGET_BYTES} bytes / ${BUDGET_MIB} MiB)."
             exit 1
           fi
+          PROFILE_RULES=$(grep -c 'huanchengfly' ./app/build/intermediates/merged_art_profile/release/mergeReleaseArtProfile/baseline-prof.txt 2>/dev/null || echo 0)
+          PROFILE_BYTES=$(unzip -l "$RELEASE_APK" assets/dexopt/baseline.prof 2>/dev/null | awk '/baseline\.prof/{print $1}' | head -n 1)
+          echo "ART Baseline Profile: ${PROFILE_RULES} app rules merged, assets/dexopt/baseline.prof = ${PROFILE_BYTES:-0} bytes"
+          echo "- ART Baseline Profile: \`${PROFILE_RULES}\` app rules merged (\`assets/dexopt/baseline.prof\`: \`${PROFILE_BYTES:-0}\` bytes)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Read Output Metadata
         id: read_output_metadata

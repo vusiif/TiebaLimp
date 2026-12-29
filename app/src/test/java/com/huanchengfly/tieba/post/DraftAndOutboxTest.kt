@@ -24,13 +24,15 @@ class DraftAndOutboxTest {
     private class InMemoryOutboxStore : OutboxStore {
         private val map = linkedMapOf<String, PendingReplyItem>()
 
-        override fun getAll(): List<PendingReplyItem> = map.values.toList()
+        fun getAll(): List<PendingReplyItem> = map.values.toList()
 
-        override fun put(item: PendingReplyItem) {
+        override suspend fun getAllSuspend(): List<PendingReplyItem> = map.values.toList()
+
+        override suspend fun putSuspend(item: PendingReplyItem) {
             map[item.id] = item
         }
 
-        override fun remove(id: String) {
+        override suspend fun removeSuspend(id: String) {
             map.remove(id)
         }
     }

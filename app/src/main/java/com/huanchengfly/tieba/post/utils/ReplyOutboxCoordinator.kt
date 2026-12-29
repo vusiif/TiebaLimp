@@ -11,7 +11,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -64,13 +63,9 @@ data class PendingReplyItem(
 }
 
 interface OutboxStore {
-    fun getAll(): List<PendingReplyItem>
-    fun put(item: PendingReplyItem)
-    fun remove(id: String)
-
-    suspend fun getAllSuspend(): List<PendingReplyItem> = getAll()
-    suspend fun putSuspend(item: PendingReplyItem) = put(item)
-    suspend fun removeSuspend(id: String) = remove(id)
+    suspend fun getAllSuspend(): List<PendingReplyItem>
+    suspend fun putSuspend(item: PendingReplyItem)
+    suspend fun removeSuspend(id: String)
 }
 
 class RoomDraftOutboxStore : OutboxStore {
@@ -105,18 +100,6 @@ class RoomDraftOutboxStore : OutboxStore {
     private fun removeLocked(id: String) {
         val hash = "${DraftHelper.OUTBOX_HASH_PREFIX}${id}"
         dao()?.deleteByHash(hash)
-    }
-
-    override fun getAll(): List<PendingReplyItem> = runBlocking(Dispatchers.IO) {
-        getAllSuspend()
-    }
-
-    override fun put(item: PendingReplyItem) = runBlocking(Dispatchers.IO) {
-        putSuspend(item)
-    }
-
-    override fun remove(id: String) = runBlocking(Dispatchers.IO) {
-        removeSuspend(id)
     }
 
     override suspend fun getAllSuspend(): List<PendingReplyItem> = withContext(Dispatchers.IO) {

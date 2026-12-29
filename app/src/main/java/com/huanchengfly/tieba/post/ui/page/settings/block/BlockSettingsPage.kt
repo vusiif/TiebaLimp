@@ -27,14 +27,11 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.BackNavigationIcon
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 
-@Destination<RootGraph>
 @Composable
 fun BlockSettingsPage(
-    navigator: DestinationsNavigator
+    navigator: AppNavigator
 ) {
     val context = LocalContext.current
     MyScaffold(

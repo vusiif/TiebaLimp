@@ -1,10 +1,8 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.content.Context
-import android.util.Base64
 import kotlinx.serialization.encodeToString
 import java.io.File
-import java.nio.charset.StandardCharsets
 
 object CacheUtil {
     inline fun <reified T> getCache(context: Context?, cacheId: String?): T? {
@@ -37,14 +35,8 @@ object CacheUtil {
     }
 
     @JvmStatic
-    fun base64Encode(s: String?): String {
-        if (s == null) return ""
-        return Base64.encodeToString(s.toByteArray(StandardCharsets.UTF_8), Base64.DEFAULT)
-    }
+    fun base64Encode(s: String?): String = base64EncodeUtf8(s)
 
     @JvmStatic
-    fun base64Decode(s: String?): String {
-        if (s.isNullOrEmpty()) return ""
-        return String(Base64.decode(s.toByteArray(StandardCharsets.UTF_8), Base64.DEFAULT), StandardCharsets.UTF_8)
-    }
+    fun base64Decode(s: String?): String = base64DecodeUtf8(s)
 }

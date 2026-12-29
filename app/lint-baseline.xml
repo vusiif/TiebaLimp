@@ -75,9 +75,6 @@
     <issue id="AutoboxingStateCreation" message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`" errorLine1="    var value by remember { mutableStateOf(defaultValue) }" errorLine2="                            ~~~~~~~~~~~~~~">
         <location file="src/main/java/com/huanchengfly/tieba/post/ui/common/prefs/widgets/SliderPref.kt" line="61" column="29" />
     </issue>
-    <issue id="Overdraw" message="Possible overdraw: Root element paints background `@color/transparent` with a theme that also paints a background (inferred theme is `@style/AppTheme`)" errorLine1="    android:background=&quot;@color/transparent&quot;" errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/res/layout/layout_reply_edit_text.xml" line="8" column="5" />
-    </issue>
     <issue id="UnusedResources" message="The resource `R.style.Widget` appears to be unused" errorLine1="    &lt;style name=&quot;Widget&quot; /&gt;" errorLine2="           ~~~~~~~~~~~~~">
         <location file="src/main/res/values/styles.xml" line="3" column="12" />
     </issue>
@@ -318,32 +315,11 @@
     <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            Uri.parse(&quot;com.baidu.tieba://unidispatch/pb?obj_locate=pb_reply&amp;obj_source=wise&amp;obj_name=index&amp;obj_param2=chrome&amp;has_token=0&amp;qd=scheme&amp;refer=tieba.baidu.com&amp;wise_sample_id=3000232_2-99999_9&amp;fr=bpush&amp;tid=${threadId}&quot;)" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location file="src/main/java/com/huanchengfly/tieba/post/ui/page/reply/ReplyWarningDialog.kt" line="35" column="13" />
     </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt" line="31" column="30" />
-    </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt" line="31" column="30" />
-    </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `Context.withStyledAttributes` instead?" errorLine1="                getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)" errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintLinearLayout.kt" line="58" column="17" />
-    </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt" line="34" column="30" />
-    </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `Int.toDrawable` instead?" errorLine1="                background = ColorDrawable(Color.WHITE)" errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt" line="34" column="30" />
-    </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `Context.withStyledAttributes` instead?" errorLine1="            getContext().obtainStyledAttributes(attrs, R.styleable.TintView, defStyleAttr, 0)" errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/theme/TintTextView.kt" line="60" column="13" />
-    </issue>
     <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="            launchUCrop(Uri.parse(item))" errorLine2="                        ~~~~~~~~~~~~~~~">
         <location file="src/main/java/com/huanchengfly/tieba/post/activities/TranslucentThemeActivity.kt" line="163" column="25" />
     </issue>
     <issue id="UseKtx" message="Use the KTX extension function `SharedPreferences.edit` instead?" errorLine1="                SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA)" errorLine2="                ^">
         <location file="src/main/java/com/huanchengfly/tieba/post/utils/UIDUtil.kt" line="86" column="17" />
-    </issue>
-    <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="                val uri = Uri.parse(url)" errorLine2="                          ~~~~~~~~~~~~~~">
-        <location file="src/main/java/com/huanchengfly/tieba/post/ui/widgets/VoicePlayerView.kt" line="174" column="27" />
     </issue>
     <issue id="UseKtx" message="Use the KTX extension function `String.toUri` instead?" errorLine1="    val uri = Uri.parse(url)" errorLine2="              ~~~~~~~~~~~~~~">
         <location file="src/main/java/com/huanchengfly/tieba/post/utils/utils.kt" line="158" column="15" />

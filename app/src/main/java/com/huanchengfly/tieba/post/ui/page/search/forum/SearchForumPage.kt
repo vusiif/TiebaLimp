@@ -202,9 +202,10 @@ private fun SearchForumItem(
                 text = stringResource(id = R.string.title_forum, item.forumNameShow.orEmpty()),
                 style = MaterialTheme.typography.titleMedium
             )
-            if (!item.slogan.isNullOrEmpty()) {
+            val slogan = item.slogan
+            if (!slogan.isNullOrEmpty()) {
                 Text(
-                    text = item.slogan,
+                    text = slogan,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1
                 )

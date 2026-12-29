@@ -216,9 +216,10 @@ private fun SearchUserItem(
                 ),
                 style = MaterialTheme.typography.titleMedium
             )
-            if (!item.intro.isNullOrEmpty()) {
+            val intro = item.intro
+            if (!intro.isNullOrEmpty()) {
                 Text(
-                    text = item.intro,
+                    text = intro,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1
                 )

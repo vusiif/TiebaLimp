@@ -19,6 +19,7 @@ import com.github.gzuliyujiang.oaid.DeviceID
 import com.github.panpf.sketch.PlatformContext
 import com.github.panpf.sketch.SingletonSketch
 import com.github.panpf.sketch.Sketch
+import com.huanchengfly.tieba.post.api.TiebaNetworkRuntime
 import com.huanchengfly.tieba.post.api.retrofit.TiebaDns
 import com.huanchengfly.tieba.post.components.ClipBoardLinkDetector
 import com.huanchengfly.tieba.post.components.OAIDGetter
@@ -43,12 +44,10 @@ import com.huanchengfly.tieba.post.utils.PreferenceSnapshotCoordinator
 import com.huanchengfly.tieba.post.utils.SharedPreferencesUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.packageInfo
-import dagger.hilt.android.HiltAndroidApp
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.utils.AppCoroutines
 import kotlinx.coroutines.launch
 
-@HiltAndroidApp
 class App : Application(), SingletonSketch.Factory {
 
     @Volatile
@@ -82,6 +81,7 @@ class App : Application(), SingletonSketch.Factory {
         }
         AppStartupProfiler.markAppCreateStart()
         INSTANCE = this
+        TiebaNetworkRuntime.init(AppTiebaNetworkConfig)
         super.onCreate()
         AppCrashManager.init(this)
         // Start warming DataStore snapshot as early as possible on IO before first synchronous preference read

@@ -282,6 +282,5 @@
     <color name="color_divider">#FFF7FBFE</color>
 
     <color name="colorSplashBg">#ffffff</color>
-    <color name="black_trans">#50000000</color>
     <color name="default_color_on_accent">#FFFFFFFF</color>
 </resources>

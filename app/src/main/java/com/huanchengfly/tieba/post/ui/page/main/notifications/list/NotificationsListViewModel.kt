@@ -14,7 +14,6 @@ import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
 import com.huanchengfly.tieba.post.utils.BlockManager.shouldBlock
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -26,7 +25,6 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import javax.inject.Inject
 
 abstract class NotificationsListViewModel :
     BaseViewModel<NotificationsListUiIntent, NotificationsListPartialChange, NotificationsListUiState, NotificationsListUiEvent>() {
@@ -42,8 +40,7 @@ abstract class NotificationsListViewModel :
 }
 
 @Stable
-@HiltViewModel
-class ReplyMeListViewModel @Inject constructor() : NotificationsListViewModel() {
+class ReplyMeListViewModel() : NotificationsListViewModel() {
     override fun createPartialChangeProducer():
             PartialChangeProducer<NotificationsListUiIntent, NotificationsListPartialChange, NotificationsListUiState> {
         return NotificationsListPartialChangeProducer(NotificationsType.ReplyMe)
@@ -51,8 +48,7 @@ class ReplyMeListViewModel @Inject constructor() : NotificationsListViewModel() 
 }
 
 @Stable
-@HiltViewModel
-class AtMeListViewModel @Inject constructor() : NotificationsListViewModel() {
+class AtMeListViewModel() : NotificationsListViewModel() {
     override fun createPartialChangeProducer():
             PartialChangeProducer<NotificationsListUiIntent, NotificationsListPartialChange, NotificationsListUiState> {
         return NotificationsListPartialChangeProducer(NotificationsType.AtMe)

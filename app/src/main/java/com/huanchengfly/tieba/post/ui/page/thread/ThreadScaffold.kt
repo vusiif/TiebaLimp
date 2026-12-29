@@ -15,7 +15,7 @@ import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.ui.page.destinations.ForumPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.ReplyPageDestination
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 
 /**
  * Scaffold layout for ThreadPage that wires ThreadTopBar and ThreadBottomBar.
@@ -25,7 +25,7 @@ fun ThreadScaffold(
     snackbarHostState: SnackbarHostState,
     forum: ImmutableHolder<SimpleForum>?,
     onBack: () -> Unit,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     isGalleryMode: Boolean,
     onToggleGalleryMode: () -> Unit,
     onSearchClick: () -> Unit,

@@ -7,8 +7,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.parcelize)
-    alias(libs.plugins.hilt.android)
-    alias(libs.plugins.kotlin.ksp)
 }
 
 fun loadPropertiesFile(file: File): Properties = Properties().apply {
@@ -41,10 +39,6 @@ val keystoreFile = keystoreProps.getProperty("keystore.file").orEmpty()
 val keystorePassword = keystoreProps.getProperty("keystore.password").orEmpty()
 val keystoreKeyAlias = keystoreProps.getProperty("keystore.key.alias").orEmpty()
 val keystoreKeyPassword = keystoreProps.getProperty("keystore.key.password").orEmpty()
-
-ksp {
-    arg("compose-destinations.codeGenPackageName", "com.huanchengfly.tieba.post.ui.page")
-}
 
 android {
     namespace = "com.huanchengfly.tieba.post"
@@ -154,16 +148,11 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
 
-    implementation(libs.compose.destinations.core)
-    ksp(libs.compose.destinations.ksp)
-
     implementation(libs.androidx.navigation.compose)
 
+    implementation(project(":core:common"))
     implementation(project(":core:proto"))
-
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(project(":core:network"))
 
     implementation(libs.sketch.compose)
     implementation(libs.sketch.ext.compose)

@@ -83,10 +83,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount
 import com.huanchengfly.tieba.post.utils.HistoryUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
-import com.ramcosta.composedestinations.annotation.parameters.DeepLink
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -97,16 +94,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 @OptIn(ExperimentalFoundationApi::class)
-@Destination<RootGraph>(
-    deepLinks = [
-        DeepLink(uriPattern = "tblite://forum/{forumName}")
-    ]
-)
 @Composable
 fun ForumPage(
     forumName: String,
     viewModel: ForumViewModel = pageViewModel(),
-    navigator: DestinationsNavigator
+    navigator: AppNavigator
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current

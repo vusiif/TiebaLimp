@@ -69,19 +69,16 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.StringUtil
 import com.huanchengfly.tieba.post.utils.StringUtil.getShortNumString
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 private const val DEFAULT_COLLAPSED_LEVEL_COUNT = 6
 
-@Destination<RootGraph>
 @Composable
 fun ForumDetailPage(
     forumId: Long,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     viewModel: ForumDetailViewModel = pageViewModel(),
 ) {
     LazyLoad(loaded = viewModel.initialized) {

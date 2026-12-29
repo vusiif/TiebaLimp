@@ -33,14 +33,11 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.utils.ThemeUtil
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 
-@Destination<RootGraph>
 @Composable
 fun AppThemePage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
 ) {
     val context = LocalContext.current
     val themeValues = stringArrayResource(id = R.array.theme_values)

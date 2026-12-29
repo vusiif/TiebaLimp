@@ -16,7 +16,6 @@ import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
 import com.huanchengfly.tieba.post.arch.wrapImmutable
 import com.huanchengfly.tieba.post.repository.FrsPageRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -26,11 +25,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import javax.inject.Inject
 
 @Stable
-@HiltViewModel
-class ForumViewModel @Inject constructor() :
+class ForumViewModel() :
     BaseViewModel<ForumUiIntent, ForumPartialChange, ForumUiState, ForumUiEvent>() {
     override fun createInitialState(): ForumUiState = ForumUiState()
 
@@ -99,26 +96,33 @@ class ForumViewModel @Inject constructor() :
         private fun ForumUiIntent.SignIn.produceLoadPartialChange() =
             TiebaApi.getInstance().signFlow("$forumId", forumName, tbs)
                 .map { signResultBean ->
-                    if (signResultBean.userInfo?.signBonusPoint != null &&
-                        signResultBean.userInfo.levelUpScore != null &&
-                        signResultBean.userInfo.contSignNum != null &&
-                        signResultBean.userInfo.userSignRank != null &&
-                        signResultBean.userInfo.isSignIn != null &&
-                        signResultBean.userInfo.levelName != null &&
-                        signResultBean.userInfo.allLevelInfo.isNotEmpty()
+                    val userInfo = signResultBean.userInfo
+                    val signBonusPointStr = userInfo?.signBonusPoint
+                    val levelUpScoreStr = userInfo?.levelUpScore
+                    val contSignNumStr = userInfo?.contSignNum
+                    val userSignRankStr = userInfo?.userSignRank
+                    val isSignInStr = userInfo?.isSignIn
+                    val levelName = userInfo?.levelName
+                    if (signBonusPointStr != null &&
+                        levelUpScoreStr != null &&
+                        contSignNumStr != null &&
+                        userSignRankStr != null &&
+                        isSignInStr != null &&
+                        levelName != null &&
+                        userInfo.allLevelInfo.isNotEmpty()
                     ) {
-                        val levelUpScore = signResultBean.userInfo.levelUpScore.toIntOrNull() ?: 0
-                        val levelId = signResultBean.userInfo.allLevelInfo
+                        val levelUpScore = levelUpScoreStr.toIntOrNull() ?: 0
+                        val levelId = userInfo.allLevelInfo
                             .lastOrNull { (it.score.toIntOrNull() ?: Int.MAX_VALUE) < levelUpScore }
                             ?.id?.toIntOrNull() ?: 0
                         ForumPartialChange.SignIn.Success(
-                            signResultBean.userInfo.signBonusPoint.toIntOrNull() ?: 0,
+                            signBonusPointStr.toIntOrNull() ?: 0,
                             levelUpScore,
-                            signResultBean.userInfo.contSignNum.toIntOrNull() ?: 0,
-                            signResultBean.userInfo.userSignRank.toIntOrNull() ?: 0,
-                            signResultBean.userInfo.isSignIn.toIntOrNull() ?: 0,
+                            contSignNumStr.toIntOrNull() ?: 0,
+                            userSignRankStr.toIntOrNull() ?: 0,
+                            isSignInStr.toIntOrNull() ?: 0,
                             levelId,
-                            signResultBean.userInfo.levelName
+                            levelName
                         )
                     } else ForumPartialChange.SignIn.Failure(NullPointerException("未知错误"))
                 }

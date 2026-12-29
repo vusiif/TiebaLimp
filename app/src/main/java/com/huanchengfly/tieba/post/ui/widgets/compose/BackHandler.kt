@@ -18,26 +18,28 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import com.huanchengfly.tieba.post.LocalDestination
-import com.ramcosta.composedestinations.spec.TypedDestinationSpec
+import com.huanchengfly.tieba.post.ui.page.destinations.AppDestination
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.reflect.KClass
 
 @SuppressLint("RestrictedApi")
 @Composable
 fun MyBackHandler(
     enabled: Boolean,
-    currentScreen: TypedDestinationSpec<*>? = null,
+    currentScreen: KClass<out AppDestination>? = null,
     onBack: () -> Unit,
 ) {
     val currentDestination = LocalDestination.current
 
     val shouldEnable =
-        enabled && (currentScreen == null || currentDestination?.baseRoute == currentScreen.baseRoute)
+        enabled && (currentScreen == null || currentDestination?.hasRoute(currentScreen) == true)
 
     BackHandler(enabled = shouldEnable, onBack = onBack)
 }
@@ -46,13 +48,13 @@ fun MyBackHandler(
 @Composable
 fun MyPredictiveBackHandler(
     enabled: Boolean = true,
-    currentScreen: TypedDestinationSpec<*>? = null,
+    currentScreen: KClass<out AppDestination>? = null,
     onBack: suspend (progress: Flow<BackEventCompat>) -> Unit,
 ) {
     val currentDestination = LocalDestination.current
 
     val shouldEnable =
-        enabled && (currentScreen == null || currentDestination?.baseRoute == currentScreen.baseRoute)
+        enabled && (currentScreen == null || currentDestination?.hasRoute(currentScreen) == true)
 
     PredictiveBackHandler(enabled = shouldEnable, onBack = onBack)
 }
@@ -60,7 +62,7 @@ fun MyPredictiveBackHandler(
 @Composable
 fun PredictiveBackBox(
     enabled: Boolean = true,
-    currentScreen: TypedDestinationSpec<*>? = null,
+    currentScreen: KClass<out AppDestination>? = null,
     onBackConfirm: (reset: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,

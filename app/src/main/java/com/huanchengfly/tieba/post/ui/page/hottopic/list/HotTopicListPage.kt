@@ -57,9 +57,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.LazyListImagePreloadEffect
 import com.huanchengfly.tieba.post.utils.StringUtil.getShortNumString
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -157,13 +155,12 @@ private fun TopicBody(
     }
 }
 
-@Destination<RootGraph>
 @Composable
 fun HotTopicListPage(
     viewModel: HotTopicListViewModel = pageViewModel<HotTopicListUiIntent, HotTopicListViewModel>(
         listOf(HotTopicListUiIntent.Load)
     ),
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
 ) {
     val isRefreshing by viewModel.uiState.collectPartialAsState(
         prop1 = HotTopicListUiState::isRefreshing,

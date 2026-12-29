@@ -19,7 +19,7 @@ import com.huanchengfly.tieba.post.arch.ImmutableHolder
 import com.huanchengfly.tieba.post.ui.common.PbContentRender
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.utils.TiebaUtil
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 
@@ -98,7 +98,7 @@ fun ThreadPageMenuSheetContainer(
     showSheet: Boolean,
     onDismissSheet: () -> Unit,
     viewModel: ThreadViewModel,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     threadId: Long,
     forumId: Long?,
     forum: ImmutableHolder<SimpleForum>?,

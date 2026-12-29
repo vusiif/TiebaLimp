@@ -45,24 +45,16 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoadHorizontalPager
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyBackHandler
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.TopAppBarContainer
-import com.ramcosta.composedestinations.annotation.parameters.DeepLink
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 
 @OptIn(ExperimentalFoundationApi::class, FlowPreview::class)
-@Destination<RootGraph>(
-    deepLinks = [
-        DeepLink(uriPattern = "tblite://search")
-    ]
-)
 @Composable
 fun SearchPage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     viewModel: SearchViewModel = pageViewModel<SearchUiIntent, SearchViewModel>(
         listOf(SearchUiIntent.Init)
     ),
@@ -109,7 +101,7 @@ fun SearchPage(
 
     MyBackHandler(
         enabled = !isKeywordEmpty,
-        currentScreen = SearchPageDestination
+        currentScreen = SearchPageDestination::class
     ) {
         viewModel.send(SearchUiIntent.SubmitKeyword(""))
     }

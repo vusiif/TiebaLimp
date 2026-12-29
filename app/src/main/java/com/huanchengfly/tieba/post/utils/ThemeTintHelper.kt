@@ -5,16 +5,17 @@ import android.content.res.ColorStateList
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 
 object ThemeTintHelper {
     fun getTextColor(context: Context?): Int {
-        return ThemeUtils.getColorByAttr(context, R.attr.colorText)
+        return ThemeUtils.getColorByAttr(context ?: App.INSTANCE, R.attr.colorText)
     }
 
     fun getSecondaryTextColor(context: Context?): Int {
-        return ThemeUtils.getColorByAttr(context, R.attr.colorTextSecondary)
+        return ThemeUtils.getColorByAttr(context ?: App.INSTANCE, R.attr.colorTextSecondary)
     }
 
     fun setChipThemeByLevel(level: String?, parent: View, vararg textViews: TextView) {

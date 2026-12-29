@@ -59,20 +59,12 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.StringUtil
 import com.huanchengfly.tieba.post.utils.ThreadSnapshotUtil
-import com.ramcosta.composedestinations.annotation.parameters.DeepLink
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.coroutines.launch
 
-@Destination<RootGraph>(
-    deepLinks = [
-        DeepLink(uriPattern = "tblite://thread_snapshot/{threadId}")
-    ]
-)
 @Composable
 fun ThreadSnapshotPage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     threadId: Long,
 ) {
     val context = LocalContext.current

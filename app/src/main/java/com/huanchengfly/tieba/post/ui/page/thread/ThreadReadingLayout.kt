@@ -31,7 +31,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadGalleryImage
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadGalleryView
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadSearchHit
 import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 
@@ -74,7 +74,7 @@ fun ThreadReadingLayout(
     onReload: (() -> Unit)?,
     antiTbs: String?,
     viewModel: ThreadViewModel,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     onPullRefresh: () -> Unit,
     enablePullRefresh: Boolean,
     readingProgressState: ThreadReadingProgressState,

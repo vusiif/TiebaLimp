@@ -12,7 +12,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.huanchengfly.tieba.post.AppTiebaNetworkConfig
 import com.huanchengfly.tieba.post.R
+import com.huanchengfly.tieba.post.api.TiebaNetworkRuntime
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.emitGlobalEventSuspend
 import com.huanchengfly.tieba.post.database.TiebaDatabase
@@ -32,6 +34,10 @@ import java.util.concurrent.atomic.AtomicLong
 
 @Stable
 object AccountUtil {
+    init {
+        TiebaNetworkRuntime.initIfDefault(AppTiebaNetworkConfig)
+    }
+
     const val TAG = "AccountUtil"
     const val ACTION_SWITCH_ACCOUNT = "com.huanchengfly.tieba.post.action.SWITCH_ACCOUNT"
 

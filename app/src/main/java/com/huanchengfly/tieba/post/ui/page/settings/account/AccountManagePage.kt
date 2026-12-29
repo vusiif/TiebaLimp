@@ -54,15 +54,12 @@ import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount
 import com.huanchengfly.tieba.post.utils.TiebaUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.launchUrl
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 
 @OptIn(ExperimentalComposeUiApi::class)
-@Destination<RootGraph>
 @Composable
 fun AccountManagePage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
 ) {
     Scaffold(
         containerColor = Color.Transparent,

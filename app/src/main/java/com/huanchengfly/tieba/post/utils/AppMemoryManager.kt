@@ -13,7 +13,7 @@ import com.huanchengfly.tieba.post.repository.FrsPageRepository
 import com.huanchengfly.tieba.post.ui.common.theme.compose.clearThemeColorsCache
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadScrollAnchorRegistry
 import com.huanchengfly.tieba.post.ui.page.webview.WebResourceInterceptor
-import com.huanchengfly.tieba.post.ui.widgets.VoicePlayerView
+import com.huanchengfly.tieba.post.ui.widgets.compose.VoicePlayerManager
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.MediaPlaybackCoordinator
 
 /**
@@ -79,7 +79,7 @@ object AppMemoryManager {
                     trimImageCaches(context, level)
                     purgeTransientCaches()
                     runCatching { MediaPlaybackCoordinator.pauseAll() }
-                    runCatching { VoicePlayerView.Manager.release() }
+                    runCatching { VoicePlayerManager.release() }
                 }
                 TrimAction.BACKGROUND -> {
                     // UI moved to background (TRIM_MEMORY_UI_HIDDEN or TRIM_MEMORY_BACKGROUND):
@@ -88,7 +88,7 @@ object AppMemoryManager {
                     trimImageCaches(context, level)
                     purgeTransientCaches()
                     runCatching { MediaPlaybackCoordinator.pauseAll() }
-                    runCatching { VoicePlayerView.Manager.release() }
+                    runCatching { VoicePlayerManager.release() }
                     runCatching {
                         AppDatabaseManager.scheduleCheckpoint(
                             delayMillis = 0L,
@@ -176,7 +176,7 @@ object AppMemoryManager {
         runCatching { SingletonSketch.get(context).memoryCache.clear() }
         purgeTransientCaches()
         runCatching { MediaPlaybackCoordinator.releaseAll() }
-        runCatching { VoicePlayerView.Manager.release() }
+        runCatching { VoicePlayerManager.release() }
         runCatching { AppThemeDelegate.clearCache() }
         runCatching { clearThemeColorsCache() }
         runCatching { App.translucentBackground = null }

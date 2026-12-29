@@ -143,23 +143,24 @@ fun NotificationsListPage(
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                if (info.replyer != null) {
+                                val replyer = info.replyer
+                                if (replyer != null) {
                                     UserHeader(
                                         avatar = {
                                             Avatar(
-                                                data = StringUtil.getAvatarUrl(info.replyer.portrait),
+                                                data = StringUtil.getAvatarUrl(replyer.portrait),
                                                 size = Sizes.Small,
                                                 contentDescription = null
                                             )
                                         },
                                         name = {
                                             Text(
-                                                text = info.replyer.nameShow ?: info.replyer.name
+                                                text = replyer.nameShow ?: replyer.name
                                                 ?: ""
                                             )
                                         },
                                         onClick = {
-                                            val replyerId = info.replyer.id?.toLongOrNull() ?: return@UserHeader
+                                            val replyerId = replyer.id?.toLongOrNull() ?: return@UserHeader
                                             navigator.navigate(UserProfilePageDestination(replyerId))
                                         },
                                         desc = {

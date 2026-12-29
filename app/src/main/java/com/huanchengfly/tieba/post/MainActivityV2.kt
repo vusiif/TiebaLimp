@@ -20,6 +20,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
@@ -32,7 +33,8 @@ import com.huanchengfly.tieba.post.components.ClipBoardForumLink
 import com.huanchengfly.tieba.post.components.ClipBoardLink
 import com.huanchengfly.tieba.post.components.ClipBoardThreadLink
 import com.huanchengfly.tieba.post.services.NotifyJobService
-import com.huanchengfly.tieba.post.ui.page.NavGraphs
+import com.huanchengfly.tieba.post.ui.page.destinations.AppDestination
+import com.huanchengfly.tieba.post.ui.page.toAppNavigator
 import com.huanchengfly.tieba.post.ui.utils.DevicePosture
 import com.huanchengfly.tieba.post.ui.utils.SystemBarsController
 import com.huanchengfly.tieba.post.ui.utils.isBookPosture
@@ -49,12 +51,6 @@ import com.huanchengfly.tieba.post.utils.compose.LaunchActivityRequest
 import com.huanchengfly.tieba.post.utils.newIntentFilter
 import com.huanchengfly.tieba.post.utils.registerPickMediasLauncher
 import com.huanchengfly.tieba.post.utils.requestPermission
-import com.ramcosta.composedestinations.DestinationsNavHost
-import com.ramcosta.composedestinations.spec.Direction
-import com.ramcosta.composedestinations.utils.currentDestinationAsState
-import com.ramcosta.composedestinations.utils.currentDestinationFlow
-import com.ramcosta.composedestinations.utils.toDestinationsNavigator
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -69,7 +65,6 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
-@AndroidEntryPoint
 class MainActivityV2 : BaseComposeActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val newMessageReceiver: BroadcastReceiver = NewMessageReceiver()
@@ -115,18 +110,19 @@ class MainActivityV2 : BaseComposeActivity() {
             )
     }
 
-    private var direction: Direction? = null
+    private var direction: AppDestination? = null
     private var waitingNavCollectorToNavigate = AtomicBoolean(false)
     private var myNavController: NavHostController? = null
         set(value) {
             field = value
             if (value != null && waitingNavCollectorToNavigate.get() && direction != null) {
                 launch {
-                    value.currentDestinationFlow
+                    value.currentBackStackEntryFlow
                         .take(1)
                         .collect {
-                            if (waitingNavCollectorToNavigate.get() && direction != null) {
-                                value.toDestinationsNavigator().navigate(direction!!)
+                            val pending = direction
+                            if (waitingNavCollectorToNavigate.get() && pending != null) {
+                                value.toAppNavigator().navigate(pending)
                                 waitingNavCollectorToNavigate.set(false)
                                 direction = null
                             }
@@ -135,12 +131,12 @@ class MainActivityV2 : BaseComposeActivity() {
             }
         }
 
-    private fun navigate(direction: Direction) {
+    private fun navigate(direction: AppDestination) {
         if (myNavController == null) {
             waitingNavCollectorToNavigate.set(true)
             this.direction = direction
         } else {
-            myNavController?.toDestinationsNavigator()?.navigate(direction)
+            myNavController?.toAppNavigator()?.navigate(direction)
         }
     }
 
@@ -304,19 +300,13 @@ class MainActivityV2 : BaseComposeActivity() {
         TiebaLiteLocalProvider {
             TranslucentThemeBackground {
                 val navController = rememberNavController()
-                val engine = TiebaNavHostDefaults.rememberNavHostEngine()
-                val currentDestination by navController.currentDestinationAsState()
+                val currentBackStackEntry by navController.currentBackStackEntryAsState()
 
                 CompositionLocalProvider(
                     LocalNavController provides navController,
-                    LocalDestination provides currentDestination,
+                    LocalDestination provides currentBackStackEntry?.destination,
                 ) {
-                    DestinationsNavHost(
-                        navController = navController,
-                        navGraph = NavGraphs.root,
-                        engine = engine,
-                        defaultTransitions = TiebaNavHostDefaults.DefaultTransitions,
-                    )
+                    TiebaNavHost(navController = navController)
                 }
 
                 SideEffect {

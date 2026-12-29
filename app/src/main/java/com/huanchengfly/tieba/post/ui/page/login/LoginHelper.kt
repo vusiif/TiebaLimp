@@ -11,7 +11,7 @@ import com.huanchengfly.tieba.post.ui.page.webview.MyWebViewClient
 import com.huanchengfly.tieba.post.utils.AccountUtil
 import com.huanchengfly.tieba.post.utils.AccountUtil.parseCookie
 import com.huanchengfly.tieba.post.utils.ClientUtils
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -25,7 +25,7 @@ fun saveAccountAndFinish(
     context: Context,
     coroutineScope: CoroutineScope,
     snackbarHostState: SnackbarHostState,
-    navigator: DestinationsNavigator?,
+    navigator: AppNavigator?,
     bduss: String,
     sToken: String,
     cookieStr: String,
@@ -105,7 +105,7 @@ fun saveAccountAndFinish(
 }
 
 class LoginWebViewClient(
-    nativeNavigator: DestinationsNavigator? = null,
+    nativeNavigator: AppNavigator? = null,
     val coroutineScope: CoroutineScope,
     val snackbarHostState: SnackbarHostState,
 ) : MyWebViewClient(nativeNavigator) {

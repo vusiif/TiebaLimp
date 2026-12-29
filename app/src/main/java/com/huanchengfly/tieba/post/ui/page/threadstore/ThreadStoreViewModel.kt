@@ -14,7 +14,6 @@ import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
 import com.huanchengfly.tieba.post.arch.wrapImmutable
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -26,11 +25,9 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import javax.inject.Inject
 
 @Stable
-@HiltViewModel
-class ThreadStoreViewModel @Inject constructor() :
+class ThreadStoreViewModel() :
     BaseViewModel<ThreadStoreUiIntent, ThreadStorePartialChange, ThreadStoreUiState, ThreadStoreUiEvent>() {
     override fun createInitialState(): ThreadStoreUiState = ThreadStoreUiState()
 
@@ -66,9 +63,10 @@ class ThreadStoreViewModel @Inject constructor() :
             TiebaApi.getInstance()
                 .threadStoreFlow()
                 .map {
-                    if (it.storeThread != null) ThreadStorePartialChange.Refresh.Success(
-                        it.storeThread,
-                        it.storeThread.isNotEmpty()
+                    val threads = it.storeThread
+                    if (threads != null) ThreadStorePartialChange.Refresh.Success(
+                        threads,
+                        threads.isNotEmpty()
                     )
                     else ThreadStorePartialChange.Refresh.Failure(NullPointerException("未知错误"))
                 }
@@ -79,9 +77,10 @@ class ThreadStoreViewModel @Inject constructor() :
             TiebaApi.getInstance()
                 .threadStoreFlow(page)
                 .map {
-                    if (it.storeThread != null) ThreadStorePartialChange.LoadMore.Success(
-                        it.storeThread,
-                        it.storeThread.isNotEmpty(),
+                    val threads = it.storeThread
+                    if (threads != null) ThreadStorePartialChange.LoadMore.Success(
+                        threads,
+                        threads.isNotEmpty(),
                         page
                     )
                     else ThreadStorePartialChange.LoadMore.Failure(NullPointerException("未知错误"))

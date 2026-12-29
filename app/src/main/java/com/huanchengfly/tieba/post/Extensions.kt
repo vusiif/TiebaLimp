@@ -64,19 +64,6 @@ fun Int.pxToSpFloat(): Float = this.toFloat().pxToSpFloat()
 fun Int.pxToDpFloat(): Float =
     this.toFloat().pxToDpFloat()
 
-inline fun <reified Data> String.fromJson(): Data =
-    AppJson.decodeFromString(this)
-
-inline fun <reified Data> File.fromJson(): Data =
-    AppJson.decodeFromString(readText())
-
-inline fun <reified T> T.toJson(): String =
-    AppJson.encodeToString(this)
-
-fun String.toMD5(): String = MD5Util.toMd5(this)
-
-fun ByteArray.toMD5(): String = MD5Util.toMd5(this)
-
 fun Context.getColorCompat(@ColorRes id: Int): Int {
     if (id == 0) return android.graphics.Color.TRANSPARENT
     return try {

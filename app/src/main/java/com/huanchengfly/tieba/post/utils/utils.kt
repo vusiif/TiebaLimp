@@ -35,7 +35,7 @@ import com.huanchengfly.tieba.post.ui.page.destinations.WebViewPageDestination
 import com.huanchengfly.tieba.post.ui.page.webview.isInternalHost
 import com.huanchengfly.tieba.post.ui.page.webview.isSafeHttpScheme
 import com.huanchengfly.tieba.post.ui.page.webview.matchesHostOrSubdomain
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import java.net.URI
 import java.net.URLDecoder
 
@@ -228,7 +228,7 @@ internal fun unwrapLaunchUrl(
 
 fun launchUrl(
     context: Context,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     url: String,
 ) {
     val resolvedUrl = unwrapLaunchUrl(url) ?: return

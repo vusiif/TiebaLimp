@@ -29,7 +29,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.OriginThreadCard
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalDivider
 import com.huanchengfly.tieba.post.ui.widgets.compose.VoteCard
 import com.huanchengfly.tieba.post.utils.PollVoteStore
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
@@ -44,7 +44,7 @@ fun ThreadFirstPostCard(
     curForumId: Long?,
     isImmersiveMode: Boolean,
     isSearchHighlighted: Boolean,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     onAddFavorite: (Post) -> Unit,
     onOpenBookmarkEdit: (Post) -> Unit,
     onDeleteClick: (Post) -> Unit,

@@ -20,7 +20,6 @@ import android.widget.TextView
 import androidx.annotation.CallSuper
 import androidx.annotation.ColorInt
 import androidx.annotation.Keep
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.App.Companion.INSTANCE
@@ -28,10 +27,9 @@ import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.ExtraRefreshable
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
 import com.huanchengfly.tieba.post.ui.utils.SystemBarsHelper
-import com.huanchengfly.tieba.post.ui.widgets.VoicePlayerView
+import com.huanchengfly.tieba.post.ui.widgets.compose.VoicePlayerManager
 import com.huanchengfly.tieba.post.utils.AppCoroutines
 import com.huanchengfly.tieba.post.utils.AppPreferencesUtils
-import com.huanchengfly.tieba.post.utils.DialogUtil
 import com.huanchengfly.tieba.post.utils.DisplayModeUtil
 import com.huanchengfly.tieba.post.utils.ThemeUtil
 import com.huanchengfly.tieba.post.utils.calcStatusBarColorInt
@@ -82,19 +80,9 @@ abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineSc
         return false
     }
 
-    fun showDialog(builder: AlertDialog.Builder.() -> Unit): AlertDialog {
-        val dialog = DialogUtil.build(this)
-            .apply(builder)
-            .create()
-        if (isActivityRunning) {
-            dialog.show()
-        }
-        return dialog
-    }
-
     override fun onStop() {
         super.onStop()
-        VoicePlayerView.Manager.release()
+        VoicePlayerManager.release()
     }
 
     open val isNeedImmersionBar: Boolean = true

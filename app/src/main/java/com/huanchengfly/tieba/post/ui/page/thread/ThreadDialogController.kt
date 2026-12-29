@@ -17,7 +17,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.DialogState
 import com.huanchengfly.tieba.post.ui.widgets.compose.ThreadSearchHit
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.utils.FloorBookmarkUtil
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -38,7 +38,7 @@ class ThreadDialogController(
     val getAuthor: () -> ImmutableHolder<User>?,
     val getUser: () -> ImmutableHolder<User>,
     val viewModel: ThreadViewModel,
-    val navigator: DestinationsNavigator,
+    val navigator: AppNavigator,
     val coroutineScope: CoroutineScope,
     val jumpController: ThreadJumpController,
     val updateCollectMarkDialogState: DialogState,
@@ -159,7 +159,7 @@ fun rememberThreadDialogController(
     author: ImmutableHolder<User>?,
     user: ImmutableHolder<User>,
     viewModel: ThreadViewModel,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     jumpController: ThreadJumpController,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
 ): ThreadDialogController {

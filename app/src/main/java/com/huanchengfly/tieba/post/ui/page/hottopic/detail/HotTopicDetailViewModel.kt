@@ -17,7 +17,6 @@ import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
 import com.huanchengfly.tieba.post.arch.wrapImmutable
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -35,7 +34,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private const val TOPIC_DETAIL_PAGE_SIZE = 10
 
@@ -43,8 +41,7 @@ private fun List<ThreadBean>.distinctByEffectiveThreadId(): ImmutableList<Thread
     distinctBy { it.effectiveThreadId.takeIf { id -> id != 0L } ?: it.feedId }.toImmutableList()
 
 @Stable
-@HiltViewModel
-class HotTopicDetailViewModel @Inject constructor() :
+class HotTopicDetailViewModel() :
     BaseViewModel<HotTopicDetailUiIntent, HotTopicDetailPartialChange, HotTopicDetailUiState, UiEvent>() {
     override fun createInitialState(): HotTopicDetailUiState = HotTopicDetailUiState()
 

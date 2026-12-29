@@ -45,7 +45,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.TipScreen
 import com.huanchengfly.tieba.post.utils.BlockManager.FilterResult
 import com.huanchengfly.tieba.post.utils.LazyListImagePreloadEffect
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlin.math.max
 
@@ -130,7 +130,7 @@ fun ThreadPostList(
     hasPrevious: Boolean,
     isRefreshing: Boolean,
     data: ImmutableList<PostItemData>,
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     onToggleSeeLz: (Boolean) -> Unit,
     onLoadPrevious: (page: Int, firstPostId: Long, postIds: List<Long>) -> Unit,
     onReload: (() -> Unit)? = null,

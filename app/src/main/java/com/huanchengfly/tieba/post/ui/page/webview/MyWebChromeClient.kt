@@ -14,7 +14,7 @@ import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.onGlobalEvent
 import com.huanchengfly.tieba.post.ui.widgets.compose.AccompanistWebChromeClient
-import com.huanchengfly.tieba.post.utils.DialogUtil
+import androidx.appcompat.app.AlertDialog
 import com.huanchengfly.tieba.post.utils.compose.launchActivityForResult
 import kotlinx.coroutines.CoroutineScope
 import java.lang.ref.WeakReference
@@ -90,7 +90,7 @@ class MyWebChromeClient(
             return true
         }
         val origin = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
-        val builder = DialogUtil.build(dialogContext)
+        val builder = AlertDialog.Builder(dialogContext)
             .setMessage(message)
             .setPositiveButton(R.string.button_sure_default) { _, _ ->
                 result?.confirm()
@@ -118,7 +118,7 @@ class MyWebChromeClient(
             return true
         }
         val origin = url?.let { runCatching { it.toUri().host }.getOrNull() }
-        DialogUtil.build(dialogContext)
+        AlertDialog.Builder(dialogContext)
             .setTitle(origin?.takeIf { it.isNotBlank() } ?: "Confirm")
             .setMessage(message)
             .setPositiveButton(android.R.string.ok) { _, _ ->

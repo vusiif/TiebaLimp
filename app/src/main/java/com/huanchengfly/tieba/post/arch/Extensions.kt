@@ -10,16 +10,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel as androidxHiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -100,18 +98,16 @@ inline fun <reified Event : UiEvent> BaseViewModel<*, *, *, *>.onEvent(
 }
 
 @Composable
-inline fun <reified VM : ViewModel> hiltViewModel(
-    viewModelStoreOwner: ViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current) {
-        "No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"
-    },
-    key: String? = null,
-): VM = androidxHiltViewModel(viewModelStoreOwner = viewModelStoreOwner, key = key)
-
-@Composable
 inline fun <reified VM : BaseViewModel<*, *, *, *>> pageViewModel(
     key: String? = null,
 ): VM {
-    return hiltViewModel<VM>(key = key).apply {
+    val viewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current) {
+        "No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"
+    }
+    return viewModel<VM>(
+        viewModelStoreOwner = viewModelStoreOwner,
+        key = key,
+    ).apply {
         val context = LocalContext.current
         if (context is BaseComposeActivity) {
             DisposableEffect(key1 = this, key2 = context) {

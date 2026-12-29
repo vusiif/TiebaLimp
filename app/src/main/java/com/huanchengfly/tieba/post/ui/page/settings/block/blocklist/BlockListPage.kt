@@ -41,21 +41,18 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.AppJson
 import com.huanchengfly.tieba.post.utils.BlockManager
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
-@Destination<RootGraph>
 @Composable
 fun BlockListPage(
     viewModel: BlockListViewModel = pageViewModel<BlockListUiIntent, BlockListViewModel>(
         listOf(BlockListUiIntent.Load)
     ),
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
 ) {
     var addBlockCategory by remember { mutableIntStateOf(Block.CATEGORY_BLACK_LIST) }
     val addDialogState = rememberDialogState()

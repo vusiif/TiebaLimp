@@ -2,38 +2,6 @@
 
     <style name="Widget" />
 
-    <style name="Widget.Button.Flat.Dense" parent="Widget.AppCompat.Button.Borderless">
-        <item name="android:minWidth">0dp</item>
-        <item name="android:minHeight">0dp</item>
-        <item name="android:padding">6dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:elevation">0dp</item>
-        <item name="buttonTextColor">@color/default_color_primary</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="Widget.Button" parent="Widget.AppCompat.Button.Borderless">
-        <item name="android:minWidth">0dp</item>
-        <item name="android:minHeight">0dp</item>
-        <item name="android:padding">6dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:elevation">0dp</item>
-        <item name="android:background">@drawable/bg_radius_16dp</item>
-        <item name="buttonBackgroundTint">@color/default_color_primary</item>
-        <item name="buttonTextColor">@color/default_color_text_on_primary</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:gravity">center</item>
-    </style>
-
-    <style name="Dialog.Bottom" parent="Theme.AppCompat.Light.Dialog">
-        <item name="android:windowFrame">@null</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:windowAnimationStyle">@style/Animation.Bottom</item>
-    </style>
-
     <style name="Dialog.RequestPermissionTip" parent="Theme.AppCompat.DayNight.Dialog">
         <item name="android:windowFrame">@null</item>
         <item name="android:windowNoTitle">true</item>
@@ -45,31 +13,11 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">?attr/colorToolbarItem</item>
-        <item name="textColor">?attr/colorToolbarItem</item>
-    </style>
-
-    <style name="Toolbar.Title.Expanded" parent="Toolbar.Title">
-        <item name="android:textSize">32sp</item>
     </style>
 
     <style name="TextAppearance.ListTitle" parent="Widget.AppCompat.TextView.SpinnerItem">
         <item name="paddingStart">0dp</item>
     </style>
-
-    <style name="TextAppearance.Bold">
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="TextAppearance.Title">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textSize">20sp</item>
-    </style>
-
-    <style name="TextAppearance.Subtitle">
-        <item name="android:textSize">15sp</item>
-    </style>
-
-    <style name="TextAppearance" />
 
     <style name="Toolbar" parent="Widget.AppCompat.Toolbar">
         <item name="android:titleTextAppearance">@style/Toolbar.Title</item>
@@ -121,11 +69,6 @@
         <item name="android:colorBackground">@color/theme_color_background_amoled_dark</item>
         <item name="android:colorButtonNormal">@color/theme_color_toolbar_item_dark</item>
         <item name="android:colorControlNormal">@color/theme_color_toolbar_item_dark</item>
-    </style>
-
-    <style name="Animation.Bottom" parent="@android:style/Animation">
-        <item name="android:windowEnterAnimation">@anim/in_bottom</item>
-        <item name="android:windowExitAnimation">@anim/out_bottom</item>
     </style>
 
     <style name="Animation.Fade" parent="@android:style/Animation.Activity">
@@ -191,12 +134,8 @@
         <item name="android:letterSpacing">0.01</item>
         <item name="android:overScrollMode">never</item>
         <item name="toolbarStyle">@style/Toolbar</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.Button</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Widget.Button.Flat.Dense</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Widget.Button.Flat.Dense</item>
         <item name="actionOverflowMenuStyle">@style/OverflowMenu</item>
         <item name="dialogCornerRadius">@dimen/radius</item>
-        <item name="alertDialogStyle">@style/AlertDialog</item>
         <item name="android:listSeparatorTextViewStyle">@style/TextAppearance.ListTitle</item>
         <item name="android:colorPrimary">@color/colorPrimary</item>
         <item name="android:colorAccent">@color/colorAccent</item>
@@ -222,12 +161,8 @@
     <style name="AppTheme.Dark" parent="Base.AppTheme.Dark">
         <item name="android:overScrollMode">never</item>
         <item name="toolbarStyle">@style/Toolbar.Dark</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.Button</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Widget.Button.Flat.Dense</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Widget.Button.Flat.Dense</item>
         <item name="actionOverflowMenuStyle">@style/OverflowMenu.Dark</item>
         <item name="dialogCornerRadius">8dp</item>
-        <item name="alertDialogStyle">@style/AlertDialog.Dark</item>
         <item name="android:listSeparatorTextViewStyle">@style/TextAppearance.ListTitle</item>
         <item name="android:colorPrimary">?attr/colorPrimary</item>
         <item name="android:colorAccent">?attr/colorAccent</item>
@@ -418,25 +353,6 @@
         <item name="colorChip">@color/theme_color_window_background_amoled_dark</item>
         <item name="colorNavBar">@color/black</item>
         <item name="colorDivider">#FF101010</item>
-    </style>
-
-    <style name="Dialog.FullScreen" parent="Theme.AppCompat.DayNight.Dialog">
-        <item name="android:windowFrame">@null</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@color/transparent</item>
-        <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:backgroundDimAmount">1.0</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowFullscreen">true</item>
-    </style>
-
-    <style name="AlertDialog" parent="AlertDialog.AppCompat.Light">
-        <item name="android:layout">@layout/layout_alert_dialog</item>
-    </style>
-
-    <style name="AlertDialog.Dark" parent="AlertDialog.AppCompat">
-        <item name="android:layout">@layout/layout_alert_dialog</item>
     </style>
 
 </resources>

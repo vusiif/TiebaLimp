@@ -39,5 +39,5 @@ dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.kotlinx.serialization.json)
     compileOnly(platform(libs.compose.bom))
-    compileOnly("androidx.compose.runtime:runtime")
+    compileOnly(libs.compose.runtime)
 }

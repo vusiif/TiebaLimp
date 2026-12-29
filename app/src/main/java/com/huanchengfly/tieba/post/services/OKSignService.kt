@@ -277,14 +277,13 @@ class OKSignService : Service(), CoroutineScope, ProgressListener {
                 current + 1,
                 total
             ),
-            if (signResultBean.userInfo?.signBonusPoint != null)
+            signResultBean.userInfo?.signBonusPoint?.let { bonusPoint ->
                 getString(
                     R.string.text_singing_progress_exp,
                     signDataBean.forumName,
-                    signResultBean.userInfo.signBonusPoint
+                    bonusPoint
                 )
-            else
-                getString(R.string.text_singing_progress, signDataBean.forumName)
+            } ?: getString(R.string.text_singing_progress, signDataBean.forumName)
         )
     }
 

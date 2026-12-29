@@ -50,17 +50,14 @@ import com.huanchengfly.tieba.post.utils.AppPreferencesUtils
 import com.huanchengfly.tieba.post.utils.DatabaseMaintenanceCoordinator
 import com.huanchengfly.tieba.post.utils.DatabaseStats
 import com.huanchengfly.tieba.post.utils.ImageCacheUtil
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@Destination<RootGraph>
 @Composable
 fun MoreSettingsPage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
 ) {
     val coroutineScope = rememberCoroutineScope()
     MyScaffold(

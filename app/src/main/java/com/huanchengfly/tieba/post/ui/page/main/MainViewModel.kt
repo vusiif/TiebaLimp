@@ -7,16 +7,13 @@ import com.huanchengfly.tieba.post.arch.PartialChangeProducer
 import com.huanchengfly.tieba.post.arch.UiEvent
 import com.huanchengfly.tieba.post.arch.UiIntent
 import com.huanchengfly.tieba.post.arch.UiState
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import javax.inject.Inject
 
 @Stable
-@HiltViewModel
-class MainViewModel @Inject constructor() : BaseViewModel<MainUiIntent, MainPartialChange, MainUiState, MainUiEvent>() {
+class MainViewModel() : BaseViewModel<MainUiIntent, MainPartialChange, MainUiState, MainUiEvent>() {
     override fun createInitialState(): MainUiState = MainUiState()
 
     override fun createPartialChangeProducer(): PartialChangeProducer<MainUiIntent, MainPartialChange, MainUiState> = MainPartialChangeProducer

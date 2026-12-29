@@ -10,18 +10,8 @@ private const val DANGEROUS_URI_PERMISSION_FLAGS: Int =
         Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
         Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
 
-private fun normalizeHost(host: String?): String {
-    return host?.trim()?.lowercase(Locale.ROOT).orEmpty()
-}
-
-fun matchesHostOrSubdomain(host: String?, domain: String): Boolean {
-    val normalizedHost = normalizeHost(host)
-    val normalizedDomain = normalizeHost(domain)
-    if (normalizedHost.isEmpty() || normalizedHost.startsWith(".") || normalizedDomain.isEmpty()) {
-        return false
-    }
-    return normalizedHost == normalizedDomain || normalizedHost.endsWith(".$normalizedDomain")
-}
+fun matchesHostOrSubdomain(host: String?, domain: String): Boolean =
+    com.huanchengfly.tieba.post.utils.matchesHostOrSubdomain(host, domain)
 
 fun isTiebaHost(host: String): Boolean {
     return matchesHostOrSubdomain(host, "wapp.baidu.com") ||
@@ -91,7 +81,7 @@ internal fun buildExternalLaunchPermissionKey(
     targetPackage: String?,
     resolvedPackages: Collection<String>,
 ): String {
-    val normalizedHost = normalizeHost(host)
+    val normalizedHost = host.trim().lowercase(Locale.ROOT)
     val normalizedScheme = scheme?.trim()?.lowercase(Locale.ROOT).orEmpty()
     val normalizedTarget = targetPackage?.trim()?.lowercase(Locale.ROOT).orEmpty()
     val packageScope = if (normalizedTarget.isNotEmpty()) {

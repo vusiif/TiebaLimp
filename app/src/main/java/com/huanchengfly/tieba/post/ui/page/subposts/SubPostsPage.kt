@@ -23,7 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.TiebaBottomSheetDialogContainer
-import com.huanchengfly.tieba.post.TiebaBottomSheetDialogStyle
 import com.huanchengfly.tieba.post.api.models.protos.Post
 import com.huanchengfly.tieba.post.api.models.protos.SubPostList
 import com.huanchengfly.tieba.post.api.models.protos.User
@@ -53,17 +52,14 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalDivider
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@Destination<RootGraph>
 @Composable
 fun SubPostsPage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     threadId: Long,
     forumId: Long = 0L,
     postId: Long = 0L,
@@ -84,12 +80,9 @@ fun SubPostsPage(
     }
 }
 
-@Destination<RootGraph>(
-    style = TiebaBottomSheetDialogStyle::class
-)
 @Composable
 fun SubPostsSheetPage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     threadId: Long,
     forumId: Long = 0L,
     postId: Long = 0L,

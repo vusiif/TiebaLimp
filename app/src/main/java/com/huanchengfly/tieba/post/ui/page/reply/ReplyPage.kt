@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -52,7 +53,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.widget.addTextChangedListener
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.TiebaBottomSheetDialogContainer
-import com.huanchengfly.tieba.post.TiebaBottomSheetDialogStyle
 import com.huanchengfly.tieba.post.arch.CommonUiEvent
 import com.huanchengfly.tieba.post.arch.collectPartialAsState
 import com.huanchengfly.tieba.post.arch.onEvent
@@ -76,9 +76,7 @@ import com.huanchengfly.tieba.post.utils.StringUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.hideKeyboard
 import com.huanchengfly.tieba.post.utils.showKeyboard
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineScope
@@ -325,7 +323,7 @@ internal fun ReplyPageContent(
 
     MyBackHandler(
         enabled = curKeyboardType != NONE,
-        currentScreen = ReplyPageDestination.takeUnless { isDialog }
+        currentScreen = ReplyPageDestination::class.takeUnless { isDialog }
     ) {
         switchToPanel(NONE)
     }
@@ -424,13 +422,22 @@ internal fun ReplyPageContent(
                     .requiredHeightIn(min = minResult, max = maxResult)
                     .verticalScroll(textFieldScrollState)
             ) {
+                val textColorArgb = ExtendedTheme.colors.text.toArgb()
+                val hintColorArgb = ExtendedTheme.colors.textSecondary.toArgb()
                 AndroidView(
                     factory = { ctx ->
-                        (View.inflate(
-                            ctx,
-                            R.layout.layout_reply_edit_text,
-                            null
-                        ) as UndoableEditText).apply {
+                        UndoableEditText(ctx).apply {
+                            background = null
+                            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                            hint = ctx.getString(R.string.tip_reply)
+                            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+                            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                                android.text.InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE
+                            minLines = 2
+                            textSize = 14f
+                            setTextColor(textColorArgb)
+                            setHintTextColor(hintColorArgb)
                             editTextView = this
                             if (subPostId != null && subPostId != 0L && replyUserName != null) {
                                 hint = ctx.getString(R.string.hint_reply, replyUserName)
@@ -451,6 +458,10 @@ internal fun ReplyPageContent(
                                 this.setSelection(initialText.length)
                             }
                         }
+                    },
+                    update = { view ->
+                        view.setTextColor(textColorArgb)
+                        view.setHintTextColor(hintColorArgb)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -586,10 +597,9 @@ internal fun ReplyPageContent(
 }
 
 // TODO: 将软键盘状态相关逻辑抽离出来
-@Destination<RootGraph>(style = TiebaBottomSheetDialogStyle::class)
 @Composable
 fun ReplyPage(
-    navigator: DestinationsNavigator,
+    navigator: AppNavigator,
     forumId: Long,
     forumName: String,
     threadId: Long,

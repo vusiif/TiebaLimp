@@ -3,9 +3,9 @@ package com.huanchengfly.tieba.post
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import com.huanchengfly.tieba.post.ui.utils.DevicePosture
-import com.ramcosta.composedestinations.spec.TypedDestinationSpec
 import kotlinx.coroutines.flow.Flow
 
 val LocalNotificationCountFlow =
@@ -17,4 +17,4 @@ val LocalDevicePosture =
 val LocalNavController =
     staticCompositionLocalOf<NavHostController> { throw IllegalStateException("not allowed here!") }
 
-val LocalDestination = compositionLocalOf<TypedDestinationSpec<*>?> { null }
+val LocalDestination = compositionLocalOf<NavDestination?> { null }

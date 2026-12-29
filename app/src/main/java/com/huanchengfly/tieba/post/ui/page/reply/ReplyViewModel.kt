@@ -23,7 +23,6 @@ import com.huanchengfly.tieba.post.utils.FileUtil
 import com.huanchengfly.tieba.post.utils.PendingReplyItem
 import com.huanchengfly.tieba.post.utils.ReplyOutboxCoordinator
 import com.huanchengfly.tieba.post.utils.ReplyOutboxManager
-import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -39,7 +38,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import java.io.File
-import javax.inject.Inject
 
 enum class ReplyPanelType {
     NONE,
@@ -49,8 +47,7 @@ enum class ReplyPanelType {
 }
 
 @Stable
-@HiltViewModel
-class ReplyViewModel @Inject constructor() :
+class ReplyViewModel() :
     BaseViewModel<ReplyUiIntent, ReplyPartialChange, ReplyUiState, ReplyUiEvent>() {
     override fun createInitialState() = ReplyUiState()
 

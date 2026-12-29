@@ -40,15 +40,12 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.utils.isPhotoPickerAvailable
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 
 @OptIn(ExperimentalComposeUiApi::class)
-@Destination<RootGraph>
 @Composable
 fun HabitSettingsPage(
-    navigator: DestinationsNavigator
+    navigator: AppNavigator
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current

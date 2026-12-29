@@ -12,7 +12,6 @@ import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.database.History
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
 import com.huanchengfly.tieba.post.utils.HistoryUtil
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -28,7 +27,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import javax.inject.Inject
 
 abstract class HistoryListViewModel :
     BaseViewModel<HistoryListUiIntent, HistoryListPartialChange, HistoryListUiState, HistoryListUiEvent>() {
@@ -47,15 +45,13 @@ abstract class HistoryListViewModel :
 }
 
 @Stable
-@HiltViewModel
-class ThreadHistoryListViewModel @Inject constructor() : HistoryListViewModel() {
+class ThreadHistoryListViewModel() : HistoryListViewModel() {
     override fun createPartialChangeProducer(): PartialChangeProducer<HistoryListUiIntent, HistoryListPartialChange, HistoryListUiState> =
         HistoryListPartialChangeProducer(HistoryUtil.TYPE_THREAD)
 }
 
 @Stable
-@HiltViewModel
-class ForumHistoryListViewModel @Inject constructor() : HistoryListViewModel() {
+class ForumHistoryListViewModel() : HistoryListViewModel() {
     override fun createPartialChangeProducer(): PartialChangeProducer<HistoryListUiIntent, HistoryListPartialChange, HistoryListUiState> =
         HistoryListPartialChangeProducer(HistoryUtil.TYPE_FORUM)
 }

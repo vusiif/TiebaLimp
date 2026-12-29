@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.ui.utils
 
 import android.graphics.Rect
+import androidx.compose.runtime.Immutable
 import androidx.window.layout.FoldingFeature
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -8,16 +9,20 @@ import kotlin.contracts.contract
 /**
  * Information about the posture of the device
  */
+@Immutable
 sealed interface DevicePosture {
+    @Immutable
     data object NormalPosture : DevicePosture
 
+    @Immutable
     data class BookPosture(
         val hingePosition: Rect
     ) : DevicePosture
 
+    @Immutable
     data class Separating(
         val hingePosition: Rect,
-        var orientation: FoldingFeature.Orientation
+        val orientation: FoldingFeature.Orientation
     ) : DevicePosture
 }
 

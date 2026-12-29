@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
+import androidx.compose.runtime.Immutable
+
 import android.os.Looper
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
@@ -41,6 +43,7 @@ object BlockManager {
         ) : FilterResult
     }
 
+    @Immutable
     data class SimulationResult(
         val isBlocked: Boolean,
         val isWhitelisted: Boolean,

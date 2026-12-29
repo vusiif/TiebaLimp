@@ -105,7 +105,10 @@ fun MultiSelectListPref(
                 Column {
                     Text(modifier = Modifier.padding(vertical = 16.dp), text = title)
                     LazyColumn {
-                        items(entryList) { current ->
+                        items(
+                            items = entryList,
+                            key = { it.first },
+                        ) { current ->
                             val isSelected = selected.contains(current.first)
                             val onSelectionChanged = {
                                 edit(isSelected, current)

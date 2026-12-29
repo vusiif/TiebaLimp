@@ -13,6 +13,7 @@ data class ThreadSearchHit(
 )
 
 object ThreadSearchUtil {
+    private val WHITESPACE_REGEX = Regex("\\s+")
     fun search(
         query: String,
         firstPost: Post?,
@@ -94,7 +95,7 @@ object ThreadSearchUtil {
     }
 
     private fun extractSnippet(fullText: String, query: String): String {
-        val clean = fullText.replace(Regex("\\s+"), " ").trim()
+        val clean = fullText.replace(WHITESPACE_REGEX, " ").trim()
         val index = clean.indexOf(query, ignoreCase = true)
         if (index == -1) return clean.take(60)
         val start = (index - 20).coerceAtLeast(0)

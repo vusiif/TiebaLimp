@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
+import androidx.compose.runtime.Immutable
+
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.models.DraftModel
 import com.huanchengfly.tieba.post.toMD5
@@ -10,6 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
+@Immutable
 data class SavedDraftItem(
     val hash: String,
     val model: DraftModel,

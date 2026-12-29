@@ -1,5 +1,6 @@
 package com.huanchengfly.tieba.post.ui.page.thread
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
@@ -15,12 +16,15 @@ object ThreadPageFrom {
 /**
  * Extra payload passed to ThreadPage during navigation.
  */
+@Immutable
 @Serializable
 sealed interface ThreadPageExtra
 
+@Immutable
 @Serializable
 data object ThreadPageNoExtra : ThreadPageExtra
 
+@Immutable
 @Serializable
 data class ThreadPageFromStoreExtra(
     val maxPid: Long,

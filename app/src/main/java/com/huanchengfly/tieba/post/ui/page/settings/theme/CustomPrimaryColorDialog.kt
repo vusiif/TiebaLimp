@@ -59,6 +59,9 @@ import com.huanchengfly.tieba.post.utils.appPreferences
 import com.huanchengfly.tieba.post.utils.extension.toHexString
 import java.util.Locale
 
+private val HEX_COLOR_REGEX = Regex("^#([0-9a-fA-F]{6})$")
+private val HEX_COLOR_PARTIAL_REGEX = Regex("^#([0-9a-fA-F]{0,6})$")
+
 @Composable
 fun CustomPrimaryColorDialog(
     dialogState: DialogState,
@@ -131,7 +134,7 @@ fun CustomPrimaryColorDialog(
                     var inputHexColor by remember { mutableStateOf(customPrimaryColor.toHexString()) }
                     var lastValidColor by remember { mutableStateOf(customPrimaryColor) }
                     val isValidHex = remember(inputHexColor) {
-                        inputHexColor.length == 7 && "^#([0-9a-fA-F]{6})$".toRegex().matches(inputHexColor)
+                        inputHexColor.length == 7 && HEX_COLOR_REGEX.matches(inputHexColor)
                     }
                     LaunchedEffect(inputHexColor, isValidHex) {
                         if (isValidHex) {
@@ -155,7 +158,7 @@ fun CustomPrimaryColorDialog(
                         OutlinedTextField(
                             value = inputHexColor,
                             onValueChange = {
-                                if ("^#([0-9a-fA-F]{0,6})$".toRegex().matches(it)) {
+                                if (HEX_COLOR_PARTIAL_REGEX.matches(it)) {
                                     inputHexColor = it
                                 }
                             },

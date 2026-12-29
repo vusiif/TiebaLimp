@@ -1,1 +1,20 @@
+// Verified immutable Wire protobuf models
 com.huanchengfly.tieba.post.api.models.protos.**
+
+// Verified val-only Room entities from :core:database
+com.huanchengfly.tieba.post.models.database.Block
+com.huanchengfly.tieba.post.models.database.FloorBookmark
+com.huanchengfly.tieba.post.models.database.History
+com.huanchengfly.tieba.post.models.database.SearchHistory
+com.huanchengfly.tieba.post.models.database.SearchPostHistory
+
+// Verified val-only models from :core:common and :core:network
+com.huanchengfly.tieba.post.models.DraftModel
+com.huanchengfly.tieba.post.api.models.ThreadStoreBean
+com.huanchengfly.tieba.post.api.models.ThreadStoreBean.ThreadStoreInfo
+com.huanchengfly.tieba.post.api.models.ThreadStoreBean.MediaInfo
+com.huanchengfly.tieba.post.api.models.ThreadStoreBean.AuthorInfo
+com.huanchengfly.tieba.post.api.models.ThreadStoreBean.ErrorInfo
+com.huanchengfly.tieba.post.api.models.UploadPictureResultBean
+com.huanchengfly.tieba.post.api.models.PicInfo
+com.huanchengfly.tieba.post.api.models.PicInfoItem

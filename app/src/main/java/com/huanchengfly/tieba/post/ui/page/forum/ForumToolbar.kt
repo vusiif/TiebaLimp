@@ -134,7 +134,6 @@ internal fun ForumToolbar(
     val onBackPressed: () -> Unit = remember(navigator) {
         {
             navigator.navigateUp()
-            Unit
         }
     }
     val onSearchClick = remember(navigator, forumName, forumId) {

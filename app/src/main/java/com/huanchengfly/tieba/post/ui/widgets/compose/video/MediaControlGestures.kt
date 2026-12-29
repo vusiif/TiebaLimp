@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import com.huanchengfly.tieba.post.ui.icons.filled.FastForward
 import com.huanchengfly.tieba.post.ui.icons.filled.FastRewind
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -269,6 +270,7 @@ fun Modifier.draggingProgressOverlay(draggingProgress: DraggingProgress?) = comp
     this
 }
 
+@Immutable
 @Parcelize
 data class DraggingProgress(
     val finalTime: Float,

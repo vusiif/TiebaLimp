@@ -53,6 +53,8 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.DialogState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+private val BLOCK_KEYWORD_SPLIT_REGEX = Regex("\\s+")
+
 @Composable
 fun AddBlockRuleDialog(
     dialogState: DialogState,
@@ -133,7 +135,7 @@ fun AddBlockRuleDialog(
                         onConfirm(
                             selectedType,
                             if (selectedType == Block.TYPE_KEYWORD) {
-                                keywordText.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+                                keywordText.trim().split(BLOCK_KEYWORD_SPLIT_REGEX).filter { it.isNotBlank() }
                             } else emptyList(),
                             if (selectedType == Block.TYPE_USER) usernameText.trim().ifEmpty { null } else null,
                             if (selectedType == Block.TYPE_USER) uidText.trim().ifEmpty { null } else null,

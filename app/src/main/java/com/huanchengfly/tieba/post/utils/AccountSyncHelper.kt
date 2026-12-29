@@ -56,7 +56,7 @@ object AccountSyncHelper {
     ): Flow<Account> {
         val initNickNameFlow = TiebaApi.getInstance()
             .initNickNameFlow(bduss, sToken)
-            .map<Any, Unit> { Unit }
+            .map { }
             .catch { emit(Unit) }
 
         val resolvedCookie = cookie?.takeIf { it.isNotBlank() } ?: buildFallbackCookie(bduss, sToken)

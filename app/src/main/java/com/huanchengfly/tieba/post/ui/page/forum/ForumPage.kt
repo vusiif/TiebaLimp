@@ -364,7 +364,6 @@ fun ForumPage(
                                         context.toastShort(R.string.toast_feature_unavailable)
                                     }
                                 }
-                                Unit
                             }
                         }
                         FloatingActionButton(

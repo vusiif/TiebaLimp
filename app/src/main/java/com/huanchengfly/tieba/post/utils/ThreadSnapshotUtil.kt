@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
+import androidx.compose.runtime.Immutable
+
 import android.content.Context
 import com.huanchengfly.tieba.post.database.TiebaDatabase
 import com.huanchengfly.tieba.post.fromJson
@@ -11,6 +13,7 @@ import kotlinx.serialization.Serializable
 import java.io.File
 
 object ThreadSnapshotUtil {
+    @Immutable
     @Serializable
     data class SnapshotData(
         val threadId: Long,
@@ -23,6 +26,7 @@ object ThreadSnapshotUtil {
         val posts: List<SnapshotPost>,
     )
 
+    @Immutable
     @Serializable
     data class SnapshotPost(
         val floor: Long,

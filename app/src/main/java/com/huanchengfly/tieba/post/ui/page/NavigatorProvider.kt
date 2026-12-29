@@ -2,15 +2,18 @@ package com.huanchengfly.tieba.post.ui.page
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavHostController
 import com.huanchengfly.tieba.post.ui.page.destinations.AppDestination
 
+@Stable
 interface AppNavigator {
     fun navigate(direction: AppDestination)
     fun navigateUp(): Boolean
 }
 
+@Stable
 class NavControllerAppNavigator(
     private val navController: NavHostController,
 ) : AppNavigator {

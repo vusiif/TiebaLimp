@@ -104,11 +104,11 @@ fun AppThemePage(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    item {
+                    item(key = "dynamic_theme", contentType = "DynamicThemeCard") {
                         DynamicThemeCard(isDynamicTheme = isDynamicTheme)
                     }
                 }
-                item {
+                item(key = "custom_theme", contentType = "CustomThemeEntrance") {
                     CustomThemeEntranceRow(
                         customPrimaryColor = customPrimaryColor,
                         isDynamicTheme = isDynamicTheme,
@@ -117,11 +117,12 @@ fun AppThemePage(
                     )
                 }
                 itemsIndexed(
-                    items = themeValues.toList(),
-                    key = { _, item -> item }
+                    items = themeValues.asList(),
+                    key = { _, item -> item },
+                    contentType = { _, _ -> "ThemeRow" }
                 ) { index, item ->
                     val name = themeNames[index]
-                    val backgroundColor = remember {
+                    val backgroundColor = remember(context, item) {
                         Color(
                             App.ThemeDelegate.getColorByAttr(
                                 context,
@@ -130,7 +131,7 @@ fun AppThemePage(
                             )
                         )
                     }
-                    val primaryColor = remember {
+                    val primaryColor = remember(context, item) {
                         Color(
                             App.ThemeDelegate.getColorByAttr(
                                 context,
@@ -139,7 +140,7 @@ fun AppThemePage(
                             )
                         )
                     }
-                    val accentColor = remember {
+                    val accentColor = remember(context, item) {
                         Color(
                             App.ThemeDelegate.getColorByAttr(
                                 context,

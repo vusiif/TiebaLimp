@@ -34,9 +34,11 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.util.getDurationString
+import kotlin.math.roundToInt
 
 @SuppressLint("ComposableLambdaParameterPosition", "ComposableLambdaParameterNaming")
 @Composable
@@ -102,19 +104,18 @@ fun SeekBar(
                 var popupSize by remember { mutableStateOf(IntSize(0, 0)) }
 
                 // popup seeker must center the actual seeker position. Therefore, we offset
-                // it negatively to the left.
-                val popupSeekerOffsetXDp = with(LocalDensity.current) {
-                    val maxOffset = (boxWidth - popupSize.width).coerceAtLeast(0f)
-                    (finalIndicatorOffset.x - popupSize.width / 2)
-                        .coerceIn(0f, maxOffset)
-                        .toDp()
-                }
-
+                // it negatively to the left during placement without triggering relayout.
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
-                        .offset(x = popupSeekerOffsetXDp)
+                        .offset {
+                            val maxOffset = (boxWidth - popupSize.width).coerceAtLeast(0f)
+                            val offsetX = (finalIndicatorOffset.x - popupSize.width / 2f)
+                                .coerceIn(0f, maxOffset)
+                                .roundToInt()
+                            IntOffset(offsetX, 0)
+                        }
                         .alpha(if (popupSize == IntSize.Zero) 0f else 1f)
                         .onGloballyPositioned {
                             if (popupSize != it.size) {
@@ -165,9 +166,7 @@ fun SeekBar(
 
                 // SEEK INDICATOR
                 if (enabled) {
-                    val (offsetDpX, offsetDpY) = with(LocalDensity.current) {
-                        (finalIndicatorOffset.x).toDp() - indicatorSize / 2 to (finalIndicatorOffset.y).toDp()
-                    }
+                    val indicatorHalfPx = with(LocalDensity.current) { (indicatorSize / 2).toPx() }
 
                     val draggableState = rememberDraggableState(onDelta = { dx ->
                         val nextX = (indicatorOffsetByDragState.x + dx).coerceIn(0f, boxWidth)
@@ -210,7 +209,12 @@ fun SeekBar(
                         Indicator(
                             modifier = Modifier
                                 .size(animatedIndicatorSize)
-                                .offset(x = offsetDpX, y = offsetDpY)
+                                .offset {
+                                    IntOffset(
+                                        x = (finalIndicatorOffset.x - indicatorHalfPx).roundToInt(),
+                                        y = finalIndicatorOffset.y.roundToInt(),
+                                    )
+                                }
                                 .align(Alignment.CenterVertically)
                         )
                     }

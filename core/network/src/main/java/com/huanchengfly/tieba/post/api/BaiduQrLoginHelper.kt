@@ -148,7 +148,7 @@ object BaiduQrLoginHelper {
                 if (!response.isSuccessful) {
                     throw IllegalStateException("Failed to get qrcode, HTTP ${response.code}")
                 }
-                val responseBody = response.body?.string().orEmpty()
+                val responseBody = response.body.string()
                 val json = JSONObject(responseBody)
                 val errno = json.optInt("errno", -1)
                 if (errno == 0) {
@@ -180,7 +180,7 @@ object BaiduQrLoginHelper {
                 if (!response.isSuccessful) {
                     throw IllegalStateException("Unicast HTTP error: ${response.code}")
                 }
-                val responseBody = response.body?.string().orEmpty()
+                val responseBody = response.body.string()
                 if (responseBody.isBlank()) return@runCatchingCancellable null
 
                 val json = JSONObject(responseBody)
@@ -237,7 +237,7 @@ object BaiduQrLoginHelper {
                     }
                 }
 
-                val bodyString = response.body?.string().orEmpty()
+                val bodyString = response.body.string()
                 var bduss = cookieMap["BDUSS"].orEmpty()
                 var sToken = cookieMap["STOKEN"].orEmpty()
 

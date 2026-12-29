@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -152,17 +154,23 @@ class AppFontSizeActivity : BaseComposeActivity() {
                                 fontSize = (16f * fontScale).sp,
                             )
                             Spacer(modifier = Modifier.height(12.dp))
-                            Slider(
+                            @OptIn(ExperimentalMaterial3Api::class)
+                            val sliderState = rememberSliderState(
                                 value = progress.toFloat(),
+                                steps = MAX_STEP - 1,
+                                trackRange = 0f..MAX_STEP.toFloat(),
+                            )
+                            @OptIn(ExperimentalMaterial3Api::class)
+                            Slider(
+                                state = sliderState,
                                 onValueChange = { raw ->
+                                    sliderState.value = raw
                                     val newStep = raw.roundToInt().coerceIn(0, MAX_STEP)
                                     if (newStep != progress) {
                                         progress = newStep
                                         appPreferences.fontScale = FONT_SCALE_MIN + newStep * FONT_SCALE_STEP
                                     }
                                 },
-                                valueRange = 0f..MAX_STEP.toFloat(),
-                                steps = MAX_STEP - 1,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }

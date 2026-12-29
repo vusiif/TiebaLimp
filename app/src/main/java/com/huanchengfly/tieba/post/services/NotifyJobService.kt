@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.Intent.ACTION_VIEW
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -122,7 +123,7 @@ class NotifyJobService : JobService() {
                                 ID_REPLY,
                                 CHANNEL_REPLY,
                                 CHANNEL_REPLY_NAME,
-                                Intent(ACTION_VIEW, Uri.parse("tblite://notifications/0"))
+                                Intent(ACTION_VIEW, "tblite://notifications/0".toUri())
                                     .setPackage(packageName)
                             )
                         }
@@ -144,7 +145,7 @@ class NotifyJobService : JobService() {
                                 ID_AT,
                                 CHANNEL_AT,
                                 CHANNEL_AT_NAME,
-                                Intent(ACTION_VIEW, Uri.parse("tblite://notifications/1"))
+                                Intent(ACTION_VIEW, "tblite://notifications/1".toUri())
                                     .setPackage(packageName)
                             )
                         }

@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.util.Log
 import com.huanchengfly.tieba.post.database.TiebaDatabase
@@ -140,7 +142,7 @@ object DatabaseMaintenanceCoordinator {
             }
         }
 
-        sp.edit().putLong(DatabaseMaintenancePolicy.KEY_LAST_MAINTENANCE_TIME, nowMs).apply()
+        sp.edit { putLong(DatabaseMaintenancePolicy.KEY_LAST_MAINTENANCE_TIME, nowMs) }
         val report = MaintenanceReport(
             expiredDraftsDeleted = expiredDrafts,
             expiredHistoryDeleted = expiredHistory,

@@ -20,7 +20,7 @@ object FailureResponseInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
         val body = response.body
-        if (!response.isSuccessful || body == null || body.contentLength() == 0L) return response
+        if (!response.isSuccessful || body.contentLength() == 0L) return response
         if (body.contentLength() > MAX_ERROR_PEEK_BYTES) return response
 
         val contentType = body.contentType()

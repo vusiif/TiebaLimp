@@ -3,12 +3,14 @@ package com.huanchengfly.tieba.post.ui.widgets.compose.video
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+import android.view.TextureView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -20,11 +22,9 @@ import androidx.media3.common.Player.STATE_READY
 import androidx.media3.common.VideoSize
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.ui.PlayerView
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.util.FlowDebouncer
 import com.huanchengfly.tieba.post.ui.widgets.compose.video.util.set
 import kotlinx.coroutines.CoroutineScope
@@ -88,15 +88,10 @@ internal class DefaultVideoPlayerController(
     }
 
     var videoPlayerBackgroundColor: Int = DefaultVideoPlayerBackgroundColor.toArgb()
-        set(value) {
-            field = value
-            if (!released.get()) {
-                playerView?.setBackgroundColor(value)
-            }
-        }
 
     private lateinit var source: VideoPlayerSource
-    private var playerView: PlayerView? = null
+    private var videoTextureView: TextureView? = null
+    private var previewTextureView: TextureView? = null
 
     private var previewSeekJob: Job? = null
     private var updateDurationAndPositionJob: Job? = null
@@ -282,7 +277,7 @@ internal class DefaultVideoPlayerController(
             if (this::source.isInitialized) {
                 setSource(source)
             }
-            playerView?.let { playerViewAvailable(it) }
+            videoTextureView?.let { playerSurfaceAvailable(it) }
         }
     }
 
@@ -358,7 +353,7 @@ internal class DefaultVideoPlayerController(
         this.source = source
         isPrepared = false
         isPreviewPrepared = false
-        if (playerView == null || (!_state.value.startedPlay && !_state.value.isPlaying)) {
+        if (videoTextureView == null || (!_state.value.startedPlay && !_state.value.isPlaying)) {
             waitPlayerViewToPrepare.set(true)
         } else {
             prepare()
@@ -437,9 +432,7 @@ internal class DefaultVideoPlayerController(
                 ProgressiveMediaSource.Factory(dataSourceFactory)
                     .createMediaSource(
                         MediaItem.fromUri(
-                            RawResourceDataSource.buildRawResourceUri(
-                                source.resId
-                            )
+                            "android.resource://${appContext.packageName}/${source.resId}".toUri()
                         )
                     )
             }
@@ -468,11 +461,10 @@ internal class DefaultVideoPlayerController(
         }
     }
 
-    fun playerViewAvailable(playerView: PlayerView) {
+    fun playerSurfaceAvailable(textureView: TextureView) {
         if (released.get()) return
-        this.playerView = playerView
-        playerView.player = exoPlayer
-        playerView.setBackgroundColor(videoPlayerBackgroundColor)
+        videoTextureView = textureView
+        exoPlayer.setVideoTextureView(textureView)
 
         if (_state.value.startedPlay || _state.value.isPlaying) {
             if (waitPlayerViewToPrepare.compareAndSet(true, false) || !isPrepared) {
@@ -481,10 +473,25 @@ internal class DefaultVideoPlayerController(
         }
     }
 
-    fun previewPlayerViewAvailable(playerView: PlayerView) {
+    fun playerSurfaceReleased(textureView: TextureView) {
+        if (videoTextureView === textureView) {
+            videoTextureView = null
+        }
+        _exoPlayer?.clearVideoTextureView(textureView)
+    }
+
+    fun previewSurfaceAvailable(textureView: TextureView) {
         if (released.get()) return
-        playerView.player = previewExoPlayer
+        previewTextureView = textureView
+        previewExoPlayer.setVideoTextureView(textureView)
         preparePreviewIfNeeded()
+    }
+
+    fun previewSurfaceReleased(textureView: TextureView) {
+        if (previewTextureView === textureView) {
+            previewTextureView = null
+        }
+        _previewExoPlayer?.clearVideoTextureView(textureView)
     }
 
     fun previewSeekTo(position: Long) {
@@ -522,8 +529,10 @@ internal class DefaultVideoPlayerController(
                 fullScreenModeChangedListener?.onFullScreenModeChanged(false)
             }
             initialStateRunner = null
-            playerView?.player = null
-            playerView = null
+            videoTextureView?.let { _exoPlayer?.clearVideoTextureView(it) }
+            videoTextureView = null
+            previewTextureView?.let { _previewExoPlayer?.clearVideoTextureView(it) }
+            previewTextureView = null
             _exoPlayer?.removeListener(playerListener)
             _exoPlayer?.release()
             releasePreviewPlayer()

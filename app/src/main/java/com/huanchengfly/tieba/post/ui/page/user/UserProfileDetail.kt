@@ -249,7 +249,7 @@ internal fun UserProfileDetail(
             Chip(
                 text = stringResource(
                     id = R.string.text_profile_user_id,
-                    user.get { tieba_uid }.toString()
+                    user.get { tieba_uid }
                 ),
                 appendIcon = {
                     Icon(

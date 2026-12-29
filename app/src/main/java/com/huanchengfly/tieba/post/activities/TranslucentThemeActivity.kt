@@ -41,6 +41,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +49,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -429,11 +432,24 @@ class TranslucentThemeActivity : BaseComposeActivity() {
                             fontWeight = FontWeight.Bold,
                             color = ExtendedTheme.colors.text,
                         )
-                        Slider(
+                        @OptIn(ExperimentalMaterial3Api::class)
+                        val alphaSliderState = rememberSliderState(
                             value = alpha.toFloat(),
-                            onValueChange = { alpha = it.roundToInt().coerceIn(0, 255) },
+                            trackRange = 0f..255f,
+                        )
+                        LaunchedEffect(alpha) {
+                            if (alphaSliderState.value.roundToInt() != alpha) {
+                                alphaSliderState.value = alpha.toFloat()
+                            }
+                        }
+                        @OptIn(ExperimentalMaterial3Api::class)
+                        Slider(
+                            state = alphaSliderState,
+                            onValueChange = {
+                                alphaSliderState.value = it
+                                alpha = it.roundToInt().coerceIn(0, 255)
+                            },
                             onValueChangeFinished = { refreshBackground() },
-                            valueRange = 0f..255f,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -445,11 +461,24 @@ class TranslucentThemeActivity : BaseComposeActivity() {
                             fontWeight = FontWeight.Bold,
                             color = ExtendedTheme.colors.text,
                         )
-                        Slider(
+                        @OptIn(ExperimentalMaterial3Api::class)
+                        val blurSliderState = rememberSliderState(
                             value = blur.toFloat(),
-                            onValueChange = { blur = it.roundToInt().coerceIn(0, 100) },
+                            trackRange = 0f..100f,
+                        )
+                        LaunchedEffect(blur) {
+                            if (blurSliderState.value.roundToInt() != blur) {
+                                blurSliderState.value = blur.toFloat()
+                            }
+                        }
+                        @OptIn(ExperimentalMaterial3Api::class)
+                        Slider(
+                            state = blurSliderState,
+                            onValueChange = {
+                                blurSliderState.value = it
+                                blur = it.roundToInt().coerceIn(0, 100)
+                            },
                             onValueChangeFinished = { refreshBackground() },
-                            valueRange = 0f..100f,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -214,7 +215,7 @@ internal suspend fun sendToDesktop(
         "forum_${forum.id}",
         forum.avatar,
         context.getString(R.string.title_forum, forum.name),
-        Intent(Intent.ACTION_VIEW).setData(Uri.parse("tblite://forum/${forum.name}")),
+        Intent(Intent.ACTION_VIEW).setData("tblite://forum/${forum.name}".toUri()),
         onSuccess = onSuccess,
         onFailure = onFailure
     )

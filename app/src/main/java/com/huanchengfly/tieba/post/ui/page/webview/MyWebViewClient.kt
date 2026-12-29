@@ -215,7 +215,7 @@ open class MyWebViewClient(
 
     open fun injectCookies(url: String) {
         if (!isSafeHttpUrl(url)) return
-        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        val uri = runCatching { url.toUri() }.getOrNull() ?: return
         if (!uri.scheme.equals("https", ignoreCase = true)) return
         val host = uri.host?.lowercase() ?: return
         val isTrustedCookieHost = isInternalHost(host) || matchesHostOrSubdomain(host, "passport.baidu.com")

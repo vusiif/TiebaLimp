@@ -45,7 +45,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.stringResource
@@ -168,9 +168,10 @@ fun VideoPlayer(
                 PlayerSurface(
                     modifier = Modifier
                         .aspectRatio(aspectRatio.takeIf { it.isFinite() && it > 0f } ?: 2f)
-                        .align(Alignment.Center)
+                        .align(Alignment.Center),
+                    onRelease = { videoPlayerController.playerSurfaceReleased(it) },
                 ) {
-                    videoPlayerController.playerViewAvailable(it)
+                    videoPlayerController.playerSurfaceAvailable(it)
                 }
 
                 MediaController()

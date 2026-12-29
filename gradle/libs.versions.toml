@@ -70,9 +70,7 @@ sketch-http-okhttp = { group = "io.github.panpf.sketch4", name = "sketch-http-ok
 zoomimage-compose-sketch = { group = "io.github.panpf.zoomimage", name = "zoomimage-compose-sketch4", version.ref = "zoomimage" }
 
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
-androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 
-airbnb-lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
 airbnb-lottieCompose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 godaddy-color-picker = { group = "com.godaddy.android.colorpicker", name = "compose-color-picker", version.ref = "godaddyColorPicker" }
 

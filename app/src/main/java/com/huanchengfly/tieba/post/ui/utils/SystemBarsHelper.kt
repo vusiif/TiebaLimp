@@ -197,9 +197,9 @@ object SystemBarsHelper {
  * content view reserves via padding.
  */
 private class SystemBarsBackgroundDrawable(
-    @ColorInt private val statusBarColor: Int,
-    @ColorInt private val navigationBarColor: Int,
-    @ColorInt private val contentColor: Int,
+    @param:ColorInt private val statusBarColor: Int,
+    @param:ColorInt private val navigationBarColor: Int,
+    @param:ColorInt private val contentColor: Int,
 ) : Drawable() {
     private val paint = Paint()
     private var topInset = 0

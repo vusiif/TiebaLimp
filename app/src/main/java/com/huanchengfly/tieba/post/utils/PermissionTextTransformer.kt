@@ -11,9 +11,6 @@ object PermissionTextTransformer {
      */
     fun transformText(context: Context, permissions: List<String>): List<String> {
         val permissionNames: MutableList<String> = mutableListOf()
-        if (context == null || permissions == null) {
-            return permissionNames
-        }
         for (permission in permissions) {
             when (permission) {
                 PermissionNames.READ_EXTERNAL_STORAGE, PermissionNames.WRITE_EXTERNAL_STORAGE -> {

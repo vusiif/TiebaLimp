@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.toColorInt
 import com.huanchengfly.tieba.post.ui.common.theme.compose.clearThemeColorsCache
 import com.huanchengfly.tieba.post.ui.common.theme.compose.dynamicTonalPalette
 import com.huanchengfly.tieba.post.ui.common.theme.interfaces.ThemeSwitcher
@@ -27,6 +28,7 @@ object AppThemeDelegate : ThemeSwitcher {
         clearThemeColorsCache()
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun getIdentifierCached(
         resources: android.content.res.Resources,
         name: String,
@@ -128,12 +130,12 @@ object AppThemeDelegate : ThemeSwitcher {
                 } else if (ThemeUtil.THEME_CUSTOM == theme) {
                     val customPrimaryColorStr = context.appPreferences.customPrimaryColor
                     return if (customPrimaryColorStr != null) {
-                        Color.parseColor(customPrimaryColorStr)
+                        customPrimaryColorStr.toColorInt()
                     } else getColorByAttr(context, attrId, ThemeUtil.THEME_DEFAULT)
                 } else if (ThemeUtil.isTranslucentTheme(theme)) {
                     val primaryColorStr = context.appPreferences.translucentPrimaryColor
                     return if (primaryColorStr != null) {
-                        Color.parseColor(primaryColorStr)
+                        primaryColorStr.toColorInt()
                     } else getColorByAttr(context, attrId, ThemeUtil.THEME_DEFAULT)
                 }
                 return getSafeColorByResName(

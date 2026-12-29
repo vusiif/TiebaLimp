@@ -182,7 +182,7 @@ fun NavigationDrawerContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Avatar(
-                            data = R.drawable.ic_launcher_new_round,
+                            data = R.drawable.preview_launcher_new_round,
                             size = Sizes.Small,
                             contentDescription = stringResource(id = R.string.app_name)
                         )

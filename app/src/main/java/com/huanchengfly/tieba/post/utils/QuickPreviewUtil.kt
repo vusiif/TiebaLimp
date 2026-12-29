@@ -155,7 +155,7 @@ object QuickPreviewUtil {
     data class Icon(
         val type: Int,
         val url: String? = null,
-        @DrawableRes
+        @param:DrawableRes
         val res: Int = 0,
     ) {
 

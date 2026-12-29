@@ -51,11 +51,11 @@ fun FloorBookmarkEditDialog(
     floor: Int,
     authorName: String,
     contentSnippet: String,
+    onSave: (note: String) -> Unit,
+    modifier: Modifier = Modifier,
     initialNote: String = "",
     isExisting: Boolean = false,
-    onSave: (note: String) -> Unit,
     onDelete: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     var note by remember(dialogState.show, initialNote) { mutableStateOf(initialNote) }
 

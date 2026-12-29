@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.util.Log
 import androidx.annotation.WorkerThread
+import androidx.core.content.edit
 import com.huanchengfly.tieba.post.services.NotifyJobService
 
 object JobServiceUtil {
@@ -22,9 +23,9 @@ object JobServiceUtil {
             var jobId = sharedPreferences.getInt(KEY_JOB_ID, -1)
             if (jobId == -1) {
                 jobId = (Math.random() * 100000).toInt()
-                sharedPreferences.edit()
-                    .putInt(KEY_JOB_ID, jobId)
-                    .apply()
+                sharedPreferences.edit {
+                    putInt(KEY_JOB_ID, jobId)
+                }
             }
             jobId
         }.getOrElse {

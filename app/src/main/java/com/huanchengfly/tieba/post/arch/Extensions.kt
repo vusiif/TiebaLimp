@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.arch
 
+import android.annotation.SuppressLint
+
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -53,6 +55,7 @@ inline fun <reified T : UiState, A> Flow<T>.collectPartialAsState(
     return stateFlow.collectAsStateWithLifecycle(initialValue = initial)
 }
 
+@SuppressLint("ComposableNaming")
 @Composable
 inline fun <reified Event : UiEvent> Flow<UiEvent>.onEvent(
     noinline listener: suspend (Event) -> Unit
@@ -75,6 +78,7 @@ inline fun <reified Event : UiEvent> Flow<UiEvent>.onEvent(
     }
 }
 
+@SuppressLint("ComposableNaming")
 @Composable
 inline fun <reified Event : UiEvent> BaseViewModel<*, *, *, *>.onEvent(
     noinline listener: suspend (Event) -> Unit

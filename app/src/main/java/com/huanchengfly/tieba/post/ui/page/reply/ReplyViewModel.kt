@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.ui.page.reply
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.runtime.Stable
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
@@ -153,7 +154,7 @@ class ReplyViewModel() :
         private fun ReplyUiIntent.UploadImages.producePartialChange(): Flow<ReplyPartialChange.UploadImages> {
             val tempFiles = mutableListOf<File>()
             val resolvedPaths = imageUris.map { rawUri ->
-                val uri = Uri.parse(rawUri)
+                val uri = rawUri.toUri()
                 if (uri.scheme == "file" && !uri.path.isNullOrBlank()) {
                     uri.path!!
                 } else {

@@ -1,8 +1,8 @@
 package com.huanchengfly.tieba.post.ui.widgets.compose
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -15,16 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -48,13 +46,8 @@ import androidx.compose.ui.unit.dp
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.common.theme.compose.loadMoreIndicator
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val LoadDistance = 70.dp
@@ -73,7 +66,7 @@ object LoadMoreHelper {
         preloadCount: Int,
         firstVisibleItemIndex: Int,
         visibleItemCount: Int,
-        totalItemCount: Int
+        totalItemCount: Int,
     ): Boolean {
         if (isEmpty || !canLoadMore || isLoading || isError || preloadCount <= 0 || totalItemCount <= 0) {
             return false
@@ -85,7 +78,7 @@ object LoadMoreHelper {
     fun canTriggerWithThrottle(
         currentTime: Long,
         lastTriggerTime: Long,
-        throttleMs: Long = DEFAULT_THROTTLE_MS
+        throttleMs: Long = DEFAULT_THROTTLE_MS,
     ): Boolean {
         return currentTime - lastTriggerTime >= throttleMs
     }
@@ -106,7 +99,7 @@ fun LoadMoreLayout(
             loadEnd = end,
             willLoad = willLoad,
             isError = isError,
-            onRetry = onRetry ?: onLoadMore
+            onRetry = onRetry ?: onLoadMore,
         )
     },
     lazyListState: LazyListState? = null,
@@ -115,23 +108,23 @@ fun LoadMoreLayout(
     content: @Composable () -> Unit,
 ) {
     val loadDistance = with(LocalDensity.current) { LoadDistance.toPx() }
+    val coroutineScope = rememberCoroutineScope()
 
     val curOnLoadMore by rememberUpdatedState(newValue = onLoadMore)
     var lastTriggerTime by remember { mutableLongStateOf(0L) }
-    var waitingStateReset by remember { mutableStateOf(false) }
     var consecutiveStalledLoads by remember { mutableIntStateOf(0) }
     var autoLoadPaused by remember { mutableStateOf(false) }
     var lastItemCountOnTrigger by remember { mutableIntStateOf(-1) }
     var wasLoading by remember { mutableStateOf(false) }
 
     val canLoadMore = remember(enableLoadMore, loadEnd) { enableLoadMore && !loadEnd }
+    val curEnableLoadMore by rememberUpdatedState(newValue = enableLoadMore)
     val curIsEmpty by rememberUpdatedState(newValue = isEmpty)
     val curIsLoading by rememberUpdatedState(newValue = isLoading)
     val curIsError by rememberUpdatedState(newValue = isError)
     val curCanLoadMore by rememberUpdatedState(newValue = canLoadMore)
     val curPreloadCount by rememberUpdatedState(newValue = preloadCount)
 
-    // Detect repeated loads that finish without adding visible height/items (e.g. all-blocked pages)
     LaunchedEffect(isLoading, isError, lazyListState) {
         val currentCount = lazyListState?.layoutInfo?.totalItemsCount ?: -1
         if (lastItemCountOnTrigger >= 0 && currentCount > lastItemCountOnTrigger) {
@@ -147,7 +140,6 @@ fun LoadMoreLayout(
         wasLoading = isLoading
     }
 
-    // Immediate leading-edge trigger with throttling: fire instantly on first entry, throttle repeat calls within 500ms
     val tryTriggerLoadMore: (Boolean) -> Boolean = { isManual ->
         val curTime = System.currentTimeMillis()
         if (LoadMoreHelper.canTriggerWithThrottle(curTime, lastTriggerTime, LOAD_MORE_THROTTLE_MS) &&
@@ -159,7 +151,6 @@ fun LoadMoreLayout(
             }
             lastItemCountOnTrigger = lazyListState?.layoutInfo?.totalItemsCount ?: -1
             lastTriggerTime = curTime
-            waitingStateReset = true
             curOnLoadMore()
             true
         } else {
@@ -167,7 +158,6 @@ fun LoadMoreLayout(
         }
     }
 
-    // 处理列表滚动到底部时自动预测预加载
     val curLazyListState by rememberUpdatedState(newValue = lazyListState)
     LaunchedEffect(curLazyListState) {
         curLazyListState?.let { state ->
@@ -180,7 +170,7 @@ fun LoadMoreLayout(
                     preloadCount = curPreloadCount,
                     firstVisibleItemIndex = state.firstVisibleItemIndex,
                     visibleItemCount = state.layoutInfo.visibleItemsInfo.size,
-                    totalItemCount = state.layoutInfo.totalItemsCount
+                    totalItemCount = state.layoutInfo.totalItemsCount,
                 )
             }
                 .distinctUntilChanged()
@@ -192,45 +182,71 @@ fun LoadMoreLayout(
         }
     }
 
-    val swipeableState = rememberSwipeableState(false) { newValue ->
-        if (newValue && !curIsLoading && curCanLoadMore) {
-            tryTriggerLoadMore(true)
-        } else !newValue
-    }
-
-    val isStateReset by remember { derivedStateOf { abs(swipeableState.offset.value - loadDistance) < 1f } }
-    LaunchedEffect(waitingStateReset, isStateReset) {
-        if (waitingStateReset && isStateReset) {
-            waitingStateReset = false
+    val offsetY = remember(loadDistance) { Animatable(loadDistance) }
+    LaunchedEffect(isLoading, loadDistance) {
+        if (!isLoading) {
+            offsetY.animateTo(loadDistance)
         }
     }
 
-    LaunchedEffect(isLoading) { if (!isLoading) swipeableState.animateTo(isLoading) }
+    val nestedScrollConnection = remember(loadDistance, coroutineScope) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (!curEnableLoadMore || source != NestedScrollSource.UserInput) return Offset.Zero
+                val delta = available.y
+                if (delta > 0f && offsetY.value < loadDistance) {
+                    val target = (offsetY.value + delta).coerceIn(-loadDistance, loadDistance)
+                    val consumed = target - offsetY.value
+                    coroutineScope.launch { offsetY.snapTo(target) }
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (!curEnableLoadMore || source != NestedScrollSource.UserInput) return Offset.Zero
+                val delta = available.y
+                if (delta < 0f && offsetY.value > -loadDistance) {
+                    val target = (offsetY.value + delta * 0.5f).coerceIn(-loadDistance, loadDistance)
+                    val used = (target - offsetY.value) * 2f
+                    coroutineScope.launch { offsetY.snapTo(target) }
+                    return Offset(0f, used)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (!curEnableLoadMore || offsetY.value >= loadDistance) return Velocity.Zero
+                val shouldLoad = offsetY.value <= 0f
+                if (shouldLoad && !curIsLoading && curCanLoadMore && tryTriggerLoadMore(true)) {
+                    offsetY.animateTo(-loadDistance)
+                } else {
+                    offsetY.animateTo(loadDistance)
+                }
+                return available
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
-            .nestedScroll(swipeableState.LoadPreDownPostUpNestedScrollConnection)
-            .swipeable(
-                state = swipeableState,
-                anchors = mapOf(
-                    loadDistance to false,
-                    -loadDistance to true,
-                ),
-                thresholds = { _, _ -> FractionalThreshold(0.5f) },
-                orientation = Orientation.Vertical,
-                enabled = enableLoadMore && !waitingStateReset,
-            )
+            .nestedScroll(nestedScrollConnection)
             .fillMaxSize()
-            .then(modifier)
+            .then(modifier),
     ) {
         content()
 
-        Box(modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .offset { IntOffset(0, swipeableState.offset.value.roundToInt()) }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .offset { IntOffset(0, offsetY.value.roundToInt()) },
         ) {
-            if (enableLoadMore && swipeableState.offset.value != loadDistance) {
-                indicator(isLoading, loadEnd, swipeableState.targetValue)
+            if (enableLoadMore && offsetY.value < loadDistance - 0.5f) {
+                indicator(isLoading, loadEnd, offsetY.value <= 0f)
             }
         }
     }
@@ -254,20 +270,20 @@ fun DefaultIndicator(
         shape = RoundedCornerShape(100),
         color = ExtendedTheme.colors.loadMoreIndicator,
         contentColor = ExtendedTheme.colors.text,
-        modifier = if (isError && onRetry != null) Modifier.clickable(onClick = onRetry) else Modifier
+        modifier = if (isError && onRetry != null) Modifier.clickable(onClick = onRetry) else Modifier,
     ) {
         Row(
             modifier = Modifier
                 .height(IntrinsicSize.Min)
                 .padding(10.dp)
                 .animateContentSize(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
                     strokeWidth = 3.dp,
-                    color = ExtendedTheme.colors.primary
+                    color = ExtendedTheme.colors.primary,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = loadingText, modifier = Modifier.padding(horizontal = 8.dp))
@@ -276,7 +292,7 @@ fun DefaultIndicator(
                     imageVector = Icons.Rounded.Refresh,
                     contentDescription = errorText,
                     modifier = Modifier.size(18.dp),
-                    tint = ExtendedTheme.colors.primary
+                    tint = ExtendedTheme.colors.primary,
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(text = errorText, modifier = Modifier.padding(horizontal = 6.dp))
@@ -285,53 +301,9 @@ fun DefaultIndicator(
             } else {
                 Text(
                     text = if (willLoad) releaseToLoadText else pullToLoadText,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
         }
     }
 }
-
-private val <T> SwipeableState<T>.LoadPreDownPostUpNestedScrollConnection: NestedScrollConnection
-    get() = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            val delta = available.toFloat()
-            return if (delta > 0 && source == NestedScrollSource.Drag) {
-                performDrag(delta).toOffset()
-            } else {
-                Offset.Zero
-            }
-        }
-
-        override fun onPostScroll(
-            consumed: Offset,
-            available: Offset,
-            source: NestedScrollSource
-        ): Offset {
-            return if (source == NestedScrollSource.Drag) {
-                performDrag(available.toFloat()).toOffset()
-            } else {
-                Offset.Zero
-            }
-        }
-
-        override suspend fun onPreFling(available: Velocity): Velocity {
-            val toFling = Offset(available.x, available.y).toFloat()
-            return if (toFling > 0 && offset.value < maxBound) {
-                performFling(velocity = toFling)
-                // since we go to the anchor with tween settling, consume all for the best UX
-                available
-            } else {
-                Velocity.Zero
-            }
-        }
-
-        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-            performFling(velocity = Offset(available.x, available.y).toFloat())
-            return available
-        }
-
-        private fun Float.toOffset(): Offset = Offset(0f, this)
-
-        private fun Offset.toFloat(): Float = this.y
-    }

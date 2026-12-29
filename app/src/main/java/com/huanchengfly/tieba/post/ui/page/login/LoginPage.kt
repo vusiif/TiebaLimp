@@ -312,7 +312,7 @@ fun LoginPage(
 
                         if (isLoading) {
                             LinearProgressIndicator(
-                                progress = animatedProgress,
+                                progress = { animatedProgress },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }

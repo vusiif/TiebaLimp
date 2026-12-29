@@ -11,6 +11,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.edit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.huanchengfly.tieba.post.AppTiebaNetworkConfig
 import com.huanchengfly.tieba.post.R
@@ -42,7 +43,7 @@ object AccountUtil {
     const val ACTION_SWITCH_ACCOUNT = "com.huanchengfly.tieba.post.action.SWITCH_ACCOUNT"
 
     val LocalAccount = staticCompositionLocalOf<Account?> { null }
-    val AllAccounts = staticCompositionLocalOf<List<Account>> { emptyList() }
+    val LocalAllAccounts = staticCompositionLocalOf<List<Account>> { emptyList() }
 
     @Composable
     fun LocalAccountProvider(content: @Composable () -> Unit) {
@@ -50,7 +51,7 @@ object AccountUtil {
         val allAccounts by mutableAllAccountsState
         CompositionLocalProvider(
             LocalAccount provides account,
-            AllAccounts provides allAccounts
+            LocalAllAccounts provides allAccounts
         ) {
             content()
         }
@@ -282,9 +283,9 @@ object AccountUtil {
             stateVersion.incrementAndGet()
             mutableCurrentAccountState.value = account
         }
-        context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit()
-            .putInt("now", id)
-            .apply()
+        context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit {
+            putInt("now", id)
+        }
 
         clearSessionCaches()
 
@@ -402,7 +403,9 @@ object AccountUtil {
             stateVersion.incrementAndGet()
             mutableCurrentAccountState.value = null
         }
-        context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit().clear().apply()
+        context.getSharedPreferences("accountData", Context.MODE_PRIVATE).edit {
+            clear()
+        }
         clearSessionCaches()
         runCatching {
             val cookieManager = CookieManager.getInstance()

@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.arch
 
+import android.annotation.SuppressLint
+
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
@@ -90,6 +92,7 @@ inline fun <reified Event : UiEvent> CoroutineScope.onGlobalEvent(
     }
 }
 
+@SuppressLint("ComposableNaming")
 @Composable
 inline fun <reified Event : UiEvent> onGlobalEvent(
     coroutineScope: CoroutineScope = rememberCoroutineScope(),

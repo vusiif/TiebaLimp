@@ -93,7 +93,7 @@ fun extractGalleryImages(
                     width = render.width,
                     height = render.height,
                     floor = 1L,
-                    postId = firstPost.id.toLong(),
+                    postId = firstPost.id,
                     authorName = authorName,
                     authorAvatar = authorAvatar,
                     photoViewData = render.photoViewData,

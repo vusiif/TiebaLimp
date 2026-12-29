@@ -16,7 +16,7 @@ data class PermissionBean(
     val id: Int,
     val data: String,
     val title: String,
-    @DrawableRes val icon: Int,
+    @param:DrawableRes val icon: Int,
 )
 
 class PermissionDialog(

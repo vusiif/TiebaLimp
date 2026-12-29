@@ -249,7 +249,7 @@ fun PostCard(
                             PostSubPostsPreview(
                                 post = post,
                                 subPosts = subPosts,
-                                paddingModifier = paddingModifier,
+                                modifier = paddingModifier,
                                 onSubPostReplyClick = currentOnSubPostReplyClick,
                                 onOpenSubPosts = currentOnOpenSubPosts,
                                 onMenuCopyClick = currentOnMenuCopyClick

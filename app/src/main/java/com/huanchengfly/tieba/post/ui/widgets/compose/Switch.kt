@@ -1,9 +1,9 @@
 package com.huanchengfly.tieba.post.ui.widgets.compose
 
 import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
@@ -23,10 +23,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -43,8 +41,11 @@ fun Switch(
     val gap = with(LocalDensity.current) { Gap.toPx() }
     val minBound = strokeWidth + gap
     val maxBound = minBound + with(LocalDensity.current) { ThumbPathLength.toPx() }
-    val swipeableState = rememberSwipeableStateFor(checked, onCheckedChange ?: {}, AnimationSpec)
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val thumbOffset = animateFloatAsState(
+        targetValue = if (checked) maxBound else minBound,
+        animationSpec = AnimationSpec,
+        label = "SwitchThumbOffset",
+    )
     val toggleableModifier =
         if (onCheckedChange != null) {
             Modifier.toggleable(
@@ -63,16 +64,6 @@ fun Switch(
         modifier
             .minimumInteractiveComponentSize()
             .then(toggleableModifier)
-            .swipeable(
-                state = swipeableState,
-                anchors = mapOf(minBound to false, maxBound to true),
-                thresholds = { _, _ -> FractionalThreshold(0.5f) },
-                orientation = Orientation.Horizontal,
-                enabled = enabled && onCheckedChange != null,
-                reverseDirection = isRtl,
-                interactionSource = interactionSource,
-                resistance = null
-            )
             .wrapContentSize(Alignment.Center)
             .requiredSize(SwitchWidth, SwitchHeight)
     ) {
@@ -80,8 +71,7 @@ fun Switch(
             checked = checked,
             enabled = enabled,
             colors = colors,
-            thumbValue = swipeableState.offset,
-            interactionSource = interactionSource
+            thumbValue = thumbOffset,
         )
     }
 }
@@ -92,9 +82,7 @@ private fun BoxScope.SwitchImpl(
     enabled: Boolean,
     colors: SwitchColors,
     thumbValue: State<Float>,
-    interactionSource: InteractionSource
 ) {
-    val elevation = 0.dp
     val trackColor by colors.trackColor(enabled, checked)
     Canvas(Modifier.align(Alignment.Center).fillMaxSize()) {
         drawTrack(trackColor, TrackWidth.toPx(), TrackStrokeWidth.toPx(), checked)

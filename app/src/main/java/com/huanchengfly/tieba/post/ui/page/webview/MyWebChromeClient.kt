@@ -89,7 +89,7 @@ class MyWebChromeClient(
             result?.cancel()
             return true
         }
-        val origin = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
+        val origin = url?.let { runCatching { it.toUri().host }.getOrNull() }
         val builder = AlertDialog.Builder(dialogContext)
             .setMessage(message)
             .setPositiveButton(R.string.button_sure_default) { _, _ ->

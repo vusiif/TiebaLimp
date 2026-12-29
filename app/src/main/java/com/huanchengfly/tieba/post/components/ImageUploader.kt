@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.components
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.graphics.scale
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.api.BOUNDARY
 import com.huanchengfly.tieba.post.api.booleanToString
@@ -110,7 +111,7 @@ class ImageUploader(
                             if (scale < 1f) {
                                 val newWidth = (width * scale).toInt().coerceAtLeast(1)
                                 val newHeight = (height * scale).toInt().coerceAtLeast(1)
-                                newBitmap = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
+                                newBitmap = bitmap.scale(newWidth, newHeight)
                                 tempFile.writeBytes(ImageUtil.compressImage(newBitmap, quality = 95))
                             }
                         }

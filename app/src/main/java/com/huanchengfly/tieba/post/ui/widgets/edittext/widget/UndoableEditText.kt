@@ -8,7 +8,6 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.widget.AppCompatEditText
-import androidx.core.widget.TextViewCompat
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.ui.widgets.edittext.OperationManager
 
@@ -20,21 +19,18 @@ open class UndoableEditText @JvmOverloads constructor(
     val mgr: OperationManager = OperationManager(this)
 
     init {
-        TextViewCompat.setCustomSelectionActionModeCallback(
-            this,
-            object : ActionMode.Callback {
-                override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-                    mode.menuInflater.inflate(R.menu.menu_undoable_edit_text, menu)
-                    return true
-                }
+        customSelectionActionModeCallback = object : ActionMode.Callback {
+            override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+                mode.menuInflater.inflate(R.menu.menu_undoable_edit_text, menu)
+                return true
+            }
 
-                override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
+            override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
 
-                override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean = false
+            override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean = false
 
-                override fun onDestroyActionMode(mode: ActionMode) {}
-            },
-        )
+            override fun onDestroyActionMode(mode: ActionMode) {}
+        }
         addTextChangedListener(mgr)
     }
 

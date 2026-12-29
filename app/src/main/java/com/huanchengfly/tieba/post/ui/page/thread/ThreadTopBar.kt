@@ -37,10 +37,10 @@ fun ThreadTopBar(
     forum: ImmutableHolder<SimpleForum>?,
     onBack: () -> Unit,
     onForumClick: () -> Unit,
+    modifier: Modifier = Modifier,
     isGalleryMode: Boolean = false,
     onToggleGalleryMode: () -> Unit = {},
     onSearchClick: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     TitleCentredToolbar(
         title = {

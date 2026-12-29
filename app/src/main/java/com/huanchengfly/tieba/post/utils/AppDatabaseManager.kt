@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
+import androidx.core.content.edit
+
 import android.app.ActivityManager
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -235,7 +237,7 @@ object AppDatabaseManager {
             }
 
             if (allSucceeded) {
-                sp.edit().putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION).apply()
+                sp.edit { putInt(KEY_LAST_OPTIMIZED_VERSION, CURRENT_DB_VERSION) }
                 logDebug { "All secondary indexes created/verified for DB version $CURRENT_DB_VERSION." }
             } else {
                 logWarn { "One or more index statements failed; skipping $KEY_LAST_OPTIMIZED_VERSION persistence." }

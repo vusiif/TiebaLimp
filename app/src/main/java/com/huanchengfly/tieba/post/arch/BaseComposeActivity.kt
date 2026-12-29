@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.arch
 
+import android.annotation.SuppressLint
+
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcelable
@@ -28,6 +30,7 @@ abstract class BaseComposeActivityWithParcelable<DATA : Parcelable> : BaseCompos
     abstract val dataExtraKey: String
 
     override fun parseData(intent: Intent): DATA? {
+        @Suppress("DEPRECATION")
         return intent.extras?.getParcelable(dataExtraKey)
     }
 }
@@ -145,6 +148,7 @@ sealed interface CommonUiEvent : UiEvent {
         val length: Int = android.widget.Toast.LENGTH_SHORT
     ) : CommonUiEvent
 
+    @SuppressLint("ComposableNaming")
     @Composable
     fun BaseViewModel<*, *, *, *>.bindScrollToTopEvent(lazyListState: LazyListState) {
         onEvent<ScrollToTop> {

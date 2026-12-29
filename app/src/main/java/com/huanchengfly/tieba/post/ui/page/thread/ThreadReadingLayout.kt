@@ -47,7 +47,6 @@ fun ThreadReadingLayout(
     galleryImages: List<ThreadGalleryImage>,
     hasMore: Boolean,
     isLoadingMore: Boolean,
-    isLoadMoreError: Boolean = false,
     isRefreshing: Boolean,
     hasPrevious: Boolean,
     loadMoreEnd: Boolean,
@@ -57,7 +56,6 @@ fun ThreadReadingLayout(
     forumId: Long?,
     curForumId: Long?,
     curSortType: Int,
-    currentPageMin: Int = 0,
     currentPageMax: Int,
     totalPage: Int,
     nextPagePostId: Long,
@@ -91,6 +89,8 @@ fun ThreadReadingLayout(
     onPendingScrollToPost: (Long) -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    isLoadMoreError: Boolean = false,
+    currentPageMin: Int = 0,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current

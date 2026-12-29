@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
@@ -41,7 +40,6 @@ fun BaseTextField(
     readOnly: Boolean = false,
     textStyle: TextStyle = LocalTextStyle.current,
     placeholder: @Composable (() -> Unit)? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = false,
@@ -67,6 +65,8 @@ fun BaseTextField(
     }
     val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
 
+    // String-based wrapper preserved for callers managing hoisted String state directly.
+    @Suppress("DEPRECATION")
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -75,7 +75,6 @@ fun BaseTextField(
         readOnly = readOnly,
         textStyle = mergedTextStyle,
         cursorBrush = SolidColor(colors.cursorColor().value),
-        visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         interactionSource = interactionSource,
@@ -97,7 +96,6 @@ fun CounterTextField(
     readOnly: Boolean = false,
     textStyle: TextStyle = LocalTextStyle.current,
     placeholder: @Composable (() -> Unit)? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = false,
@@ -121,7 +119,6 @@ fun CounterTextField(
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
-        visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         interactionSource = interactionSource,

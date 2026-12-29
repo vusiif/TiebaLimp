@@ -150,7 +150,7 @@ class EditProfileActivity : BaseActivity() {
                         )
                     }
                 }
-                PageEditProfile(viewModel, onBackPressed = { onBackPressed() })
+                PageEditProfile(viewModel, onBackPressed = { onBackPressedDispatcher.onBackPressed() })
             }
         }
         if (!viewModel.initialized) {

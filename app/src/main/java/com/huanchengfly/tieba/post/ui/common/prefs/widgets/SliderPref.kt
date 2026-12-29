@@ -2,14 +2,17 @@ package com.huanchengfly.tieba.post.ui.common.prefs.widgets
 
 import android.util.Log
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -57,7 +60,7 @@ fun SliderPref(
     val datastore = LocalPrefsDataStore.current
     val prefs by remember { datastore.data }.collectAsStateWithLifecycle(initialValue = null)
 
-    var value by remember { mutableStateOf(defaultValue) }
+    var value by remember { mutableFloatStateOf(defaultValue) }
 
     LaunchedEffect(Unit) {
         prefs?.get(selectionKey)?.also { value = it }
@@ -102,14 +105,27 @@ fun SliderPref(
             horizontalArrangement = Arrangement.SpaceBetween
         )
         {
-            Slider(
+            @OptIn(ExperimentalMaterial3Api::class)
+            val sliderState = rememberSliderState(
                 value = value,
-                onValueChange = { value = it },
+                steps = steps,
+                trackRange = valueRange,
+            )
+            LaunchedEffect(value) {
+                if (sliderState.value != value) {
+                    sliderState.value = value
+                }
+            }
+            @OptIn(ExperimentalMaterial3Api::class)
+            Slider(
+                state = sliderState,
+                onValueChange = {
+                    sliderState.value = it
+                    value = it
+                },
                 modifier = Modifier
                     .weight(2.1f)
                     .padding(start = 16.dp, end = 16.dp),
-                valueRange = valueRange,
-                steps = steps,
                 onValueChangeFinished = { edit() },
                 enabled = enabled
             )

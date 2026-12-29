@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -191,11 +194,24 @@ fun RuleSimulatorDialog(
                         color = ExtendedTheme.colors.textSecondary,
                     )
                 }
-                Slider(
+                @OptIn(ExperimentalMaterial3Api::class)
+                val levelSliderState = rememberSliderState(
                     value = levelThreshold,
-                    onValueChange = { levelThreshold = it },
-                    valueRange = 1f..18f,
                     steps = 16,
+                    trackRange = 1f..18f,
+                )
+                LaunchedEffect(levelThreshold) {
+                    if (levelSliderState.value != levelThreshold) {
+                        levelSliderState.value = levelThreshold
+                    }
+                }
+                @OptIn(ExperimentalMaterial3Api::class)
+                Slider(
+                    state = levelSliderState,
+                    onValueChange = {
+                        levelSliderState.value = it
+                        levelThreshold = it
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

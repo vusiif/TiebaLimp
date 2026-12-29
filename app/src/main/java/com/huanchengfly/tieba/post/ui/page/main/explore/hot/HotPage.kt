@@ -487,8 +487,8 @@ private fun ThreadListTab(
 @Composable
 private fun ChipHeader(
     text: String,
+    modifier: Modifier = Modifier,
     invert: Boolean = false,
-    modifier: Modifier = Modifier
 ) {
     Text(
         color = if (invert) MaterialTheme.colorScheme.onSecondary else ExtendedTheme.colors.onChip,

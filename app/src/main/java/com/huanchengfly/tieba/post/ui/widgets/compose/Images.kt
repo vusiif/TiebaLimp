@@ -2,6 +2,7 @@ package com.huanchengfly.tieba.post.ui.widgets.compose
 
 import android.content.Context
 import android.graphics.Color
+import androidx.core.graphics.toColorInt
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -265,7 +266,7 @@ fun NetworkImage(
     val imageDarkenWhenNightMode = context.appPreferences.imageDarkenWhenNightMode
     val colorMask = remember(isNightMode, imageDarkenWhenNightMode) {
         if (isNightMode && imageDarkenWhenNightMode) {
-            MaskTransformation(Color.parseColor("#99000000"))
+            MaskTransformation("#99000000".toColorInt())
         } else null
     }
 

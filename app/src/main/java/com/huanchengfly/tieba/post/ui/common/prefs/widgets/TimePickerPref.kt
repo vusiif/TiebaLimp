@@ -129,8 +129,8 @@ fun TimePickerPerf(
             },
             dialogState = dialogState,
             onValueChange = {
-                timeVal = it.toString()
-                onValueChange(it.toString())
+                timeVal = it
+                onValueChange(it)
             },
         ) {
             if (dialogMessage != null) {

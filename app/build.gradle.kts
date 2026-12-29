@@ -104,9 +104,6 @@ android {
             excludes += "DebugProbesKt.bin"
         }
     }
-    lint {
-        baseline = file("lint-baseline.xml")
-    }
     sourceSets {
         getByName("androidTest").assets.directories.add(rootProject.file("core/database/schemas").absolutePath)
     }
@@ -139,14 +136,12 @@ composeCompiler {
 dependencies {
     implementation(libs.godaddy.color.picker)
 
-    implementation(libs.airbnb.lottie)
     implementation(libs.airbnb.lottieCompose)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.collections.immutable)
 
     implementation(libs.androidx.media3.exoplayer)
-    implementation(libs.androidx.media3.ui)
 
     implementation(libs.androidx.navigation.compose)
 

@@ -14,6 +14,7 @@ import com.huanchengfly.tieba.post.ui.icons.outlined.Storage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -82,7 +83,7 @@ fun MoreSettingsPage(
         var cacheSize by remember { mutableStateOf("0.0B") }
         var dbStats by remember { mutableStateOf(DatabaseStats()) }
         var memorySnapshot by remember { mutableStateOf(AppMemoryManager.getMemorySnapshot(context)) }
-        var memoryPressure by remember { mutableStateOf(AppMemoryManager.refreshMemoryPressureLevel()) }
+        var memoryPressure by remember { mutableIntStateOf(AppMemoryManager.refreshMemoryPressureLevel()) }
 
         LaunchedEffect(Unit) {
             cacheSize = withContext(Dispatchers.IO) { ImageCacheUtil.getCacheSize(context) }

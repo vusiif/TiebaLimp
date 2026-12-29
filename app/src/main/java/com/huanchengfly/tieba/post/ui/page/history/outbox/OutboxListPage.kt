@@ -23,7 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,8 +53,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun OutboxListPage(
-    refreshSignal: Int = 0,
     modifier: Modifier = Modifier,
+    refreshSignal: Int = 0,
 ) {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
@@ -96,7 +96,7 @@ fun OutboxListPage(
                 modifier = Modifier.padding(horizontal = 32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Send,
+                    imageVector = Icons.AutoMirrored.Outlined.Send,
                     contentDescription = null,
                     tint = ExtendedTheme.colors.textSecondary.copy(alpha = 0.5f),
                     modifier = Modifier.size(56.dp)

@@ -9,7 +9,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 sealed class VideoPlayerSource : Parcelable {
     @Immutable
-    data class Raw(@RawRes val resId: Int) : VideoPlayerSource()
+    data class Raw(@param:RawRes val resId: Int) : VideoPlayerSource()
 
     @Immutable
     data class Network(

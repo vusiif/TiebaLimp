@@ -61,10 +61,10 @@ fun MyPredictiveBackHandler(
 
 @Composable
 fun PredictiveBackBox(
-    enabled: Boolean = true,
-    currentScreen: KClass<out AppDestination>? = null,
     onBackConfirm: (reset: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    currentScreen: KClass<out AppDestination>? = null,
     content: @Composable () -> Unit,
 ) {
     val scale = remember { Animatable(1f) }

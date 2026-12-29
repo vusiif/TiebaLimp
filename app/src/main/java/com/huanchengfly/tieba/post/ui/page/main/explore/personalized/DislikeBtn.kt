@@ -21,8 +21,8 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,7 +50,7 @@ fun Dislike(
     personalized: ImmutableHolder<ThreadPersonalized>,
     onDislike: (clickTime: Long, reasons: ImmutableList<ImmutableHolder<DislikeReason>>) -> Unit,
 ) {
-    var clickTime by remember { mutableStateOf(0L) }
+    var clickTime by remember { mutableLongStateOf(0L) }
     val selectedReasons = remember { mutableStateListOf<ImmutableHolder<DislikeReason>>() }
     val menuState = rememberMenuState()
     val dislikeResource = personalized.getImmutableList { dislikeResource }

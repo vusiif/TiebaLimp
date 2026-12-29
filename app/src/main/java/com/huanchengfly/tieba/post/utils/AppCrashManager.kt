@@ -1,5 +1,8 @@
 package com.huanchengfly.tieba.post.utils
 
+import android.annotation.SuppressLint
+import androidx.core.content.edit
+
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -153,10 +156,10 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
         }
         runCatching {
             val sp = context.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
-            sp.edit()
-                .putInt(KEY_CRASH_COUNT, 0)
-                .putBoolean(KEY_IS_CRASH_LOOP, false)
-                .apply()
+            sp.edit {
+                putInt(KEY_CRASH_COUNT, 0)
+                putBoolean(KEY_IS_CRASH_LOOP, false)
+            }
         }
     }
 
@@ -190,6 +193,7 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
     /**
      * Checks and updates crash count in SharedPreferences. Returns whether crash loop threshold was reached.
      */
+    @SuppressLint("ApplySharedPref")
     fun recordCrashAndCheckLoop(context: Context, now: Long = System.currentTimeMillis()): Boolean {
         return runCatching {
             consumeResetFlag(context)
@@ -199,11 +203,12 @@ object AppCrashManager : Thread.UncaughtExceptionHandler {
 
             val (newCount, isLoop) = calculateCrashLoop(lastCrashTime, prevCount, now)
 
-            sp.edit()
-                .putLong(KEY_LAST_CRASH_TIME, now)
-                .putInt(KEY_CRASH_COUNT, newCount)
-                .putBoolean(KEY_IS_CRASH_LOOP, isLoop)
-                .commit()
+            // Synchronous commit is required here because the process is about to terminate.
+            sp.edit(commit = true) {
+                putLong(KEY_LAST_CRASH_TIME, now)
+                putInt(KEY_CRASH_COUNT, newCount)
+                putBoolean(KEY_IS_CRASH_LOOP, isLoop)
+            }
 
             isLoop
         }.getOrDefault(false)

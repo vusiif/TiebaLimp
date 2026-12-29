@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
@@ -146,7 +147,7 @@ object FileUtil {
                     }
                     val numericId = id.toLongOrNull() ?: return null
                     val contentUri = ContentUris.withAppendedId(
-                        Uri.parse("content://downloads/public_downloads"),
+                        "content://downloads/public_downloads".toUri(),
                         numericId
                     )
                     path = getDataColumn(context, contentUri, null, null)
@@ -254,7 +255,7 @@ object FileUtil {
         fileName: String,
     ) {
         if (url.isNullOrBlank()) return
-        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        val uri = runCatching { url.toUri() }.getOrNull() ?: return
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return
         val safeFileName = sanitizeDownloadFileName(fileName)

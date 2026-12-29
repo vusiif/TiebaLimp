@@ -4,12 +4,6 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
-import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.annotation.ColorInt
@@ -18,136 +12,24 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.net.toUri
 import com.github.panpf.sketch.SingletonSketch
 import com.github.panpf.sketch.asDrawable
 import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.request.ImageResult
-import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.R
 import com.huanchengfly.tieba.post.dataStore
-import com.huanchengfly.tieba.post.dpToPxFloat
 import com.huanchengfly.tieba.post.getBoolean
 import com.huanchengfly.tieba.post.toastShort
-import com.huanchengfly.tieba.post.ui.common.theme.utils.ColorStateListUtils
 import com.huanchengfly.tieba.post.ui.common.theme.utils.ThemeUtils
+import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import com.huanchengfly.tieba.post.ui.page.destinations.ThreadPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.WebViewPageDestination
 import com.huanchengfly.tieba.post.ui.page.webview.isInternalHost
 import com.huanchengfly.tieba.post.ui.page.webview.isSafeHttpScheme
 import com.huanchengfly.tieba.post.ui.page.webview.matchesHostOrSubdomain
-import com.huanchengfly.tieba.post.ui.page.AppNavigator
 import java.net.URI
 import java.net.URLDecoder
-
-@JvmOverloads
-fun getItemBackgroundDrawable(
-    context: Context,
-    position: Int,
-    itemCount: Int,
-    positionOffset: Int = 0,
-    radius: Float = 8f.dpToPxFloat(),
-    colors: IntArray = intArrayOf(R.color.default_color_card),
-    ripple: Boolean = true
-): Drawable {
-    val realPos = position + positionOffset
-    val maxPos = itemCount - 1 + positionOffset
-    val shape = GradientDrawable().apply {
-        color = ColorStateListUtils.createColorStateList(context, colors[realPos % colors.size])
-        if (realPos == 0 && realPos == maxPos) {
-            cornerRadius = radius
-        } else if (realPos == 0) {
-            cornerRadii = floatArrayOf(
-                radius,
-                radius,
-                radius,
-                radius,
-                0f, 0f, 0f, 0f
-            )
-        } else if (realPos == maxPos) {
-            cornerRadii = floatArrayOf(
-                0f, 0f, 0f, 0f,
-                radius,
-                radius,
-                radius,
-                radius
-            )
-        } else {
-            cornerRadius = 0f
-        }
-    }
-    return if (ripple) {
-        wrapRipple(
-            Util.getColorByAttr(context, androidx.appcompat.R.attr.colorControlHighlight, R.color.transparent),
-            shape
-        )
-    } else {
-        shape
-    }
-}
-
-fun getRadiusDrawable(
-    topLeftPx: Float = 0f,
-    topRightPx: Float = 0f,
-    bottomLeftPx: Float = 0f,
-    bottomRightPx: Float = 0f,
-    ripple: Boolean = false
-): Drawable {
-    val drawable = GradientDrawable().apply {
-        color = ColorStateList.valueOf(Color.WHITE)
-        cornerRadii = floatArrayOf(
-            topLeftPx, topLeftPx,
-            topRightPx, topRightPx,
-            bottomRightPx, bottomRightPx,
-            bottomLeftPx, bottomLeftPx
-        )
-    }
-    return if (ripple)
-        wrapRipple(
-            Util.getColorByAttr(
-                App.INSTANCE,
-                androidx.appcompat.R.attr.colorControlHighlight,
-                R.color.transparent
-            ), drawable
-        )
-    else drawable
-}
-
-fun getRadiusDrawable(
-    radiusPx: Float = 0f,
-    ripple: Boolean = false
-): Drawable {
-    return getRadiusDrawable(radiusPx, radiusPx, radiusPx, radiusPx, ripple)
-}
-
-fun wrapRipple(rippleColor: Int, drawable: Drawable): Drawable {
-    return RippleDrawable(ColorStateList.valueOf(rippleColor), drawable, drawable)
-}
-
-
-@JvmOverloads
-fun getIntermixedColorBackground(
-    context: Context,
-    position: Int,
-    itemCount: Int,
-    positionOffset: Int = 0,
-    radius: Float = 8f.dpToPxFloat(),
-    colors: IntArray = intArrayOf(R.color.default_color_card),
-    ripple: Boolean = true
-): Drawable {
-    return getItemBackgroundDrawable(
-        context,
-        position,
-        itemCount,
-        positionOffset,
-        radius,
-        if (context.appPreferences.listItemsBackgroundIntermixed) {
-            colors
-        } else {
-            intArrayOf(colors[0])
-        },
-        ripple
-    )
-}
 
 internal const val MAX_LAUNCH_URL_REDIRECT_DEPTH = 5
 
@@ -232,7 +114,7 @@ fun launchUrl(
     url: String,
 ) {
     val resolvedUrl = unwrapLaunchUrl(url) ?: return
-    val uri = Uri.parse(resolvedUrl)
+    val uri = resolvedUrl.toUri()
     val host = uri.host
     val path = uri.path
     val scheme = uri.scheme
@@ -306,7 +188,7 @@ val Context.powerManager: PowerManager
 fun Context.requestIgnoreBatteryOptimizations() {
     if (!powerManager.isIgnoringBatteryOptimizations(packageName)) {
         val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-        intent.data = Uri.parse("package:${packageName}")
+        intent.data = "package:${packageName}".toUri()
         startActivity(intent)
     }
 }

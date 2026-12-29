@@ -49,7 +49,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.utils.AccountUtil
-import com.huanchengfly.tieba.post.utils.AccountUtil.AllAccounts
+import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAllAccounts
 import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount
 import com.huanchengfly.tieba.post.utils.TiebaUtil
 import com.huanchengfly.tieba.post.utils.appPreferences
@@ -122,7 +122,7 @@ fun AccountManagePage(
                         onValueChange = { AccountUtil.switchAccount(context, it.toInt()) },
                         enabled = true,
                         defaultValue = account.id.toString(),
-                        entries = AllAccounts.current.associate {
+                        entries = LocalAllAccounts.current.associate {
                             it.id.toString() to (it.nameShow ?: it.name)
                         }
                     )

@@ -3,6 +3,7 @@ package com.huanchengfly.tieba.post.components
 import android.app.Activity
 import android.app.Application
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Bundle
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.MainActivityV2
@@ -96,7 +97,7 @@ object ClipBoardLinkDetector : Application.ActivityLifecycleCallbacks {
     }
 
     internal fun parseLink(url: String): ClipBoardLink? {
-        val uri = Uri.parse(url)
+        val uri = url.toUri()
         if (!isTiebaDomain(uri.host)) {
             return null
         }

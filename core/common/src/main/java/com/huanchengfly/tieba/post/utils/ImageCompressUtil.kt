@@ -84,11 +84,7 @@ object ImageCompressUtil {
             drawable.draw(canvas)
             return fallback
         }
-        val bitmap = createBitmap(
-            width,
-            height,
-            if (drawable.opacity != PixelFormat.OPAQUE) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
-        )
+        val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, width, height)
         drawable.draw(canvas)

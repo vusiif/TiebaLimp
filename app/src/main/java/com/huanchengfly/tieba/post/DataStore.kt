@@ -140,7 +140,7 @@ fun DataStore<Preferences>.putInt(key: String, value: Int) {
     }
 }
 
-private inline fun <T> DataStore<Preferences>.readPreference(
+private fun <T> DataStore<Preferences>.readPreference(
     key: Preferences.Key<T>,
     defaultValue: T
 ): T {

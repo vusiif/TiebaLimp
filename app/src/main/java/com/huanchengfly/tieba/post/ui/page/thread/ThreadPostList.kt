@@ -124,7 +124,6 @@ fun ThreadPostList(
     highlightedFloor: Int,
     isSeeLz: Boolean,
     curSortType: Int,
-    currentPageMin: Int = 0,
     currentPageMax: Int,
     latestPosts: ImmutableList<PostItemData>,
     hasPrevious: Boolean,
@@ -133,7 +132,6 @@ fun ThreadPostList(
     navigator: AppNavigator,
     onToggleSeeLz: (Boolean) -> Unit,
     onLoadPrevious: (page: Int, firstPostId: Long, postIds: List<Long>) -> Unit,
-    onReload: (() -> Unit)? = null,
     onAddFavorite: (Post) -> Unit,
     onOpenBookmarkEdit: (Post) -> Unit,
     onDeleteFirstPost: (Post) -> Unit,
@@ -146,6 +144,8 @@ fun ThreadPostList(
     onMenuFavoriteClick: (Post) -> Unit,
     onMenuDeleteClick: (Post) -> Unit,
     modifier: Modifier = Modifier,
+    currentPageMin: Int = 0,
+    onReload: (() -> Unit)? = null,
 ) {
     val headerOffset = computeThreadListBaseOffset(
         hasPrevious = hasPrevious,

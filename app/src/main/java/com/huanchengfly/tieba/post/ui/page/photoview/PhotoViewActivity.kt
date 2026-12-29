@@ -88,8 +88,8 @@ import kotlin.math.roundToInt
 @Composable
 private fun ViewPhoto(
     imageUri: String,
-    thumbnailUri: String? = null,
     modifier: Modifier = Modifier,
+    thumbnailUri: String? = null,
     onTap: (offset: Offset) -> Unit = {},
     onLongPress: (offset: Offset) -> Unit = {},
 ) {

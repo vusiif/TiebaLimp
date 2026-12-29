@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +57,6 @@ import kotlin.math.roundToInt
 fun AddBlockRuleDialog(
     dialogState: DialogState,
     category: Int,
-    initialForum: String? = null,
     onConfirm: (
         type: Int,
         keywords: List<String>,
@@ -67,6 +68,7 @@ fun AddBlockRuleDialog(
         forum: String?,
     ) -> Unit,
     modifier: Modifier = Modifier,
+    initialForum: String? = null,
 ) {
     var selectedType by remember { mutableIntStateOf(Block.TYPE_KEYWORD) }
     var keywordText by remember { mutableStateOf("") }
@@ -274,11 +276,24 @@ fun AddBlockRuleDialog(
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Slider(
+                    @OptIn(ExperimentalMaterial3Api::class)
+                    val levelSliderState = rememberSliderState(
                         value = levelThreshold,
-                        onValueChange = { levelThreshold = it },
-                        valueRange = 1f..18f,
                         steps = 16,
+                        trackRange = 1f..18f,
+                    )
+                    LaunchedEffect(levelThreshold) {
+                        if (levelSliderState.value != levelThreshold) {
+                            levelSliderState.value = levelThreshold
+                        }
+                    }
+                    @OptIn(ExperimentalMaterial3Api::class)
+                    Slider(
+                        state = levelSliderState,
+                        onValueChange = {
+                            levelSliderState.value = it
+                            levelThreshold = it
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

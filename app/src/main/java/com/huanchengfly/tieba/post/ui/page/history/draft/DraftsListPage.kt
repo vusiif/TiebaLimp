@@ -50,8 +50,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun DraftsListPage(
-    refreshSignal: Int = 0,
     modifier: Modifier = Modifier,
+    refreshSignal: Int = 0,
 ) {
     val navigator = LocalNavigator.current
     val coroutineScope = rememberCoroutineScope()

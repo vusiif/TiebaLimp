@@ -50,11 +50,10 @@ import kotlinx.coroutines.launch
 fun PostSubPostsPreview(
     post: Post,
     subPosts: ImmutableList<SubPostItemData>,
-    paddingModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onSubPostReplyClick: ((Post, SubPostList) -> Unit)? = null,
     onOpenSubPosts: (subPostId: Long) -> Unit = {},
     onMenuCopyClick: ((String) -> Unit)? = null,
-    modifier: Modifier = Modifier,
 ) {
     val currentOnSubPostReplyClick by rememberUpdatedState(onSubPostReplyClick)
     val currentOnOpenSubPosts by rememberUpdatedState(onOpenSubPosts)
@@ -64,7 +63,6 @@ fun PostSubPostsPreview(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(paddingModifier)
             .clip(RoundedCornerShape(6.dp))
             .background(ExtendedTheme.colors.floorCard)
             .padding(vertical = 12.dp),

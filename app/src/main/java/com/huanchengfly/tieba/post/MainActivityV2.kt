@@ -16,6 +16,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -234,7 +235,7 @@ class MainActivityV2 : BaseComposeActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         window.decorView.setBackgroundColor(0)
-        window.setBackgroundDrawable(ColorDrawable(0))
+        window.setBackgroundDrawable(0.toDrawable())
         launch {
             ClientUtils.setActiveTimestamp()
         }

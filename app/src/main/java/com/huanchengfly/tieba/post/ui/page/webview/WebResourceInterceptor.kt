@@ -156,19 +156,17 @@ object WebResourceInterceptor {
             val response = webOkHttpClient.newCall(reqBuilder.build()).execute()
             if (response.isSuccessful) {
                 val body = response.body
-                val stream = body?.byteStream()
-                if (stream != null) {
-                    val responseHeaders = filterResponseHeaders(response.headers)
-                    val encoding = body.contentType()?.charset()?.name() ?: "utf-8"
-                    return WebResourceResponse(
-                        mimeType,
-                        encoding,
-                        response.code,
-                        response.message.ifBlank { "OK" },
-                        responseHeaders,
-                        stream
-                    )
-                }
+                val stream = body.byteStream()
+                val responseHeaders = filterResponseHeaders(response.headers)
+                val encoding = body.contentType()?.charset()?.name() ?: "utf-8"
+                return WebResourceResponse(
+                    mimeType,
+                    encoding,
+                    response.code,
+                    response.message.ifBlank { "OK" },
+                    responseHeaders,
+                    stream
+                )
             }
             response.close()
             null

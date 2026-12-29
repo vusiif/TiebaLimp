@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.DisplayMetrics
@@ -21,6 +22,7 @@ import androidx.annotation.CallSuper
 import androidx.annotation.ColorInt
 import androidx.annotation.Keep
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isNotEmpty
 import com.huanchengfly.tieba.post.App
 import com.huanchengfly.tieba.post.App.Companion.INSTANCE
 import com.huanchengfly.tieba.post.R
@@ -113,7 +115,7 @@ abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineSc
     private fun fixBackground() {
         try {
             val decor = window.decorView as? ViewGroup ?: return
-            if (decor.childCount > 0) {
+            if (decor.isNotEmpty()) {
                 val decorChild = decor.getChildAt(0) as? ViewGroup
                 decorChild?.setBackgroundColor(Color.BLACK)
             }
@@ -168,22 +170,27 @@ abstract class BaseActivity : AppCompatActivity(), ExtraRefreshable, CoroutineSc
         return super.onOptionsItemSelected(item)
     }
 
-    override fun onBackPressed() {
-        super.onBackPressed()
-    }
-
     open fun setTitle(newTitle: String?) {}
     open fun setSubTitle(newTitle: String?) {}
 
     private fun getDeviceDensity() {
-        val metrics = DisplayMetrics()
-        windowManager.defaultDisplay.getMetrics(metrics)
-        val width = metrics.widthPixels
-        val height = metrics.heightPixels
+        val density = resources.displayMetrics.density
+        val width: Int
+        val height: Int
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.currentWindowMetrics.bounds
+            width = bounds.width()
+            height = bounds.height()
+        } else {
+            val metrics = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getMetrics(metrics)
+            width = metrics.widthPixels
+            height = metrics.heightPixels
+        }
         App.ScreenInfo.EXACT_SCREEN_HEIGHT = height
         App.ScreenInfo.EXACT_SCREEN_WIDTH = width
-        val density = metrics.density
-        App.ScreenInfo.DENSITY = metrics.density
+        App.ScreenInfo.DENSITY = density
         App.ScreenInfo.SCREEN_HEIGHT = (height / density).toInt()
         App.ScreenInfo.SCREEN_WIDTH = (width / density).toInt()
     }

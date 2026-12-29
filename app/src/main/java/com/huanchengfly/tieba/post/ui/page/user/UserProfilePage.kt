@@ -55,7 +55,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoadHorizontalPager
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.ProvideContentColor
-import com.huanchengfly.tieba.post.ui.widgets.compose.PullToRefreshLayout
+import com.huanchengfly.tieba.post.ui.widgets.compose.TiebaPullToRefreshBox
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount
 import com.huanchengfly.tieba.post.utils.StringUtil.getShortNumString
@@ -235,8 +235,8 @@ private fun UserProfileContentNormal(
             }
         }
 
-        PullToRefreshLayout(
-            refreshing = isFakeRefreshing,
+        TiebaPullToRefreshBox(
+            isRefreshing = isFakeRefreshing,
             onRefresh = {
                 coroutineScope.emitGlobalEvent(GlobalEvent.Refresh(key = "user_profile_${user.get { id }}"))
                 isFakeRefreshing = true

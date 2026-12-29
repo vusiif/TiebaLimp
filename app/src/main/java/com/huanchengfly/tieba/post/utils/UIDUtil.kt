@@ -1,6 +1,7 @@
 package com.huanchengfly.tieba.post.utils
 
 import android.annotation.SuppressLint
+import androidx.core.content.edit
 import android.provider.Settings
 import android.text.TextUtils
 import com.huanchengfly.tieba.post.App
@@ -69,17 +70,15 @@ object UIDUtil {
             return cUID + "|" + StringBuffer(imei).reverse()
         }
 
-    @get:SuppressLint("ApplySharedPref")
     val uUID: String
         get() {
             var uuid = SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA)
                 .getString("uuid", null)
             if (uuid == null) {
                 uuid = UUID.randomUUID().toString()
-                SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA)
-                    .edit()
-                    .putString("uuid", uuid)
-                    .apply()
+                SharedPreferencesUtil.get(INSTANCE, SharedPreferencesUtil.SP_APP_DATA).edit {
+                    putString("uuid", uuid)
+                }
             }
             return uuid
         }

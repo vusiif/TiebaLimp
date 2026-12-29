@@ -26,7 +26,7 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private val Context.scaledDensity: Float
-    get() = resources.displayMetrics.scaledDensity
+    get() = resources.displayMetrics.density * resources.configuration.fontScale
 
 fun Float.dpToPx(): Int =
     dpToPxFloat().roundToInt()
@@ -57,7 +57,7 @@ fun Int.pxToDp(): Int = this.toFloat().pxToDp()
 
 fun Int.pxToSp(context: Context = App.INSTANCE): Int = this.toFloat().pxToSp(context)
 
-fun Float.pxToSpFloat(): Float = this / App.INSTANCE.resources.displayMetrics.scaledDensity + 0.5f
+fun Float.pxToSpFloat(): Float = this / App.INSTANCE.scaledDensity + 0.5f
 
 fun Int.pxToSpFloat(): Float = this.toFloat().pxToSpFloat()
 

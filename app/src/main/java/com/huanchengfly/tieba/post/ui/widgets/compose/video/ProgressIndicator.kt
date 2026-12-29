@@ -41,9 +41,10 @@ fun ProgressIndicator(
                     modifier = Modifier
                         .height(48.dp)
                         .width(48.dp * aspectRatio)
-                        .background(Color.DarkGray)
+                        .background(Color.DarkGray),
+                    onRelease = { controller.previewSurfaceReleased(it) },
                 ) {
-                    controller.previewPlayerViewAvailable(it)
+                    controller.previewSurfaceAvailable(it)
                 }
             },
             modifier = modifier

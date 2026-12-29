@@ -152,12 +152,13 @@ fun SeekBar(
             ) {
                 // SECONDARY PROGRESS
                 if (secondaryProgress != null) {
+                    val secondaryFraction = secondaryProgress.coerceAtMost(max)
+                        .toFloat() / max.coerceAtLeast(1L).toFloat()
                     LinearProgressIndicator(
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.Center),
-                        progress = secondaryProgress.coerceAtMost(max)
-                            .toFloat() / max.coerceAtLeast(1L).toFloat(),
+                        progress = { secondaryFraction },
                         color = secondaryColor
                     )
                 }
@@ -220,7 +221,7 @@ fun SeekBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.Center),
-                    progress = percentage,
+                    progress = { percentage },
                     color = color
                 )
             }

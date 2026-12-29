@@ -83,7 +83,7 @@ fun AccountNavIcon(
             painter = rememberDrawablePainter(
                 drawable = ContextCompat.getDrawable(
                     LocalContext.current,
-                    R.drawable.ic_launcher_new_round
+                    R.drawable.preview_launcher_new_round
                 )
             ),
             contentDescription = null,

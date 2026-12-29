@@ -195,7 +195,7 @@ object VoicePlayerManager {
     }
 }
 
-private fun formatVoiceTime(sec: Int): String {
+internal fun formatVoiceTime(sec: Int): String {
     val safeSec = sec.coerceAtLeast(0)
     val min = safeSec / 60
     return if (min > 0) "$min'${safeSec % 60}''" else "$safeSec''"

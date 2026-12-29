@@ -1,12 +1,42 @@
 package com.huanchengfly.tieba.post
 
+import android.annotation.SuppressLint
+import androidx.navigation.serialization.generateNavArguments
 import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
-import com.huanchengfly.tieba.post.components.ThreadInfoNavType
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import com.huanchengfly.tieba.post.components.ThreadInfoSerializer
+import com.huanchengfly.tieba.post.ui.page.destinations.AboutPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.AccountManagePageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.AppThemePageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.BlockListPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.BlockSettingsPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.CopyTextDialogPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.CustomSettingsPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.ForumDetailPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.ForumPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.ForumRuleDetailPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.ForumSearchPostPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.HabitSettingsPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.HistoryPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.HotPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.HotTopicDetailPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.HotTopicListPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.LoginPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.MainPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.MonetTestPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.MoreSettingsPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.NotificationsPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.OKSignSettingsPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.ReplyPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.SearchPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.SettingsPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.SubPostsPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.SubPostsSheetPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.ThreadPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.ThreadSnapshotPageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.ThreadStorePageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.UserProfilePageDestination
+import com.huanchengfly.tieba.post.ui.page.destinations.WebViewPageDestination
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageFromStoreExtra
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageNoExtra
 import com.huanchengfly.tieba.post.ui.widgets.compose.VoicePlaybackSnapshot
@@ -62,6 +92,66 @@ class ModernizationContractsTest {
         assertEquals(payloads.size, uniqueHexes.size)
     }
 
+    @SuppressLint("RestrictedApi")
+    @Test
+    fun `All 32 AppDestinations generate valid Navigation Compose route patterns with empty typeMap`() {
+        val serializers = listOf(
+            MainPageDestination.serializer(),
+            MonetTestPageDestination.serializer(),
+            CopyTextDialogPageDestination.serializer(),
+            ForumPageDestination.serializer(),
+            ForumDetailPageDestination.serializer(),
+            ForumRuleDetailPageDestination.serializer(),
+            ForumSearchPostPageDestination.serializer(),
+            HistoryPageDestination.serializer(),
+            HotTopicDetailPageDestination.serializer(),
+            HotTopicListPageDestination.serializer(),
+            LoginPageDestination.serializer(),
+            HotPageDestination.serializer(),
+            NotificationsPageDestination.serializer(),
+            ReplyPageDestination.serializer(),
+            SearchPageDestination.serializer(),
+            SettingsPageDestination.serializer(),
+            AboutPageDestination.serializer(),
+            AccountManagePageDestination.serializer(),
+            BlockSettingsPageDestination.serializer(),
+            BlockListPageDestination.serializer(),
+            CustomSettingsPageDestination.serializer(),
+            HabitSettingsPageDestination.serializer(),
+            MoreSettingsPageDestination.serializer(),
+            OKSignSettingsPageDestination.serializer(),
+            AppThemePageDestination.serializer(),
+            SubPostsPageDestination.serializer(),
+            SubPostsSheetPageDestination.serializer(),
+            ThreadPageDestination.serializer(),
+            ThreadSnapshotPageDestination.serializer(),
+            ThreadStorePageDestination.serializer(),
+            UserProfilePageDestination.serializer(),
+            WebViewPageDestination.serializer(),
+        )
+
+        for (serializer in serializers) {
+            val navArgs = serializer.generateNavArguments(typeMap = emptyMap())
+            assertNotNull("NavArguments must build cleanly for ${serializer.descriptor.serialName}", navArgs)
+        }
+    }
+
+    @Test
+    fun `AppSketchFactory upgrades cleartext tiebapic and imgsrc image URLs to HTTPS`() {
+        val tiebapic = "http://tiebapic.baidu.com/forum/pic/sample.jpg?tbpicau=1".toHttpUrl()
+        assertEquals("https", AppSketchFactory.upgradeImageUrlIfNeeded(tiebapic).scheme)
+        assertEquals("tiebapic.baidu.com", AppSketchFactory.upgradeImageUrlIfNeeded(tiebapic).host)
+
+        val imgsrc = "http://imgsrc.baidu.com/forum/pic/sample.jpg".toHttpUrl()
+        assertEquals("https", AppSketchFactory.upgradeImageUrlIfNeeded(imgsrc).scheme)
+
+        val alreadyHttps = "https://tiebapic.baidu.com/forum/pic/sample.jpg".toHttpUrl()
+        assertEquals(alreadyHttps, AppSketchFactory.upgradeImageUrlIfNeeded(alreadyHttps))
+
+        val legacyAllowed = "http://tb.himg.baidu.com/sys/portrait/item/abc".toHttpUrl()
+        assertEquals("http", AppSketchFactory.upgradeImageUrlIfNeeded(legacyAllowed).scheme)
+    }
+
     @Test
     fun `AppDestinations serialize and deserialize cleanly with kotlinx serialization`() {
         val forum = ForumPageDestination(forumName = "android")
@@ -109,8 +199,8 @@ class ModernizationContractsTest {
         val encoded = json.encodeToString(ThreadPageDestination.serializer(), threadDest)
         val decoded = json.decodeFromString(ThreadPageDestination.serializer(), encoded)
         assertEquals(threadDest.threadId, decoded.threadId)
-        assertEquals(threadDest.extra, decoded.extra)
-        assertEquals(threadInfo, decoded.threadInfo)
+        assertEquals(ThreadPageFromStoreExtra(maxPid = 789L, maxFloor = 12), decoded.resolveExtra())
+        assertEquals(threadInfo, decoded.resolveThreadInfo())
         assertTrue(decoded.scrollToReply)
 
         val noExtraDest = ThreadPageDestination(threadId = 1L, extra = ThreadPageNoExtra)
@@ -118,30 +208,28 @@ class ModernizationContractsTest {
             ThreadPageDestination.serializer(),
             json.encodeToString(ThreadPageDestination.serializer(), noExtraDest),
         )
-        assertEquals(ThreadPageNoExtra, decodedNoExtra.extra)
+        assertEquals(ThreadPageNoExtra, decodedNoExtra.resolveExtra())
+        assertNull(decodedNoExtra.resolveThreadInfo())
     }
 
     @Test
-    fun `ThreadInfoNavType supports null, cache hit, cache eviction fallback, and bounded LRU`() {
-        assertEquals("null", ThreadInfoNavType.serializeAsValue(null))
-        assertNull(ThreadInfoNavType.parseValue("null"))
-
+    fun `ThreadInfoSerializer supports cache hit, cache eviction fallback, and bounded LRU`() {
+        val serializer = ThreadInfoSerializer()
         val info = ThreadInfo(id = 4242L, threadId = 4242L, title = "Cached thread")
-        val token = ThreadInfoNavType.serializeAsValue(info)
+        val token = serializer.toRouteString(info)
         assertTrue(token.startsWith("c_"))
-        assertEquals(info, ThreadInfoNavType.parseValue(token))
+        assertEquals(info, serializer.fromRouteString(token))
 
         // After cache clear, fallback preserves threadId/id instead of crashing.
         ThreadInfoSerializer.clearCache()
-        val fallback = ThreadInfoNavType.parseValue(token)
-        assertNotNull(fallback)
-        assertEquals(4242L, fallback?.threadId)
-        assertEquals(4242L, fallback?.id)
-        assertEquals("", fallback?.title)
+        val fallback = serializer.fromRouteString(token)
+        assertEquals(4242L, fallback.threadId)
+        assertEquals(4242L, fallback.id)
+        assertEquals("", fallback.title)
 
         // LRU cache stays bounded at <= 32 entries.
         repeat(50) { idx ->
-            ThreadInfoNavType.serializeAsValue(ThreadInfo(id = idx.toLong(), threadId = idx.toLong()))
+            serializer.toRouteString(ThreadInfo(id = idx.toLong(), threadId = idx.toLong()))
         }
         assertTrue(ThreadInfoSerializer.cacheSize() <= 32)
     }

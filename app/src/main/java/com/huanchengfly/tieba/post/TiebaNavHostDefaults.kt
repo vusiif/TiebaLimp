@@ -29,9 +29,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
-import com.huanchengfly.tieba.post.components.ThreadInfoNavType
-import com.huanchengfly.tieba.post.components.ThreadPageExtraNavType
 import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.page.MonetTestPage
 import com.huanchengfly.tieba.post.ui.page.destinations.AboutPageDestination
@@ -93,13 +90,11 @@ import com.huanchengfly.tieba.post.ui.page.settings.theme.AppThemePage
 import com.huanchengfly.tieba.post.ui.page.subposts.SubPostsPage
 import com.huanchengfly.tieba.post.ui.page.subposts.SubPostsSheetPage
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadPage
-import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageExtra
 import com.huanchengfly.tieba.post.ui.page.thread.snapshot.ThreadSnapshotPage
 import com.huanchengfly.tieba.post.ui.page.threadstore.ThreadStorePage
 import com.huanchengfly.tieba.post.ui.page.toAppNavigator
 import com.huanchengfly.tieba.post.ui.page.user.UserProfilePage
 import com.huanchengfly.tieba.post.ui.page.webview.WebViewPage
-import kotlin.reflect.typeOf
 
 @Composable
 fun TiebaBottomSheetDialogContainer(
@@ -190,12 +185,6 @@ fun TiebaNavHost(
     navController: NavHostController,
 ) {
     val navigator = remember(navController) { navController.toAppNavigator() }
-    val threadTypeMap = remember {
-        mapOf(
-            typeOf<ThreadPageExtra?>() to ThreadPageExtraNavType,
-            typeOf<ThreadInfo?>() to ThreadInfoNavType,
-        )
-    }
 
     NavHost(
         navController = navController,
@@ -348,7 +337,6 @@ fun TiebaNavHost(
             )
         }
         composable<ThreadPageDestination>(
-            typeMap = threadTypeMap,
             deepLinks = listOf(navDeepLink { uriPattern = "tblite://thread/{threadId}" }),
         ) { entry ->
             val args = entry.toRoute<ThreadPageDestination>()
@@ -360,8 +348,8 @@ fun TiebaNavHost(
                 seeLz = args.seeLz,
                 sortType = args.sortType,
                 from = args.from,
-                extra = args.extra,
-                threadInfo = args.threadInfo,
+                extra = args.resolveExtra(),
+                threadInfo = args.resolveThreadInfo(),
                 scrollToReply = args.scrollToReply,
             )
         }

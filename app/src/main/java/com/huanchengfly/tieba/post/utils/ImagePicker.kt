@@ -12,6 +12,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.savedstate.SavedStateRegistry
 import com.huanchengfly.tieba.post.App
 
@@ -28,23 +31,67 @@ internal class InMemoryPendingPickStateStore : PendingPickStateStore {
     override var maxItems: Int = 1
 }
 
-private class SavedStatePendingPickStore(
-    registry: SavedStateRegistry,
-    key: String,
+internal class SavedStatePendingPickStore(
+    private val registry: SavedStateRegistry,
+    private val key: String,
+    lifecycle: Lifecycle? = null,
 ) : PendingPickStateStore {
-    override var requestId: String? = null
-    override var maxItems: Int = 1
+    private var _requestId: String? = null
+    private var _maxItems: Int = 1
+    private var restored: Boolean = false
+    private var dirty: Boolean = false
+
+    override var requestId: String?
+        get() {
+            restoreIfNeeded()
+            return _requestId
+        }
+        set(value) {
+            restoreIfNeeded()
+            dirty = true
+            _requestId = value
+        }
+
+    override var maxItems: Int
+        get() {
+            restoreIfNeeded()
+            return _maxItems
+        }
+        set(value) {
+            restoreIfNeeded()
+            dirty = true
+            _maxItems = value
+        }
 
     init {
-        registry.consumeRestoredStateForKey(key)?.let { restored ->
-            requestId = restored.getString(KEY_REQUEST_ID)
-            maxItems = restored.getInt(KEY_MAX_ITEMS, 1).coerceAtLeast(1)
-        }
         registry.registerSavedStateProvider(key) {
+            restoreIfNeeded()
             Bundle().apply {
-                putString(KEY_REQUEST_ID, requestId)
-                putInt(KEY_MAX_ITEMS, maxItems)
+                putString(KEY_REQUEST_ID, _requestId)
+                putInt(KEY_MAX_ITEMS, _maxItems)
             }
+        }
+        if (registry.isRestored) {
+            restoreIfNeeded()
+        } else {
+            lifecycle?.addObserver(object : LifecycleEventObserver {
+                override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+                    if (event == Lifecycle.Event.ON_CREATE) {
+                        restoreIfNeeded()
+                        lifecycle.removeObserver(this)
+                    }
+                }
+            })
+        }
+    }
+
+    internal fun restoreIfNeeded() {
+        if (restored || !registry.isRestored) return
+        restored = true
+        if (dirty) return
+        registry.consumeRestoredStateForKey(key)?.let { restoredBundle ->
+            _requestId = restoredBundle.getString(KEY_REQUEST_ID)
+            _maxItems = restoredBundle.getInt(KEY_MAX_ITEMS, 1).coerceAtLeast(1)
         }
     }
 
@@ -58,7 +105,7 @@ fun AppCompatActivity.registerPickMediasLauncher(
     stateKey: String = "tieba_pick_medias_${this::class.java.name}",
     callback: (PickMediasResult) -> Unit,
 ): ActivityResultLauncher<PickMediasRequest> {
-    val store = SavedStatePendingPickStore(savedStateRegistry, stateKey)
+    val store = SavedStatePendingPickStore(savedStateRegistry, stateKey, lifecycle)
     val contract = PickMediasContract(store)
     return registerForActivityResult(contract) {
         callback(it)

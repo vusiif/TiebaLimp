@@ -1,17 +1,8 @@
 package com.huanchengfly.tieba.post.components
 
-import android.net.Uri
-import android.os.Bundle
-import androidx.navigation.NavType
 import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
 import com.huanchengfly.tieba.post.api.urlDecode
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageExtra
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicLong
@@ -72,63 +63,12 @@ class ThreadInfoSerializer {
     }
 }
 
-object ThreadInfoKSerializer : KSerializer<ThreadInfo> {
-    private val delegate = ThreadInfoSerializer()
-
-    override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("ThreadInfoRouteKey", PrimitiveKind.STRING)
-
-    override fun serialize(encoder: Encoder, value: ThreadInfo) {
-        encoder.encodeString(delegate.toRouteString(value))
-    }
-
-    override fun deserialize(decoder: Decoder): ThreadInfo {
-        return delegate.fromRouteString(decoder.decodeString())
-    }
-}
-
-object ThreadInfoNavType : NavType<ThreadInfo?>(isNullableAllowed = true) {
-    private val delegate = ThreadInfoSerializer()
-
-    override fun put(bundle: Bundle, key: String, value: ThreadInfo?) {
-        bundle.putString(key, value?.let { delegate.toRouteString(it) })
-    }
-
-    override fun get(bundle: Bundle, key: String): ThreadInfo? {
-        return bundle.getString(key)?.let { delegate.fromRouteString(it) }
-    }
-
-    override fun parseValue(value: String): ThreadInfo? {
-        if (value == "null") return null
-        return delegate.fromRouteString(value)
-    }
-
-    override fun serializeAsValue(value: ThreadInfo?): String {
-        return value?.let { delegate.toRouteString(it) } ?: "null"
-    }
-}
-
-object ThreadPageExtraNavType : NavType<ThreadPageExtra?>(isNullableAllowed = true) {
+object ThreadPageExtraCodec {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun put(bundle: Bundle, key: String, value: ThreadPageExtra?) {
-        bundle.putString(key, value?.let { json.encodeToString(ThreadPageExtra.serializer(), it) })
-    }
+    fun encode(extra: ThreadPageExtra): String =
+        json.encodeToString(ThreadPageExtra.serializer(), extra)
 
-    override fun get(bundle: Bundle, key: String): ThreadPageExtra? {
-        return bundle.getString(key)?.let {
-            runCatching { json.decodeFromString(ThreadPageExtra.serializer(), it) }.getOrNull()
-        }
-    }
-
-    override fun parseValue(value: String): ThreadPageExtra? {
-        if (value == "null") return null
-        return runCatching {
-            json.decodeFromString(ThreadPageExtra.serializer(), Uri.decode(value))
-        }.getOrNull()
-    }
-
-    override fun serializeAsValue(value: ThreadPageExtra?): String {
-        return value?.let { Uri.encode(json.encodeToString(ThreadPageExtra.serializer(), it)) } ?: "null"
-    }
+    fun decode(raw: String): ThreadPageExtra? =
+        runCatching { json.decodeFromString(ThreadPageExtra.serializer(), raw) }.getOrNull()
 }

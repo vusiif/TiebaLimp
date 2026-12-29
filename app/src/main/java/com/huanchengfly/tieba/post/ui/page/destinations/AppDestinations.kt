@@ -1,7 +1,8 @@
 package com.huanchengfly.tieba.post.ui.page.destinations
 
 import com.huanchengfly.tieba.post.api.models.protos.ThreadInfo
-import com.huanchengfly.tieba.post.components.ThreadInfoKSerializer
+import com.huanchengfly.tieba.post.components.ThreadInfoSerializer
+import com.huanchengfly.tieba.post.components.ThreadPageExtraCodec
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageExtra
 import kotlinx.serialization.Serializable
 
@@ -134,11 +135,40 @@ data class ThreadPageDestination(
     val seeLz: Boolean = false,
     val sortType: Int = 0,
     val from: String = "",
-    val extra: ThreadPageExtra? = null,
-    @Serializable(with = ThreadInfoKSerializer::class)
-    val threadInfo: ThreadInfo? = null,
+    val extraJson: String? = null,
+    val threadInfoKey: String? = null,
     val scrollToReply: Boolean = false,
-) : AppDestination
+) : AppDestination {
+    fun resolveExtra(): ThreadPageExtra? =
+        extraJson?.let { ThreadPageExtraCodec.decode(it) }
+
+    fun resolveThreadInfo(): ThreadInfo? =
+        threadInfoKey?.let { ThreadInfoSerializer().fromRouteString(it) }
+
+    companion object {
+        operator fun invoke(
+            threadId: Long,
+            forumId: Long? = null,
+            postId: Long = 0,
+            seeLz: Boolean = false,
+            sortType: Int = 0,
+            from: String = "",
+            extra: ThreadPageExtra? = null,
+            threadInfo: ThreadInfo? = null,
+            scrollToReply: Boolean = false,
+        ): ThreadPageDestination = ThreadPageDestination(
+            threadId = threadId,
+            forumId = forumId,
+            postId = postId,
+            seeLz = seeLz,
+            sortType = sortType,
+            from = from,
+            extraJson = extra?.let { ThreadPageExtraCodec.encode(it) },
+            threadInfoKey = threadInfo?.let { ThreadInfoSerializer().toRouteString(it) },
+            scrollToReply = scrollToReply,
+        )
+    }
+}
 
 @Serializable
 data class ThreadSnapshotPageDestination(

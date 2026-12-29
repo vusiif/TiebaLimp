@@ -16,6 +16,7 @@ import com.github.panpf.sketch.resize.LongImageScaleDecider
 import com.github.panpf.sketch.resize.Precision
 import com.huanchengfly.tieba.post.api.getUserAgent
 import com.huanchengfly.tieba.post.api.retrofit.RetrofitTiebaApi
+import okhttp3.HttpUrl
 import java.util.concurrent.TimeUnit
 
 /**
@@ -26,6 +27,20 @@ object AppSketchFactory {
     internal const val MAX_MEMORY_CACHE_BYTES: Long = 48L * 1024L * 1024L
     internal const val DOWNLOAD_DISK_CACHE_BYTES: Long = 100L * 1024L * 1024L
     internal const val RESULT_DISK_CACHE_BYTES: Long = 50L * 1024L * 1024L
+
+    private val httpsUpgradeImageHosts = setOf(
+        "tiebapic.baidu.com",
+        "imgsrc.baidu.com",
+    )
+
+    internal fun upgradeImageUrlIfNeeded(url: HttpUrl): HttpUrl {
+        if (url.scheme != "http") return url
+        val host = url.host.lowercase()
+        val shouldUpgrade = host in httpsUpgradeImageHosts ||
+            host.endsWith(".tiebapic.baidu.com") ||
+            host.endsWith(".imgsrc.baidu.com")
+        return if (shouldUpgrade) url.newBuilder().scheme("https").build() else url
+    }
 
     internal fun calculateMemoryCacheBytes(maxHeapBytes: Long, isLowRam: Boolean): Long {
         if (isLowRam) return LOW_RAM_MEMORY_CACHE_BYTES
@@ -42,7 +57,9 @@ object AppSketchFactory {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .addInterceptor { chain ->
-                val request = chain.request().newBuilder()
+                val original = chain.request()
+                val request = original.newBuilder()
+                    .url(upgradeImageUrlIfNeeded(original.url))
                     .header("User-Agent", getUserAgent())
                     .build()
                 chain.proceed(request)
